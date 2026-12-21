@@ -87,7 +87,6 @@ PanelWindow {
     Component.onCompleted: if (popup.isOpen) popup._syncOpen()
     Component.onDestruction: PopupService.closeIf(popup.menuId)
     onIsOpenChanged: popup._syncOpen()
-    onActiveChanged: if (active && popup.isOpen) drawerWrap.forceActiveFocus()
 
     Shortcut {
         sequences: [StandardKey.Cancel, "Escape"]
