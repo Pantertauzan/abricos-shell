@@ -44,7 +44,6 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Bottom
     WlrLayershell.namespace: "abricos-widget"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-    BackgroundEffect.blurRegion: win.frosted && Theme.menuFrosted && win.visible ? contentRegion : null
 
     Region { id: emptyMask }
     Region { id: contentRegion; item: contentLoader }

@@ -87,8 +87,6 @@ Singleton {
             return root._fileUrl(Quickshell.shellPath(w));
         }
         const byPreset = {
-            "Abricos Sky": "blue.png",
-            "Abricos Warm": "cupcake.png",
             "Mockup Green": "green.png",
             "Nord Frost": "blue.png",
             "Stardust": "sdc.png",

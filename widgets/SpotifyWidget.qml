@@ -48,7 +48,6 @@ Item {
 
         Behavior on color { ColorAnimation { duration: Theme.durNormal } }
 
-        FrostSheen { strength: Theme.menuFrostStrength }
 
         ColumnLayout {
             id: col

@@ -3,13 +3,18 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import "../services"
+import "../components"
 
 // Themed notification popups on the focused monitor at ConfigService.options.notifPosition.
+// Styled as an attached corner box matching the Quick Settings drawer.
 PanelWindow {
     id: win
 
     readonly property string position: ConfigService.options.notifPosition
     readonly property bool atBottom: win.position.startsWith("bottom")
+    readonly property bool atRight: win.position.endsWith("right")
+    readonly property int earSize: (!win.atBottom && Theme.earRadius > 0) ? Theme.earRadius : 0
+    readonly property int bodyPad: Math.round(Theme.menuPadding * 0.9)
     readonly property var targetScreen: {
         const screens = Array.from(Quickshell.screens);
         return screens.find(s => s.name === MangoService.focusedMonitor) ?? screens[0] ?? null;
@@ -17,7 +22,7 @@ PanelWindow {
     readonly property var cards: win.atBottom ? NotificationService.popups.slice().reverse()
                                               : NotificationService.popups
     readonly property int maxHeight: targetScreen
-        ? Math.max(120, targetScreen.height - Theme.barOuterHeight - Theme.edgeMargin - Theme.menuGap * 2)
+        ? Math.max(120, targetScreen.height - Theme.barOuterHeight - Theme.edgeMargin)
         : 900
     readonly property var _byId: ({})
     property int _rev: 0
@@ -60,37 +65,78 @@ PanelWindow {
     visible: NotificationService.enabled && NotificationService.popups.length > 0
     anchors.top: !win.atBottom
     anchors.bottom: win.atBottom
-    anchors.left: win.position.endsWith("left")
-    anchors.right: win.position.endsWith("right")
-    margins.top: Theme.barOuterHeight + Theme.menuGap
-    margins.bottom: Theme.edgeMargin + Theme.menuGap
-    margins.left: Theme.edgeMargin + Theme.menuGap
-    margins.right: Theme.edgeMargin + Theme.menuGap
-    implicitWidth: Theme.notifWidth
-    implicitHeight: Math.min(win.maxHeight, Math.max(1, stack.implicitHeight))
+    anchors.left: !win.atRight
+    anchors.right: win.atRight
+    margins.top: win.atBottom ? 0 : Theme.barOuterHeight
+    margins.bottom: 0
+    margins.left: 0
+    margins.right: 0
+    implicitWidth: Theme.notifWidth + win.earSize
+    implicitHeight: Math.min(win.maxHeight, Math.max(1, stack.implicitHeight + win.bodyPad * 2 + 2))
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
-    mask: Region { item: stack }
+    mask: Region { item: drawerBox }
 
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "quickshell-notifications"
-    BackgroundEffect.blurRegion: Theme.menuFrosted && win.visible ? blurRegion : null
 
-    Region { id: blurRegion; item: stack }
     ListModel { id: cardModel }
 
-    ColumnLayout {
-        id: stack
-        width: parent.width
-        spacing: Theme.menuSpacing
+    // Concave ear joining flush into the top bar, matching Quick Settings (AttachedDrawer).
+    ConcaveCorner {
+        visible: !win.atBottom && win.earSize > 0
+        corner: win.atRight ? "top-right" : "top-left"
+        radius: Theme.earRadius
+        fillColor: drawerBox.color
+        x: win.atRight ? 0 : drawerBox.width
+        y: 0
+    }
 
-        Repeater {
-            model: cardModel
+    Rectangle {
+        id: drawerBox
+        x: win.atRight ? win.earSize : 0
+        y: 0
+        width: Theme.notifWidth
+        height: parent.height
+        color: Theme.drawerBg
+        topLeftRadius: win.atBottom && win.atRight ? Theme.drawerRadius : 0
+        topRightRadius: win.atBottom && !win.atRight ? Theme.drawerRadius : 0
+        bottomLeftRadius: !win.atBottom && win.atRight ? Theme.drawerRadius : 0
+        bottomRightRadius: !win.atBottom && !win.atRight ? Theme.drawerRadius : 0
+        clip: true
 
-            delegate: NotificationCard {
-                required property string nid
-                Layout.fillWidth: true
-                notification: { void win._rev; return win._byId[nid] ?? null; }
+        Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durNormal } }
+
+        Rectangle {
+            visible: !win.atBottom
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: win.bodyPad
+            anchors.rightMargin: win.bodyPad
+            height: 1
+            color: Theme.border
+            opacity: 0.75
+        }
+
+        ColumnLayout {
+            id: stack
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.topMargin: win.bodyPad + (win.atBottom ? 0 : 1)
+            anchors.leftMargin: win.bodyPad
+            anchors.rightMargin: win.bodyPad
+            spacing: Theme.menuSpacing
+
+            Repeater {
+                model: cardModel
+
+                delegate: NotificationCard {
+                    required property string nid
+                    Layout.fillWidth: true
+                    notification: { void win._rev; return win._byId[nid] ?? null; }
+                }
             }
         }
     }

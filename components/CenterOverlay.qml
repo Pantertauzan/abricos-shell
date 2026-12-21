@@ -61,9 +61,6 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "abricos-overlay"
     WlrLayershell.keyboardFocus: popup.isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    BackgroundEffect.blurRegion: Theme.menuFrosted && popup.visible && panel.openProgress > 0.05 ? blurRegion : null
-
-    Region { id: blurRegion; item: bg }
 
     property bool customEscape: false
     signal closed()
@@ -87,16 +84,6 @@ PanelWindow {
     Component.onCompleted: if (popup.isOpen) popup._syncOpen()
     Component.onDestruction: PopupService.closeIf(popup.menuId)
     onIsOpenChanged: popup._syncOpen()
-
-    Shortcut {
-        sequences: [StandardKey.Cancel, "Escape"]
-        context: Qt.WindowShortcut
-        enabled: popup.isOpen
-        onActivated: {
-            if (popup.customEscape) popup.escapeRequested();
-            else popup.close();
-        }
-    }
 
     Timer {
         id: focusTimer
@@ -122,7 +109,7 @@ PanelWindow {
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: popup.close() }
     }
 
-    Item {
+    FocusScope {
         id: panel
         property real openProgress: 0
 
@@ -137,7 +124,30 @@ PanelWindow {
         scale: 0.96 + 0.04 * openProgress
         transformOrigin: popup.centered ? Item.Center : Item.Top
         focus: true
-        Keys.onEscapePressed: popup.close()
+
+        Shortcut {
+            sequence: "Escape"
+            context: Qt.ApplicationShortcut
+            enabled: popup.isOpen && popup.visible
+            onActivated: {
+                if (popup.customEscape) popup.escapeRequested();
+                else popup.close();
+            }
+        }
+
+        Connections {
+            target: panel.Window.window
+            enabled: popup.isOpen
+            function onActiveChanged() {
+                if (panel.Window.window && panel.Window.window.active && popup.isOpen)
+                    panel.forceActiveFocus();
+            }
+        }
+
+        Keys.onEscapePressed: {
+            if (popup.customEscape) popup.escapeRequested();
+            else popup.close();
+        }
 
         Rectangle {
             id: bg
@@ -147,7 +157,6 @@ PanelWindow {
             border.width: popup.panelBorderWidth
             border.color: Theme.menuBorder
             clip: true
-            FrostSheen { strength: Theme.menuFrostStrength }
             MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
             ColumnLayout {
                 id: column

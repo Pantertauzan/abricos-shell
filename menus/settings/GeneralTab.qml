@@ -42,28 +42,9 @@ ColumnLayout {
             value: ConfigService.options.earRadius
             onMoved: v => ConfigService.set("earRadius", Math.round(v))
         }
-
-        SliderRow {
-            label: "Panel Opacity"
-            from: 0.55; to: 1.0; stepSize: 0.02
-            formatter: v => Math.round(v * 100) + "%"
-            value: ConfigService.options.windowOpacity
-            onMoved: v => {
-                const val = Math.round(v * 100) / 100;
-                ConfigService.set("windowOpacity", val);
-                ConfigService.set("islandOpacity", val);
-            }
-        }
     }
 
     MenuCard {
-        SwitchRow {
-            label: "Compositor Blur"
-            description: "Request Wayland blur behind bar and drawers"
-            checked: ConfigService.options.compositorBlur
-            onToggled: c => ConfigService.set("compositorBlur", c)
-        }
-
         SwitchRow {
             label: "Animations"
             description: "Slide and fade transitions"

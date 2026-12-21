@@ -33,9 +33,6 @@ PanelWindow {
 
     WlrLayershell.namespace: "abricos-bar"
     WlrLayershell.layer: WlrLayer.Top
-    BackgroundEffect.blurRegion: Theme.islandFrosted ? barBlurRegion : null
-
-    Region { id: barBlurRegion; item: barBg }
 
     Rectangle {
         id: barBg

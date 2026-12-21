@@ -3,21 +3,11 @@
 // Pure parsing, validation, sorting, and serialization helpers for themes/*.json.
 
 var builtinOrder = [
-    "Abricos Sky", "Abricos Warm", "Nord Frost", "Mockup Green",
+    "Nord Frost", "Mockup Green",
     "Cupcake", "Stardust", "Black", "White"
 ];
 
 var builtins = {
-    "Abricos Sky": {
-        colorIslandBg: "#336B96", colorCardBg: "#265275", colorBadgeFill: "#52B788", colorForeground: "#102333",
-        colorAccent: "#8ED1FC", colorBorder: "#669EC7", colorText: "#F2F7FC",
-        colorUrgent: "#EF6461", colorCapsule: "#1B3B54"
-    },
-    "Abricos Warm": {
-        colorIslandBg: "#F7EFEA", colorCardBg: "#FCEEE7", colorBadgeFill: "#8F4A3B", colorForeground: "#FFF9F5",
-        colorAccent: "#C46D53", colorBorder: "#DFC9BE", colorText: "#4A322C",
-        colorUrgent: "#C9443C", colorCapsule: "#E8D5CB"
-    },
     "Nord Frost": {
         colorIslandBg: "#2C2E33", colorCardBg: "#393B40", colorBadgeFill: "#7EB3B8", colorForeground: "#222428",
         colorAccent: "#E8DFD5", colorBorder: "#525259", colorText: "#F0EAE1",
@@ -51,8 +41,6 @@ var builtins = {
 };
 
 var builtinWallpapers = {
-    "Abricos Sky": "assets/wallpapers/blue.png",
-    "Abricos Warm": "assets/wallpapers/cupcake.png",
     "Nord Frost": "assets/wallpapers/blue.png",
     "Mockup Green": "assets/wallpapers/green.png",
     "Cupcake": "assets/wallpapers/cupcake.png",

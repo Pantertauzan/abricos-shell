@@ -20,28 +20,28 @@ PanelWindow {
     readonly property int slideOffset: Math.max(40, DockService.pillHeight + 12)
     readonly property int maxPillWidth: targetScreen ? Math.max(80, targetScreen.width - earR * 2 - 16) : DockService.pillWidth
 
+    readonly property int pillW: Math.min(DockService.pillWidth, win.maxPillWidth)
+    readonly property int pillH: DockService.pillHeight
+
     property real openProgress: win.shown ? 1 : 0
 
     screen: win.targetScreen
     anchors.bottom: true
     margins.bottom: 0
     implicitWidth: {
-        const raw = Math.max(80, pill.implicitWidth + win.sidePad * 2);
+        const raw = Math.max(80, win.pillW + win.sidePad * 2);
         return targetScreen ? Math.min(targetScreen.width, raw) : raw;
     }
-    implicitHeight: Math.max(48, pill.implicitHeight + win.topClearance)
+    implicitHeight: Math.max(48, win.pillH + win.topClearance)
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
-    visible: win.shown
+    visible: false
 
     mask: Region { item: win.shown ? pill : null }
 
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "abricos-dock"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-    BackgroundEffect.blurRegion: Theme.menuFrosted && win.visible && win.openProgress > 0.05 ? blurRegion : null
-
-    Region { id: blurRegion; item: pill }
 
     function _syncShown() {
         if (win.shown) {
@@ -56,6 +56,7 @@ PanelWindow {
         }
     }
 
+    Component.onCompleted: win._syncShown()
     onShownChanged: win._syncShown()
 
     NumberAnimation {
@@ -73,8 +74,8 @@ PanelWindow {
         id: dockWrap
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        width: pill.width
-        height: pill.height
+        width: win.pillW
+        height: win.pillH
         opacity: Math.min(1, win.openProgress * 2.0)
         transform: Translate { y: (1 - win.openProgress) * win.slideOffset }
 
@@ -99,8 +100,6 @@ PanelWindow {
         Rectangle {
             id: pill
             anchors.fill: parent
-            implicitWidth: Math.min(DockService.pillWidth, win.maxPillWidth)
-            implicitHeight: DockService.pillHeight
             topLeftRadius: win.dockRadius
             topRightRadius: win.dockRadius
             bottomLeftRadius: 0
@@ -108,8 +107,6 @@ PanelWindow {
             color: Theme.drawerBg
 
             Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durNormal } }
-
-            FrostSheen { strength: Theme.menuFrostStrength }
 
             Row {
                 id: itemsRow

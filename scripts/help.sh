@@ -81,7 +81,7 @@ cfg_file="${ABRICOS_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/abricos/config.jso
 [[ ! -f "$cfg_file" && -f "$INSTALL_DIR/config.json" ]] && cfg_file="$INSTALL_DIR/config.json"
 mango_abricos="${XDG_CONFIG_HOME:-$HOME/.config}/mango/cfg/abricos-quickshell.conf"
 
-active_theme="Abricos Sky (default)"
+active_theme="Nord Frost (default)"
 if [[ -f "$cfg_file" ]]; then
   parsed_theme="$(sed -n 's/.*"themePreset"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$cfg_file" | head -n1 || true)"
   [[ -n "$parsed_theme" ]] && active_theme="$parsed_theme"

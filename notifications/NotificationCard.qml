@@ -61,10 +61,10 @@ Rectangle {
     }
 
     implicitHeight: Math.max(Theme.notifMinHeight, layout.implicitHeight + card.pad * 2)
-    radius: Theme.notifRadius
-    color: Theme.menuBg
+    radius: Math.max(8, Theme.menuRadius)
+    color: Theme.cardBg
     border.width: Math.max(1, Theme.thinBorderWidth)
-    border.color: card.critical ? Theme.urgent : Theme.menuBorder
+    border.color: card.critical ? Theme.urgent : Theme.border
     opacity: enterProgress
     scale: 0.96 + 0.04 * enterProgress
     layer.enabled: enterProgress > 0 && enterProgress < 1
@@ -74,7 +74,6 @@ Rectangle {
     onTimeoutChanged: if (!card._exiting) { card._remainingMs = card.timeout; card._lastTick = Date.now(); card.remaining = 1; }
 
     Behavior on enterProgress { enabled: Theme.animEnabled; NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing } }
-    FrostSheen { strength: Theme.menuFrostStrength }
 
     HoverHandler { id: cardHover }
 

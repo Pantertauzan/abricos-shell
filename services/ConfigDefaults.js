@@ -21,17 +21,17 @@ var values = {
     fontScale: 1.0,
     fontFamily: "Noto Sans",
 
-    // ── Theme & colors (default: Abricos Sky) ──────────────────
-    themePreset: "Abricos Sky",
-    colorIslandBg: "#336B96",
-    colorCardBg: "#265275",
-    colorBadgeFill: "#52B788",
-    colorForeground: "#102333",
-    colorAccent: "#8ED1FC",
-    colorBorder: "#669EC7",
-    colorText: "#F2F7FC",
-    colorUrgent: "#EF6461",
-    colorCapsule: "#1B3B54",
+    // ── Theme & colors (default: Nord Frost) ───────────────────
+    themePreset: "Nord Frost",
+    colorIslandBg: "#2C2E33",
+    colorCardBg: "#393B40",
+    colorBadgeFill: "#7EB3B8",
+    colorForeground: "#222428",
+    colorAccent: "#E8DFD5",
+    colorBorder: "#525259",
+    colorText: "#F0EAE1",
+    colorUrgent: "#D46B6A",
+    colorCapsule: "#E5DDD2",
     customThemes: [],
     syncMangoBorders: true,
     themeWallpaper: "assets/wallpapers/blue.png",
@@ -42,12 +42,12 @@ var values = {
     cursorSize: 24,
     middleClickScroll: false,
 
-    // ── Blur & transparency ────────────────────────────────────
-    islandOpacity: 0.92,
-    windowOpacity: 0.92,
+    // ── Borders ────────────────────────────────────────────────
+    islandOpacity: 1.0,
+    windowOpacity: 1.0,
     borderOpacity: 0.25,
     borderWidth: 1,
-    compositorBlur: true,
+    compositorBlur: false,
 
     // ── Animations ─────────────────────────────────────────────
     animationsEnabled: true,

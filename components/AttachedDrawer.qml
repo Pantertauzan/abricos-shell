@@ -64,9 +64,6 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "abricos-drawer"
     WlrLayershell.keyboardFocus: popup.isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    BackgroundEffect.blurRegion: Theme.menuFrosted && popup.visible && drawerWrap.openProgress > 0.05 ? blurRegion : null
-
-    Region { id: blurRegion; item: bg }
 
     function _syncOpen() {
         if (popup.isOpen) {
@@ -87,13 +84,6 @@ PanelWindow {
     Component.onCompleted: if (popup.isOpen) popup._syncOpen()
     Component.onDestruction: PopupService.closeIf(popup.menuId)
     onIsOpenChanged: popup._syncOpen()
-
-    Shortcut {
-        sequences: [StandardKey.Cancel, "Escape"]
-        context: Qt.WindowShortcut
-        enabled: popup.isOpen
-        onActivated: popup.close()
-    }
 
     Timer {
         id: focusTimer
@@ -125,7 +115,7 @@ PanelWindow {
         anchors.topMargin: popup.barBottom
         clip: true
 
-        Item {
+        FocusScope {
             id: drawerWrap
 
             property real openProgress: 0
@@ -139,6 +129,22 @@ PanelWindow {
             y: -Math.max(140, height) * (1 - openProgress)
             opacity: Math.min(1, openProgress * 2.2)
             focus: true
+
+            Shortcut {
+                sequence: "Escape"
+                context: Qt.ApplicationShortcut
+                enabled: popup.isOpen && popup.visible
+                onActivated: popup.close()
+            }
+
+            Connections {
+                target: drawerWrap.Window.window
+                enabled: popup.isOpen
+                function onActiveChanged() {
+                    if (drawerWrap.Window.window && drawerWrap.Window.window.active && popup.isOpen)
+                        drawerWrap.forceActiveFocus();
+                }
+            }
 
             Keys.onEscapePressed: popup.close()
             Keys.onTabPressed: event => { if (popup.handlesTab) { event.accepted = true; popup.tabRequested(false); } }
@@ -175,8 +181,6 @@ PanelWindow {
                 clip: true
 
                 Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durNormal } }
-
-                FrostSheen { strength: Theme.menuFrostStrength }
 
                 // Consume pointer events inside the drawer so clicks never fall through to catcher.
                 MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }

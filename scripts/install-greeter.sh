@@ -156,12 +156,12 @@ seed_initial_theme() {
 import json, os, pwd, sys
 cfg_path, shell_dir, user = sys.argv[1], sys.argv[2], sys.argv[3]
 defaults = {
-    "themePreset": "Abricos Sky",
-    "colorIslandBg": "#336B96", "colorCardBg": "#265275", "colorBadgeFill": "#52B788",
-    "colorAccent": "#8ED1FC", "colorBorder": "#669EC7",
-    "colorText": "#F2F7FC", "colorUrgent": "#EF6461",
+    "themePreset": "Nord Frost",
+    "colorIslandBg": "#2C2E33", "colorCardBg": "#393B40", "colorBadgeFill": "#7EB3B8",
+    "colorAccent": "#E8DFD5", "colorBorder": "#525259",
+    "colorText": "#F0EAE1", "colorUrgent": "#D46B6A",
     "fontFamily": "Noto Sans", "fontScale": 1.0, "islandRadius": 12, "badgeRadius": 12,
-    "borderWidth": 1, "borderOpacity": 0.25, "windowOpacity": 0.92, "iconPack": "minimal",
+    "borderWidth": 1, "borderOpacity": 0.25, "windowOpacity": 1.0, "iconPack": "minimal",
     "dateLanguage": "en",
     "themeWallpaper": "assets/wallpapers/blue.png"
 }
@@ -184,8 +184,6 @@ if raw_w == "assets/wallpapers/pink.png":
     raw_w = "assets/wallpapers/cupcake.png"
 if not raw_w:
     by_preset = {
-        "Abricos Sky": "assets/wallpapers/blue.png",
-        "Abricos Warm": "assets/wallpapers/cupcake.png",
         "Mockup Green": "assets/wallpapers/green.png",
         "Nord Frost": "assets/wallpapers/blue.png",
         "Stardust": "assets/wallpapers/sdc.png",

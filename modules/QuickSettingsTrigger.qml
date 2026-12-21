@@ -23,8 +23,10 @@ Rectangle {
 
     implicitWidth: row.implicitWidth + Math.round(16 * Theme.scale)
     implicitHeight: Theme.badgeHeight
-    radius: Theme.barItemRadius
-    color: root.active ? Theme.barPillBg : (area.containsMouse ? Qt.alpha(Theme.text, 0.14) : "transparent")
+    radius: Math.round(implicitHeight / 2)
+    color: root.active ? Theme.compositeOver(Theme.barPillBg, Qt.alpha(Theme.text, 0.14))
+         : area.containsMouse ? Theme.compositeOver(Theme.barPillBg, Qt.alpha(Theme.text, 0.08))
+         : Theme.barPillBg
 
     Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }
 

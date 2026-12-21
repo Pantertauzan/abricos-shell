@@ -90,25 +90,22 @@ Singleton {
     readonly property int notifRadius: Math.round(Math.max(0, Math.min(30, o.notifRadius)) * scale)
     readonly property int notifMinHeight: Math.round(72 * fontScale)
 
-    // ── Colors & opacity ────────────────────────────────────────
-    readonly property bool frosted: o.compositorBlur
-    readonly property real _rawIslandOp: Math.max(0.35, Math.min(1, Number(o.islandOpacity) || 0.92))
-    readonly property real _rawWindowOp: Math.max(0.55, Math.min(1, isNaN(Number(o.windowOpacity)) ? 0.92 : Number(o.windowOpacity)))
+    // ── Colors (solid surfaces, no blur/opacity) ────────────────
+    readonly property bool frosted: false
     readonly property real _rawBorderOp: Math.max(0, Math.min(1, Number(o.borderOpacity) || 0.25))
-    readonly property real islandOpacity: frosted ? _rawIslandOp : Math.min(1, _rawIslandOp + 0.04)
-    readonly property real menuOpacity: frosted ? _rawWindowOp : Math.min(1, _rawWindowOp + 0.04)
-    readonly property bool islandFrosted: frosted && islandOpacity < 0.995
-    readonly property bool menuFrosted: frosted && menuOpacity < 0.995
-    readonly property real islandFrostStrength: islandFrosted ? Math.min(1, islandOpacity * 1.4) * (1 - islandOpacity) : 0
-    readonly property real menuFrostStrength: menuFrosted ? Math.min(1, menuOpacity * 1.4) * (1 - menuOpacity) : 0
+    readonly property real islandOpacity: 1.0
+    readonly property real menuOpacity: 1.0
+    readonly property bool islandFrosted: false
+    readonly property bool menuFrosted: false
+    readonly property real islandFrostStrength: 0
+    readonly property real menuFrostStrength: 0
 
-    readonly property color barBg: Qt.alpha(o.colorIslandBg, islandOpacity)
+    readonly property color barBg: o.colorIslandBg
     readonly property color barPillBg: Qt.alpha(o.colorCapsule, 0.42)
     readonly property color islandBg: barBg
-    readonly property color drawerBg: Qt.alpha(o.colorIslandBg, menuOpacity)
+    readonly property color drawerBg: o.colorIslandBg
     readonly property color menuBg: drawerBg
-    readonly property color cardBg: menuFrosted ? Qt.alpha(o.colorCardBg, Math.min(0.95, Math.max(0.55, menuOpacity * 0.95)))
-                                                : o.colorCardBg
+    readonly property color cardBg: o.colorCardBg
     readonly property color badgeFill: o.colorBadgeFill
     readonly property color badgeFg: o.colorForeground
     readonly property color workspaceActive: o.colorBadgeFill

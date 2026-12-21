@@ -6,7 +6,8 @@ import "clipboard"
 
 // RAM-only clipboard manager (text + images): search, filter All/Text/Images, ↑/↓/Enter or click
 // to re-copy into Wayland clipboard, delete single entry or clear all. Wipes on reboot.
-CenterOverlay {
+// Uses the same centered attached drawer style as StartMenu.
+AttachedDrawer {
     id: root
 
     readonly property var filterIds: ["all", "text", "image"]
@@ -17,7 +18,7 @@ CenterOverlay {
 
     readonly property bool active: root.isOpen || root.visible
     readonly property var items: root.active ? ClipboardService.search(root.query, root.filterIds[root.filterIndex]) : []
-    readonly property real maxListHeight: Math.round(300 * Theme.fontScale)
+    readonly property real maxListHeight: Math.round(340 * Theme.fontScale)
 
     function pick(i) {
         const entry = root.items[i];
@@ -35,7 +36,10 @@ CenterOverlay {
         }
     }
 
-    panelWidth: Math.round(380 * Theme.fontScale)
+    edge: "center"
+    panelWidth: Math.round(520 * Theme.fontScale)
+    showTopDivider: false
+    bodyPad: Math.round(Theme.menuPadding * 0.9)
 
     onQueryChanged: root.selected = 0
     onFilterIndexChanged: root.selected = 0
@@ -67,11 +71,10 @@ CenterOverlay {
         onTriggered: root.confirmClear = false
     }
 
-    // ── 1. Top Clipboard Banner (Badge fill) ────────────────────
-    MenuBanner {
-        icon: "clipboard"
+    // ── 1. Header bar (matching StartMenu sections) ─────────────
+    SectionBar {
         title: "Clipboard"
-        subtitle: ClipboardService.count + " in RAM · " + ClipboardService.formatBytes(ClipboardService.totalBytes)
+        badge: ClipboardService.count + " in RAM · " + ClipboardService.formatBytes(ClipboardService.totalBytes)
     }
 
     // ── 2. Search & Filter Card ─────────────────────────────────

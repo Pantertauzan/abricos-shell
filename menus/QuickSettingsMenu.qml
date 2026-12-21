@@ -112,16 +112,16 @@ AttachedDrawer {
 
                 QuickToggleTile {
                     icon: PowerProfileService.available ? "bolt" : "paintbrush"
-                    title: PowerProfileService.available ? "Power Mode" : "Blur Effects"
+                    title: PowerProfileService.available ? "Power Mode" : "Animations"
                     subtitle: PowerProfileService.available
                         ? (PowerProfileService.shortLabels[PowerProfileService.profile] ?? PowerProfileService.profile)
-                        : (ConfigService.options.compositorBlur ? "On" : "Off")
+                        : (ConfigService.options.animationsEnabled ? "On" : "Off")
                     active: PowerProfileService.available
                         ? PowerProfileService.profile === "performance"
-                        : ConfigService.options.compositorBlur
+                        : ConfigService.options.animationsEnabled
                     onToggled: {
                         if (PowerProfileService.available) PowerProfileService.cycle();
-                        else ConfigService.set("compositorBlur", !ConfigService.options.compositorBlur);
+                        else ConfigService.set("animationsEnabled", !ConfigService.options.animationsEnabled);
                     }
                 }
 
