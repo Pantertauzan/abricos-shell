@@ -68,7 +68,7 @@ Singleton {
 
     readonly property real _rawFontScale: Math.max(0.5, Number(o.fontScale) || 1.0)
     readonly property real fontScale: _rawFontScale * scale
-    readonly property int fontWeight: Font.Medium
+    readonly property int fontWeight: Font.DemiBold
     readonly property int fontSize: Math.max(9, Math.round(badgeHeight * 0.52 * _rawFontScale))
     readonly property int menuFontSize: Math.round(13 * fontScale)
     readonly property int menuFontSizeSmall: Math.round(11 * fontScale)
@@ -79,7 +79,7 @@ Singleton {
     readonly property int windowPadding: Math.max(6, Math.min(28, o.windowPadding))
     readonly property int menuPadding: Math.round(windowPadding * fontScale)
     readonly property int menuSpacing: Math.round(Math.max(4, windowPadding * (10 / 14)) * fontScale)
-    readonly property int menuRadius: Math.round(Math.max(6, Math.min(26, o.islandRadius + 2)) * scale)
+    readonly property int menuRadius: Math.round(Math.max(0, Math.min(26, o.islandRadius)) * scale)
     readonly property int menuRowHeight: Math.round(34 * fontScale)
     readonly property int menuIconSize: Math.round(18 * fontScale)
     readonly property int menuWidth: Math.round(320 * fontScale)

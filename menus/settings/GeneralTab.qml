@@ -36,6 +36,18 @@ ColumnLayout {
         }
 
         SliderRow {
+            label: "Box Radius"
+            from: 0; to: 26; stepSize: 1
+            formatter: v => Math.round(v) + " px"
+            value: ConfigService.options.islandRadius
+            onMoved: v => {
+                const r = Math.round(v);
+                ConfigService.set("islandRadius", r);
+                ConfigService.set("badgeRadius", Math.min(15, Math.round(r * 0.85)));
+            }
+        }
+
+        SliderRow {
             label: "Ear Fillet"
             from: 0; to: 28; stepSize: 1
             formatter: v => Math.round(v) + " px"

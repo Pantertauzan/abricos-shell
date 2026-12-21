@@ -1,13 +1,13 @@
 {
   "name": "Nord Frost",
-  "colorIslandBg": "#2C2E33",
-  "colorCardBg": "#393B40",
-  "colorBadgeFill": "#7EB3B8",
-  "colorForeground": "#222428",
-  "colorAccent": "#E8DFD5",
-  "colorBorder": "#525259",
-  "colorText": "#F0EAE1",
-  "colorUrgent": "#D46B6A",
-  "colorCapsule": "#E5DDD2",
+  "colorIslandBg": "#1E2B52",
+  "colorCardBg": "#28396B",
+  "colorBadgeFill": "#6E8EF2",
+  "colorForeground": "#131B36",
+  "colorAccent": "#A9C0FF",
+  "colorBorder": "#4C64A8",
+  "colorText": "#F2F5FF",
+  "colorUrgent": "#F0646B",
+  "colorCapsule": "#152040",
   "wallpaper": "assets/wallpapers/blue.png"
 }

@@ -13,15 +13,14 @@ PanelWindow {
 
     readonly property string screenName: targetScreen ? targetScreen.name : ""
     readonly property bool shown: DockService.shownOnScreen(win.screenName)
-    readonly property int earR: Math.max(Theme.earRadius, 14)
+    readonly property int pillW: Math.min(DockService.pillWidth, win.maxPillWidth)
+    readonly property int pillH: DockService.pillHeight
+    readonly property int earR: Math.min(Math.max(24, Math.round(win.pillH * 0.58)), Math.max(Theme.earRadius + 12, 30))
     readonly property int dockRadius: Math.max(Theme.drawerRadius, 20)
     readonly property int sidePad: earR + Math.round(56 * Theme.fontScale)
     readonly property int topClearance: Math.round(44 * Theme.fontScale)
     readonly property int slideOffset: Math.max(40, DockService.pillHeight + 12)
-    readonly property int maxPillWidth: targetScreen ? Math.max(80, targetScreen.width - earR * 2 - 16) : DockService.pillWidth
-
-    readonly property int pillW: Math.min(DockService.pillWidth, win.maxPillWidth)
-    readonly property int pillH: DockService.pillHeight
+    readonly property int maxPillWidth: targetScreen ? Math.max(80, targetScreen.width - 120) : DockService.pillWidth
 
     property real openProgress: win.shown ? 1 : 0
 
@@ -37,7 +36,12 @@ PanelWindow {
     color: "transparent"
     visible: false
 
-    mask: Region { item: win.shown ? pill : null }
+    mask: Region {
+        x: win.shown ? Math.round((win.width - win.pillW) / 2) : 0
+        y: win.shown ? Math.max(0, win.height - win.pillH) : 0
+        width: win.shown ? win.pillW : 0
+        height: win.shown ? win.pillH : 0
+    }
 
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "abricos-dock"

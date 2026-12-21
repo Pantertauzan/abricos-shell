@@ -1073,6 +1073,7 @@ else
     [[ "$rel" == "config.json" || "$rel" == "$MARKER" || "$rel" == ".abricos-manifest" || "$rel" == themes/*.json ]] && continue
     [[ -z "${keep_files[$rel]+x}" ]] && rm -f "$INSTALL_DIR/$rel"
   done < <(cd "$INSTALL_DIR" && find . -type f -print0)
+  rm -f "$INSTALL_DIR/themes/abricos-sky.json" "$INSTALL_DIR/themes/abricos-warm.json"
   find "$INSTALL_DIR" -mindepth 1 -type d -empty -delete
   rm -rf "$stage_dir"
   stage_dir=""

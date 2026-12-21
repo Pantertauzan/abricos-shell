@@ -1,13 +1,13 @@
 {
   "name": "Black",
-  "colorIslandBg": "#0E0D0B",
-  "colorCardBg": "#1A1815",
-  "colorBadgeFill": "#ECE6DC",
-  "colorForeground": "#110F0D",
-  "colorAccent": "#FAF5EC",
-  "colorBorder": "#38332C",
-  "colorText": "#F5EFE6",
+  "colorIslandBg": "#0A0A0A",
+  "colorCardBg": "#161616",
+  "colorBadgeFill": "#F2F2F2",
+  "colorForeground": "#0A0A0A",
+  "colorAccent": "#FFFFFF",
+  "colorBorder": "#333333",
+  "colorText": "#F5F5F5",
   "colorUrgent": "#F0544F",
-  "colorCapsule": "#F5EFE6",
+  "colorCapsule": "#222222",
   "wallpaper": "assets/wallpapers/black.png"
 }

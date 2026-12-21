@@ -1,13 +1,13 @@
 {
   "name": "Mockup Green",
-  "colorIslandBg": "#12110E",
-  "colorCardBg": "#1D1C17",
-  "colorBadgeFill": "#4A9E62",
-  "colorForeground": "#14120F",
-  "colorAccent": "#9ED98A",
-  "colorBorder": "#38342B",
-  "colorText": "#EFECE2",
-  "colorUrgent": "#E85D4A",
-  "colorCapsule": "#EFECE2",
+  "colorIslandBg": "#1F301B",
+  "colorCardBg": "#2B4225",
+  "colorBadgeFill": "#6EB356",
+  "colorForeground": "#132010",
+  "colorAccent": "#A8D88C",
+  "colorBorder": "#4B6E40",
+  "colorText": "#F1F7EC",
+  "colorUrgent": "#E86050",
+  "colorCapsule": "#162313",
   "wallpaper": "assets/wallpapers/green.png"
 }

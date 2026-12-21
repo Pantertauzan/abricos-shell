@@ -9,34 +9,34 @@ var builtinOrder = [
 
 var builtins = {
     "Nord Frost": {
-        colorIslandBg: "#2C2E33", colorCardBg: "#393B40", colorBadgeFill: "#7EB3B8", colorForeground: "#222428",
-        colorAccent: "#E8DFD5", colorBorder: "#525259", colorText: "#F0EAE1",
-        colorUrgent: "#D46B6A", colorCapsule: "#E5DDD2"
+        colorIslandBg: "#1E2B52", colorCardBg: "#28396B", colorBadgeFill: "#6E8EF2", colorForeground: "#131B36",
+        colorAccent: "#A9C0FF", colorBorder: "#4C64A8", colorText: "#F2F5FF",
+        colorUrgent: "#F0646B", colorCapsule: "#152040"
     },
     "Mockup Green": {
-        colorIslandBg: "#12110E", colorCardBg: "#1D1C17", colorBadgeFill: "#4A9E62", colorForeground: "#14120F",
-        colorAccent: "#9ED98A", colorBorder: "#38342B", colorText: "#EFECE2",
-        colorUrgent: "#E85D4A", colorCapsule: "#EFECE2"
+        colorIslandBg: "#1F301B", colorCardBg: "#2B4225", colorBadgeFill: "#6EB356", colorForeground: "#132010",
+        colorAccent: "#A8D88C", colorBorder: "#4B6E40", colorText: "#F1F7EC",
+        colorUrgent: "#E86050", colorCapsule: "#162313"
     },
     "Cupcake": {
-        colorIslandBg: "#241B19", colorCardBg: "#332623", colorBadgeFill: "#D4847A", colorForeground: "#1E1614",
-        colorAccent: "#E5B594", colorBorder: "#57423D", colorText: "#F2E7DF",
-        colorUrgent: "#DE5450", colorCapsule: "#EAD0BE"
+        colorIslandBg: "#382028", colorCardBg: "#4C2C37", colorBadgeFill: "#E28FA3", colorForeground: "#241218",
+        colorAccent: "#F5B8C6", colorBorder: "#7A4C5B", colorText: "#FCF2F4",
+        colorUrgent: "#F25F5C", colorCapsule: "#29161D"
     },
     "Stardust": {
-        colorIslandBg: "#1E1D18", colorCardBg: "#2B2A22", colorBadgeFill: "#E59B4B", colorForeground: "#1A1713",
-        colorAccent: "#E8C67A", colorBorder: "#4A4437", colorText: "#F4EDE0",
-        colorUrgent: "#E65A42", colorCapsule: "#F5E5B8"
+        colorIslandBg: "#163329", colorCardBg: "#1F4537", colorBadgeFill: "#EBA852", colorForeground: "#12261E",
+        colorAccent: "#4BE09E", colorBorder: "#3A6E59", colorText: "#F3FBF6",
+        colorUrgent: "#EB5E4B", colorCapsule: "#0F241D"
     },
     "Black": {
-        colorIslandBg: "#0E0D0B", colorCardBg: "#1A1815", colorBadgeFill: "#ECE6DC", colorForeground: "#110F0D",
-        colorAccent: "#FAF5EC", colorBorder: "#38332C", colorText: "#F5EFE6",
-        colorUrgent: "#F0544F", colorCapsule: "#F5EFE6"
+        colorIslandBg: "#0A0A0A", colorCardBg: "#161616", colorBadgeFill: "#F2F2F2", colorForeground: "#0A0A0A",
+        colorAccent: "#FFFFFF", colorBorder: "#333333", colorText: "#F5F5F5",
+        colorUrgent: "#F0544F", colorCapsule: "#222222"
     },
     "White": {
-        colorIslandBg: "#DFDAD2", colorCardBg: "#ECE8E1", colorBadgeFill: "#2E2A25", colorForeground: "#F6F2EB",
-        colorAccent: "#1F1C18", colorBorder: "#ABA397", colorText: "#211E1A",
-        colorUrgent: "#D6453D", colorCapsule: "#2E2A25"
+        colorIslandBg: "#ECECEC", colorCardBg: "#F8F8F8", colorBadgeFill: "#1E1E1E", colorForeground: "#FFFFFF",
+        colorAccent: "#111111", colorBorder: "#C4C4C4", colorText: "#161616",
+        colorUrgent: "#D6453D", colorCapsule: "#D4D4D4"
     }
 };
 
@@ -149,6 +149,8 @@ function parseListOutput(text, defaults, colorKeys) {
                 warnings.push("skipped invalid theme: " + cur.file);
                 continue;
             }
+            if (entry.slug === "abricos-sky" || entry.slug === "abricos-warm")
+                continue;
             if (bySlug[entry.slug] && bySlug[entry.slug] !== entry.name) {
                 delete presets[bySlug[entry.slug]];
                 delete slugs[bySlug[entry.slug]];

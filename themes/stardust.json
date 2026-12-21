@@ -1,13 +1,13 @@
 {
   "name": "Stardust",
-  "colorIslandBg": "#1E1D18",
-  "colorCardBg": "#2B2A22",
-  "colorBadgeFill": "#E59B4B",
-  "colorForeground": "#1A1713",
-  "colorAccent": "#E8C67A",
-  "colorBorder": "#4A4437",
-  "colorText": "#F4EDE0",
-  "colorUrgent": "#E65A42",
-  "colorCapsule": "#F5E5B8",
+  "colorIslandBg": "#163329",
+  "colorCardBg": "#1F4537",
+  "colorBadgeFill": "#EBA852",
+  "colorForeground": "#12261E",
+  "colorAccent": "#4BE09E",
+  "colorBorder": "#3A6E59",
+  "colorText": "#F3FBF6",
+  "colorUrgent": "#EB5E4B",
+  "colorCapsule": "#0F241D",
   "wallpaper": "assets/wallpapers/sdc.png"
 }

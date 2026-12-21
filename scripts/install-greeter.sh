@@ -157,9 +157,9 @@ import json, os, pwd, sys
 cfg_path, shell_dir, user = sys.argv[1], sys.argv[2], sys.argv[3]
 defaults = {
     "themePreset": "Nord Frost",
-    "colorIslandBg": "#2C2E33", "colorCardBg": "#393B40", "colorBadgeFill": "#7EB3B8",
-    "colorAccent": "#E8DFD5", "colorBorder": "#525259",
-    "colorText": "#F0EAE1", "colorUrgent": "#D46B6A",
+    "colorIslandBg": "#1E2B52", "colorCardBg": "#28396B", "colorBadgeFill": "#6E8EF2",
+    "colorAccent": "#A9C0FF", "colorBorder": "#4C64A8",
+    "colorText": "#F2F5FF", "colorUrgent": "#F0646B",
     "fontFamily": "Noto Sans", "fontScale": 1.0, "islandRadius": 12, "badgeRadius": 12,
     "borderWidth": 1, "borderOpacity": 0.25, "windowOpacity": 1.0, "iconPack": "minimal",
     "dateLanguage": "en",
