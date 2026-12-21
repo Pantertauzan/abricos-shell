@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "."
 
 // Session type row + expandable inline session list for LoginCard.
 ColumnLayout {

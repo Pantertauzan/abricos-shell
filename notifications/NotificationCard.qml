@@ -19,11 +19,45 @@ Rectangle {
     readonly property real innerRadius: Math.max(0, Math.min(Theme.badgeRadius, card.radius - 2))
     property real remaining: 1
     property real enterProgress: 0
+    property bool _exiting: false
+    property bool _closingByUser: false
+    property real _remainingMs: 0
+    property real _lastTick: 0
+
+    function _resetTimer() {
+        exitTimer.stop();
+        card._exiting = false;
+        card._closingByUser = false;
+        card._remainingMs = card.timeout;
+        card._lastTick = Date.now();
+        card.remaining = 1;
+        card.enterProgress = 1;
+    }
+
+    function beginExit(dismissed) {
+        if (card._exiting) return;
+        card._exiting = true;
+        card._closingByUser = !!dismissed;
+        tickTimer.stop();
+        if (!Theme.animEnabled || Theme.durNormal <= 0) {
+            card._finishExit();
+            return;
+        }
+        card.enterProgress = 0;
+        exitTimer.restart();
+    }
+
+    function _finishExit() {
+        const n = card.notification;
+        if (!n) return;
+        if (card._closingByUser) NotificationService.dismiss(n);
+        else NotificationService.expire(n);
+    }
 
     function defaultAction() {
         const def = Array.from(card.notification?.actions ?? []).find(a => a.identifier === "default");
         if (def) def.invoke();
-        else NotificationService.dismiss(card.notification);
+        else card.beginExit(true);
     }
 
     implicitHeight: Math.max(Theme.notifMinHeight, layout.implicitHeight + card.pad * 2)
@@ -35,20 +69,37 @@ Rectangle {
     scale: 0.96 + 0.04 * enterProgress
     layer.enabled: enterProgress > 0 && enterProgress < 1
     transform: Translate { y: (1 - card.enterProgress) * -8 }
-    Component.onCompleted: card.enterProgress = 1
+    Component.onCompleted: card._resetTimer()
+    onNotificationChanged: if (card.notification) card._resetTimer()
+    onTimeoutChanged: if (!card._exiting) { card._remainingMs = card.timeout; card._lastTick = Date.now(); card.remaining = 1; }
 
     Behavior on enterProgress { enabled: Theme.animEnabled; NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing } }
     FrostSheen { strength: Theme.menuFrostStrength }
 
     HoverHandler { id: cardHover }
 
-    NumberAnimation {
-        id: countdown
-        target: card; property: "remaining"; from: 1; to: 0
-        running: card.timeout > 0
-        paused: running && (cardHover.hovered || hover.containsMouse || closeMouse.containsMouse)
-        duration: Math.max(1, card.timeout)
-        onFinished: NotificationService.expire(card.notification)
+    Timer {
+        id: tickTimer
+        interval: 50
+        repeat: true
+        running: card.timeout > 0 && !card._exiting && card.notification !== null
+        onTriggered: {
+            const now = Date.now();
+            const dt = Math.max(0, Math.min(250, now - card._lastTick));
+            card._lastTick = now;
+            if (cardHover.hovered || hover.containsMouse || closeMouse.containsMouse)
+                return;
+            card._remainingMs = Math.max(0, card._remainingMs - dt);
+            card.remaining = card.timeout > 0 ? card._remainingMs / card.timeout : 0;
+            if (card._remainingMs <= 0)
+                card.beginExit(false);
+        }
+    }
+
+    Timer {
+        id: exitTimer
+        interval: Math.max(120, Theme.durNormal)
+        onTriggered: card._finishExit()
     }
 
     MouseArea {
@@ -118,7 +169,7 @@ Rectangle {
                         id: closeMouse
                         anchors.fill: parent
                         hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                        onClicked: NotificationService.dismiss(card.notification)
+                        onClicked: card.beginExit(true)
                     }
                 }
             }

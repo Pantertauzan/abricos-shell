@@ -44,6 +44,14 @@ PanelWindow {
 
         Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durNormal } }
 
+        // Clicking empty space on the top bar dismisses any open drawer/overlay.
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+            enabled: PopupService.hasOpen
+            onPressed: PopupService.close()
+        }
+
         // Left: Arch button (Bar Settings) + Workspace dots + System Tray
         RowLayout {
             anchors.left: parent.left

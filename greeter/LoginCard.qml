@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "."
 
 // Centered login card:
 //   1. Session type: selector pill (SessionPickerRow)

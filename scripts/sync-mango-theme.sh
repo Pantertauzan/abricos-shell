@@ -110,5 +110,5 @@ if [[ ! -f "$theme_file" ]] || ! (command -v cmp >/dev/null 2>&1 && cmp -s "$tmp
 fi
 
 if (( changed )) && command -v mmsg >/dev/null 2>&1 && [[ -n "${MANGO_INSTANCE_SIGNATURE:-}" ]]; then
-  mmsg dispatch reload_config >/dev/null 2>&1 || true
+  mmsg dispatch reload_config >/dev/null 2>&1 || mmsg -d reload_config >/dev/null 2>&1 || true
 fi

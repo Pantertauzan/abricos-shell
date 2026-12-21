@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "."
 
 // Bottom-left power button with an upward themed menu
 // offering Suspend, Reboot (2-click confirm), and Shut down (2-click confirm).

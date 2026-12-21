@@ -46,6 +46,14 @@ CenterOverlay {
     panelWidth: Math.round(460 * Theme.fontScale)
     centered: true                  // exact same position and dimmed backdrop as LauncherMenu
     dim: true
+    customEscape: true
+
+    onEscapeRequested: {
+        if (root.armedId !== "")
+            root.disarm();
+        else
+            root.close();
+    }
 
     onIsOpenChanged: {
         if (root.isOpen) {

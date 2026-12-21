@@ -9,7 +9,11 @@ Rectangle {
     id: root
 
     property string screenName: ""
-    readonly property string rawTitle: (MangoService.activeTitleForMonitor(root.screenName) ?? "").trim()
+    readonly property string rawTitle: {
+        void MangoService.titlesRev;
+        void MangoService.available;
+        return (MangoService.activeTitleForMonitor(root.screenName) ?? "").trim();
+    }
     readonly property string displayTitle: rawTitle !== "" ? rawTitle : "Desktop"
     readonly property string startMenuId: PopupService.makeId("start", root.screenName)
     readonly property bool startOpen: PopupService.isOpen(root.startMenuId)

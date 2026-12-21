@@ -156,14 +156,14 @@ seed_initial_theme() {
 import json, os, pwd, sys
 cfg_path, shell_dir, user = sys.argv[1], sys.argv[2], sys.argv[3]
 defaults = {
-    "themePreset": "Mockup Green",
-    "colorIslandBg": "#0B0D0C", "colorCardBg": "#161C19", "colorBadgeFill": "#00A859",
-    "colorAccent": "#3DFF9A", "colorBorder": "#2A2F2C",
-    "colorText": "#E6ECE8", "colorUrgent": "#FF4D4D",
-    "fontFamily": "Noto Sans", "fontScale": 1.0, "islandRadius": 11, "badgeRadius": 12,
-    "borderWidth": 2, "borderOpacity": 0.12, "windowOpacity": 0.38, "iconPack": "minimal",
+    "themePreset": "Abricos Sky",
+    "colorIslandBg": "#336B96", "colorCardBg": "#265275", "colorBadgeFill": "#52B788",
+    "colorAccent": "#8ED1FC", "colorBorder": "#669EC7",
+    "colorText": "#F2F7FC", "colorUrgent": "#EF6461",
+    "fontFamily": "Noto Sans", "fontScale": 1.0, "islandRadius": 12, "badgeRadius": 12,
+    "borderWidth": 1, "borderOpacity": 0.25, "windowOpacity": 0.92, "iconPack": "minimal",
     "dateLanguage": "en",
-    "themeWallpaper": "assets/wallpapers/green.png"
+    "themeWallpaper": "assets/wallpapers/blue.png"
 }
 loaded = {}
 if os.path.isfile(cfg_path):
@@ -184,6 +184,8 @@ if raw_w == "assets/wallpapers/pink.png":
     raw_w = "assets/wallpapers/cupcake.png"
 if not raw_w:
     by_preset = {
+        "Abricos Sky": "assets/wallpapers/blue.png",
+        "Abricos Warm": "assets/wallpapers/cupcake.png",
         "Mockup Green": "assets/wallpapers/green.png",
         "Nord Frost": "assets/wallpapers/blue.png",
         "Stardust": "assets/wallpapers/sdc.png",
@@ -191,7 +193,7 @@ if not raw_w:
         "Black": "assets/wallpapers/black.png",
         "White": "assets/wallpapers/white.png",
     }
-    raw_w = by_preset.get(out["themePreset"], "assets/wallpapers/green.png")
+    raw_w = by_preset.get(out["themePreset"], "assets/wallpapers/blue.png")
 if raw_w.startswith("~/"):
     try:
         home_dir = pwd.getpwnam(user).pw_dir

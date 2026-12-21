@@ -20,6 +20,7 @@ PanelWindow {
         ? Math.max(120, targetScreen.height - Theme.barOuterHeight - Theme.edgeMargin - Theme.menuGap * 2)
         : 900
     readonly property var _byId: ({})
+    property int _rev: 0
 
     function _syncModel() {
         const list = win.cards ?? [];
@@ -49,6 +50,7 @@ PanelWindow {
         for (const k of Object.keys(win._byId)) {
             if (!keep[k]) delete win._byId[k];
         }
+        win._rev++;
     }
 
     Component.onCompleted: _syncModel()
@@ -88,7 +90,7 @@ PanelWindow {
             delegate: NotificationCard {
                 required property string nid
                 Layout.fillWidth: true
-                notification: win._byId[nid] ?? null
+                notification: { void win._rev; return win._byId[nid] ?? null; }
             }
         }
     }

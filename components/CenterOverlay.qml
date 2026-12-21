@@ -65,7 +65,9 @@ PanelWindow {
 
     Region { id: blurRegion; item: bg }
 
+    property bool customEscape: false
     signal closed()
+    signal escapeRequested()
 
     function _syncOpen() {
         if (popup.isOpen) {
@@ -73,7 +75,9 @@ PanelWindow {
             if (Theme.animEnabled) openAnim.restart();
             else { openAnim.stop(); panel.openProgress = 1; }
             panel.forceActiveFocus();
+            focusTimer.restart();
         } else {
+            focusTimer.stop();
             openAnim.stop();
             if (Theme.animEnabled && popup.visible) closeAnim.restart();
             else { closeAnim.stop(); panel.openProgress = 0; popup.visible = false; popup.closed(); }
@@ -83,6 +87,23 @@ PanelWindow {
     Component.onCompleted: if (popup.isOpen) popup._syncOpen()
     Component.onDestruction: PopupService.closeIf(popup.menuId)
     onIsOpenChanged: popup._syncOpen()
+    onActiveChanged: if (active && popup.isOpen) panel.forceActiveFocus()
+
+    Shortcut {
+        sequences: [StandardKey.Cancel, "Escape"]
+        context: Qt.WindowShortcut
+        enabled: popup.isOpen
+        onActivated: {
+            if (popup.customEscape) popup.escapeRequested();
+            else popup.close();
+        }
+    }
+
+    Timer {
+        id: focusTimer
+        interval: 50
+        onTriggered: if (popup.isOpen && popup.visible) panel.forceActiveFocus()
+    }
 
     NumberAnimation {
         id: openAnim; target: panel; property: "openProgress"; to: 1
@@ -98,8 +119,7 @@ PanelWindow {
         id: catcher
         anchors.fill: parent
         anchors.topMargin: popup.barBottom
-        color: popup.dim ? Theme.backdropDim : "transparent"
-        opacity: panel.openProgress
+        color: popup.dim ? Qt.alpha(Theme.backdropDim, Theme.backdropDim.a * panel.openProgress) : "transparent"
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: popup.close() }
     }
 

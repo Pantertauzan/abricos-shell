@@ -75,7 +75,9 @@ PanelWindow {
             if (Theme.animEnabled) openAnim.restart();
             else { openAnim.stop(); drawerWrap.openProgress = 1; }
             drawerWrap.forceActiveFocus();
+            focusTimer.restart();
         } else {
+            focusTimer.stop();
             openAnim.stop();
             if (Theme.animEnabled && popup.visible) closeAnim.restart();
             else { closeAnim.stop(); drawerWrap.openProgress = 0; popup.visible = false; popup.closed(); }
@@ -85,6 +87,20 @@ PanelWindow {
     Component.onCompleted: if (popup.isOpen) popup._syncOpen()
     Component.onDestruction: PopupService.closeIf(popup.menuId)
     onIsOpenChanged: popup._syncOpen()
+    onActiveChanged: if (active && popup.isOpen) drawerWrap.forceActiveFocus()
+
+    Shortcut {
+        sequences: [StandardKey.Cancel, "Escape"]
+        context: Qt.WindowShortcut
+        enabled: popup.isOpen
+        onActivated: popup.close()
+    }
+
+    Timer {
+        id: focusTimer
+        interval: 50
+        onTriggered: if (popup.isOpen && popup.visible) drawerWrap.forceActiveFocus()
+    }
 
     NumberAnimation {
         id: openAnim; target: drawerWrap; property: "openProgress"; to: 1
@@ -100,8 +116,7 @@ PanelWindow {
         id: catcher
         anchors.fill: parent
         anchors.topMargin: popup.barBottom
-        color: popup.dim ? Theme.backdropDim : "transparent"
-        opacity: drawerWrap.openProgress
+        color: popup.dim ? Qt.alpha(Theme.backdropDim, Theme.backdropDim.a * drawerWrap.openProgress) : "transparent"
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: popup.close() }
     }
 

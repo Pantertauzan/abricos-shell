@@ -181,7 +181,11 @@ Singleton {
     ]
     readonly property string iconPack: iconPacks.indexOf(o.iconPack) >= 0 ? o.iconPack : "minimal"
 
+    function _fileUrl(path) {
+        return "file://" + encodeURI(String(path)).replace(/#/g, "%23").replace(/\?/g, "%3F");
+    }
+
     function iconUrlFor(pack, name) {
-        return "file://" + Quickshell.shellPath("assets/icons/" + pack + "/" + name + ".svg");
+        return _fileUrl(Quickshell.shellPath("assets/icons/" + pack + "/" + name + ".svg"));
     }
 }

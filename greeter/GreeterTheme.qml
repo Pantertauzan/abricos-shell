@@ -87,6 +87,8 @@ Singleton {
             return root._fileUrl(Quickshell.shellPath(w));
         }
         const byPreset = {
+            "Abricos Sky": "blue.png",
+            "Abricos Warm": "cupcake.png",
             "Mockup Green": "green.png",
             "Nord Frost": "blue.png",
             "Stardust": "sdc.png",
@@ -94,7 +96,7 @@ Singleton {
             "Black": "black.png",
             "White": "white.png"
         };
-        const file = byPreset[themePreset] || "green.png";
+        const file = byPreset[themePreset] || "blue.png";
         return root._fileUrl(wallsBase + "/" + file);
     }
 

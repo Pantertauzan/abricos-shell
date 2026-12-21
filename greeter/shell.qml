@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import "."
 
 // Entry point for Abricos Login Manager (greetd greeter).
 // Launches one fullscreen surface per connected output; routes login UI & keyboard focus

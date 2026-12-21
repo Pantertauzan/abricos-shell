@@ -11,8 +11,12 @@ Singleton {
     readonly property bool available: _available
     readonly property string focusedMonitor: _focusedMonitor
     readonly property string keyboardLayout: _keyboardLayout
+    readonly property int tagsRev: _tagsRev
+    readonly property int titlesRev: _titlesRev
 
     property bool _available: false
+    property bool _legacyMode: false
+    property bool _gotJson: false
     readonly property var _raw: ({ data: ({}) })
     property int _tagsRev: 0
     property int _titlesRev: 0
@@ -29,7 +33,17 @@ Singleton {
     // Non-reactive lookup via constant holder so window title churn never rebuilds TagBar.
     function _monitorRaw(name) {
         const m = root._raw.data;
-        return (name && Object.prototype.hasOwnProperty.call(m, name)) ? m[name] : null;
+        if (name && Object.prototype.hasOwnProperty.call(m, name))
+            return m[name];
+        const keys = Object.keys(m);
+        if (name) {
+            const lower = String(name).toLowerCase();
+            for (let i = 0; i < keys.length; i++)
+                if (keys[i].toLowerCase() === lower) return m[keys[i]];
+        }
+        if (keys.length === 1)
+            return m[keys[0]];
+        return null;
     }
 
     function _tagCount() {
@@ -75,7 +89,10 @@ Singleton {
         const n = Math.round(Number(tagIndex));
         const mon = root.available ? root._monitorRaw(screenName) : null;
         if (!(n >= 1 && n <= root._tagCount() && (!mon || n <= mon.tagNum))) return;
-        if (!mon) root._fallbackActive = n;
+        if (!mon) {
+            root._fallbackActive = n;
+            root._tagsRev++;
+        }
         root.dispatch(!screenName || screenName === root.focusedMonitor
             ? "view," + n + ",0"
             : "viewcrossmon," + n + ",^" + root._escapeRegex(screenName) + "$");
@@ -94,8 +111,11 @@ Singleton {
     function dispatch(command) {
         const cmd = String(command ?? "").trim();
         if (cmd === "") return;
-        if (root.available) Quickshell.execDetached(["mmsg", "dispatch", cmd]);
-        else console.info("[MangoService] dry-run (mmsg unavailable): mmsg dispatch", cmd);
+        if (root.available) {
+            Quickshell.execDetached(root._legacyMode ? ["mmsg", "-d", cmd] : ["mmsg", "dispatch", cmd]);
+        } else {
+            console.info("[MangoService] dry-run (mmsg unavailable): mmsg dispatch", cmd);
+        }
     }
 
     function _escapeRegex(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
@@ -103,13 +123,79 @@ Singleton {
 
     function _handleLine(line) {
         const s = String(line ?? "").trim();
-        if (s === "" || s === root._lastLine) return;
+        if (s === "") return;
+        if (root._legacyMode) {
+            root._handleLegacyLine(s);
+            return;
+        }
+        if (s === root._lastLine) return;
         root._lastLine = s;
         let data = null;
         try { data = JSON.parse(s); }
         catch (e) { root._warnParse("unparsable mmsg line: " + s.slice(0, 120)); return; }
         if (data?.error !== undefined) root._warnParse("mmsg error: " + data.error);
-        else if (Array.isArray(data?.monitors)) root._applySnapshot(data.monitors);
+        else if (Array.isArray(data?.monitors)) { root._gotJson = true; root._applySnapshot(data.monitors); }
+        else if (Array.isArray(data)) { root._gotJson = true; root._applySnapshot(data); }
+    }
+
+    // Legacy pre-JSON `mmsg -w` line format:
+    //   <mon> tag <idx> <state: 0=none,1=active,2=urgent> <clients> <focused>
+    //   <mon> selmon <0|1>
+    //   <mon> title <window title>
+    //   <mon> kb_layout <layout>
+    function _handleLegacyLine(s) {
+        const sp1 = s.indexOf(" ");
+        if (sp1 <= 0) return;
+        const monName = s.slice(0, sp1);
+        const rest = s.slice(sp1 + 1).trim();
+        const sp2 = rest.indexOf(" ");
+        const kind = sp2 > 0 ? rest.slice(0, sp2) : rest;
+        const payload = sp2 > 0 ? rest.slice(sp2 + 1) : "";
+
+        const map = root._raw.data;
+        if (!Object.prototype.hasOwnProperty.call(map, monName)) {
+            map[monName] = {
+                name: monName, active: false, tagNum: 9, activeTags: [],
+                tagsByIndex: {}, title: "", appId: "", keyboardLayout: ""
+            };
+        }
+        const mon = map[monName];
+        root._available = true;
+        root._backoff = 3000;
+        root._warnedStop = false;
+
+        if (kind === "tag") {
+            const parts = payload.trim().split(/\s+/);
+            const idx = Number(parts[0] ?? 0);
+            const st = Number(parts[1] ?? 0);
+            const clients = Math.max(0, Number(parts[2] ?? 0) || 0);
+            if (idx >= 1 && idx <= 9) {
+                const active = (st === 1);
+                const urgent = (st === 2);
+                mon.tagsByIndex[idx] = { index: idx, active: active, urgent: urgent, clients: clients };
+                if (idx > mon.tagNum) mon.tagNum = idx;
+                const activeList = [];
+                for (let i = 1; i <= mon.tagNum; i++)
+                    if (mon.tagsByIndex[i]?.active) activeList.push(i);
+                mon.activeTags = activeList;
+                root._tagsRev++;
+            }
+        } else if (kind === "selmon") {
+            const isActive = payload.trim() === "1";
+            mon.active = isActive;
+            if (isActive) root._focusedMonitor = monName;
+        } else if (kind === "title") {
+            if (mon.title !== payload) {
+                mon.title = payload;
+                root._titlesRev++;
+            }
+        } else if (kind === "kb_layout") {
+            mon.keyboardLayout = payload.trim();
+            if (monName === root._focusedMonitor || root._focusedMonitor === "")
+                root._keyboardLayout = mon.keyboardLayout;
+        }
+        if (root._focusedMonitor === "")
+            root._focusedMonitor = monName;
     }
 
     function _applySnapshot(list) {
@@ -126,7 +212,7 @@ Singleton {
                 if (idx > 0) {
                     const a = !!t?.is_active, u = !!t?.is_urgent, c = Math.max(0, Number(t?.client_count ?? 0) || 0);
                     tagsByIndex[idx] = { index: idx, active: a, urgent: u, clients: c };
-                    tagsSig += idx + (a ? "A" : "") + (u ? "U" : "") + (c > 0 ? "O" : "") + ";";
+                    tagsSig += idx + (a ? "A" : "") + (u ? "U" : "") + ":" + c + ";";
                 }
             }
             const client = m.active_client ?? {};
@@ -142,16 +228,28 @@ Singleton {
         if (focused === "")
             focused = names.indexOf(root._focusedMonitor) >= 0 ? root._focusedMonitor : (names[0] ?? "");
         root._raw.data = map;
-        if (tagsSig !== root._lastTagsSig) { root._lastTagsSig = tagsSig; root._tagsRev++; }
-        if (titlesSig !== root._lastTitlesSig) { root._lastTitlesSig = titlesSig; root._titlesRev++; }
         root._focusedMonitor = focused;
         root._keyboardLayout = map[focused]?.keyboardLayout ?? "";
         root._backoff = 3000; root._warnedStop = false; root._available = true;
+        if (tagsSig !== root._lastTagsSig) { root._lastTagsSig = tagsSig; root._tagsRev++; }
+        if (titlesSig !== root._lastTitlesSig) { root._lastTitlesSig = titlesSig; root._titlesRev++; }
     }
 
     function _onWatcherStopped() {
         const last = Number(root._monitorRaw(root._focusedMonitor)?.activeTags?.[0] ?? 0);
         if (last >= 1) root._fallbackActive = last;
+
+        // If `mmsg watch all-monitors` exited before producing any JSON, try legacy `mmsg -w`.
+        if (watcher.began && !root._legacyMode && !root._gotJson) {
+            watcher.began = false;
+            root._legacyMode = true;
+            root._raw.data = {};
+            root._lastLine = "";
+            watcher.command = ["mmsg", "-w"];
+            watcher.running = true;
+            return;
+        }
+
         root._available = false; root._raw.data = {};
         root._lastTagsSig = root._lastTitlesSig = "";
         root._tagsRev++; root._titlesRev++;
@@ -166,7 +264,7 @@ Singleton {
         watcher.began = false;
         if (!root._warnedStop) {
             const hint = Quickshell.env("MANGO_INSTANCE_SIGNATURE") ? "" : " (MANGO_INSTANCE_SIGNATURE is unset)";
-            console.warn("[MangoService] `mmsg watch all-monitors` stopped" + hint
+            console.warn("[MangoService] `mmsg` watcher stopped" + hint
                          + "; using fallback tags, retrying with backoff");
             root._warnedStop = true;
         }

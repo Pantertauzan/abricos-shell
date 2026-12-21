@@ -164,6 +164,8 @@ AttachedDrawer {
             transform: Translate { x: pageLoader.slideX; y: pageLoader.slideY }
             onLoaded: {
                 root._playPageEnter();
+                if (root.isOpen && root.activeTab !== "home")
+                    Qt.callLater(() => { if (root && root.isOpen && root.activeTab !== "home") root.focusPanel(); });
                 if (!root._morphReady)
                     Qt.callLater(() => { if (root && root.isOpen) root._morphReady = true; });
             }

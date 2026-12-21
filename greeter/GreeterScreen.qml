@@ -3,6 +3,7 @@ import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
+import "."
 
 // Full-screen per-monitor login surface:
 //   - Matching wallpaper blurred via QtQuick.Effects.MultiEffect until logged in

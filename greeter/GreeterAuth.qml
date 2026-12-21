@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Greetd
+import "."
 
 // Greetd PAM authentication, session/user discovery, pre-launch unblur handoff,
 // and system power actions. Safely falls back to preview mode when GREETD_SOCK is absent.
@@ -91,12 +92,6 @@ Singleton {
 
     function _setStatus(msg, isErr) { root._statusMessage = String(msg || "").trim(); root._statusIsError = !!isErr; }
 
-    function _shArg(str) {
-        const s = String(str ?? "").trim();
-        if (s === "") return "''";
-        return /^[A-Za-z0-9_./:=+-]+$/.test(s) ? s : "'" + s.replace(/'/g, "'\\''") + "'";
-    }
-
     function _resetFailed(msg) {
         fadeTimer.stop(); launchTimer.stop();
         root._busy = false; root._awaitingPrompt = false; root._pendingSecret = "";
@@ -114,7 +109,8 @@ Singleton {
             "XDG_SESSION_DESKTOP=" + desktop,
             "DESKTOP_SESSION=" + (s.id || desktop)
         ];
-        const cmd = [root._shArg(Quickshell.shellPath("launch-session.sh")), root._shArg(s.exec || "mango")];
+        const execStr = String(s.exec || "mango").trim() || "mango";
+        const cmd = [Quickshell.shellPath("launch-session.sh"), execStr];
         if (Greetd.state === GreetdState.ReadyToLaunch) Greetd.launch(cmd, env);
         else root._resetFailed("Session handoff interrupted — please sign in again");
     }

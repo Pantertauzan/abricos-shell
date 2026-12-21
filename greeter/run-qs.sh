@@ -3,6 +3,7 @@
 # once Quickshell exits after Greetd.launch(), so greetd starts the user's session cleanly.
 
 set -u
+export PATH="/usr/local/bin:/usr/bin:/bin:${PATH:-}"
 
 qs_log="${XDG_RUNTIME_DIR:-/tmp}/abricos-greeter-qs.log"
 start_ts="$(date +%s)"
@@ -16,18 +17,19 @@ if (( rc != 0 && elapsed < 2 )); then
 fi
 
 # Terminate THIS greeter MangoWM compositor cleanly right away (MangoWM traps SIGTERM -> quit()).
-if [[ -n "${QUICKY_GREETER_MANGO_PID:-}" ]]; then
-  kill -TERM "$QUICKY_GREETER_MANGO_PID" 2>/dev/null || true
+mango_pid="${ABRICOS_GREETER_MANGO_PID:-${QUICKY_GREETER_MANGO_PID:-}}"
+if [[ -n "$mango_pid" ]]; then
+  kill -TERM "$mango_pid" 2>/dev/null || true
   for _ in 1 2 3 4 5 6 7 8 9 10; do
-    kill -0 "$QUICKY_GREETER_MANGO_PID" 2>/dev/null || exit 0
+    kill -0 "$mango_pid" 2>/dev/null || exit 0
     sleep 0.02
   done
   mmsg dispatch quit >/dev/null 2>&1 || mmsg -d quit >/dev/null 2>&1 || true
   for _ in 1 2 3 4 5 6 7 8 9 10; do
-    kill -0 "$QUICKY_GREETER_MANGO_PID" 2>/dev/null || exit 0
+    kill -0 "$mango_pid" 2>/dev/null || exit 0
     sleep 0.05
   done
-  kill -KILL "$QUICKY_GREETER_MANGO_PID" 2>/dev/null || true
+  kill -KILL "$mango_pid" 2>/dev/null || true
 else
   mmsg dispatch quit >/dev/null 2>&1 || mmsg -d quit >/dev/null 2>&1 || true
   sleep 0.1

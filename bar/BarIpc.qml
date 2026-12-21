@@ -19,9 +19,16 @@ IpcHandler {
     target: "bar"
 
     function focusedScreen(): string {
-        if (MangoService.focusedMonitor !== "")
-            return MangoService.focusedMonitor;
-        return Quickshell.screens.length > 0 ? Quickshell.screens[0].name : "";
+        const screens = Array.from(Quickshell.screens ?? []);
+        const want = String(MangoService.focusedMonitor ?? "").trim();
+        if (want !== "") {
+            const exact = screens.find(s => s && s.name === want);
+            if (exact) return exact.name;
+            const lower = want.toLowerCase();
+            const ci = screens.find(s => s && String(s.name ?? "").toLowerCase() === lower);
+            if (ci) return ci.name;
+        }
+        return screens.length > 0 && screens[0] ? screens[0].name : "";
     }
 
     function toggleMenu(name: string): void {

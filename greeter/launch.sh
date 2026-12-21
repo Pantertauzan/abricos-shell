@@ -4,6 +4,7 @@
 
 set -u
 
+export PATH="/usr/local/bin:/usr/bin:/bin:${PATH:-}"
 export QT_QPA_PLATFORM=wayland
 export QT_WAYLAND_DISABLE_WINDOWDECORATION=1
 export QS_DISABLE_CRASH_HANDLER=1
@@ -18,9 +19,12 @@ if [[ -z "${XDG_RUNTIME_DIR:-}" || ! -d "${XDG_RUNTIME_DIR:-}" || ! -w "${XDG_RU
 fi
 
 if [[ -z "${HOME:-}" || ! -d "${HOME:-}" || ! -w "${HOME:-}" ]]; then
+  export HOME="$XDG_RUNTIME_DIR/home"
   export XDG_CACHE_HOME="$XDG_RUNTIME_DIR/cache"
   export XDG_CONFIG_HOME="$XDG_RUNTIME_DIR/config"
-  mkdir -p -m 700 "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME" 2>/dev/null || true
+  export XDG_DATA_HOME="$XDG_RUNTIME_DIR/data"
+  export XDG_STATE_HOME="$XDG_RUNTIME_DIR/state"
+  mkdir -p -m 700 "$HOME" "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_STATE_HOME" 2>/dev/null || true
 fi
 
 if command -v mango >/dev/null 2>&1 && [[ -r /etc/abricos-greeter/mango.conf ]]; then
@@ -29,6 +33,7 @@ if command -v mango >/dev/null 2>&1 && [[ -r /etc/abricos-greeter/mango.conf ]];
   # Avoid driver-sensitive direct scan-out glitches on multi-monitor greeter sessions
   # and stick to each output's safe EDID mode (desktop MangoWM applies custom refresh rules).
   export WLR_SCENE_DISABLE_DIRECT_SCANOUT=1
+  export ABRICOS_GREETER_MANGO_PID="$$"
   export QUICKY_GREETER_MANGO_PID="$$"
   exec mango -c /etc/abricos-greeter/mango.conf
 fi

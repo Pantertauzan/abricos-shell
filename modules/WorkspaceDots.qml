@@ -7,7 +7,11 @@ Rectangle {
     id: root
 
     property string screenName: ""
-    readonly property var tags: MangoService.tagsForMonitor(root.screenName) ?? []
+    readonly property var tags: {
+        void MangoService.tagsRev;
+        void MangoService.available;
+        return MangoService.tagsForMonitor(root.screenName) ?? [];
+    }
     readonly property int tagTotal: root.tags.length
     readonly property int activeIndex: root.tags.findIndex(t => t?.active)
     readonly property real slotSize: Math.max(10, Math.round(Theme.badgeHeight * 0.52))

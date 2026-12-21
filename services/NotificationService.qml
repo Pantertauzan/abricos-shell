@@ -56,13 +56,17 @@ Singleton {
     }
 
     // ms until timeout; 0 = stays until dismissed (critical or freedesktop expireTimeout === 0).
+    // Note: Quickshell passes D-Bus expire_timeout directly in milliseconds (e.g. 5000 for 5s),
+    // even though its docs say seconds; values in (0, 100) are treated as seconds for forward compatibility.
     function timeoutMs(n) {
         if (!n || n.urgency === NotificationUrgency.Critical)
             return 0;
         const t = Number(n.expireTimeout);
+        if (!isFinite(t) || t < 0)
+            return Math.max(1000, Math.min(86400000, Number(ConfigService.options.notificationTimeout) || 6000));
         if (t === 0)
             return 0;
-        const ms = t > 0 ? Math.round(t * 1000) : ConfigService.options.notificationTimeout;
+        const ms = t < 100 ? Math.round(t * 1000) : Math.round(t);
         return Math.max(1000, Math.min(86400000, ms));
     }
 

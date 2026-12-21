@@ -1224,7 +1224,17 @@ WRAPPER_HEAD
     bash "$tmp/src/install.sh" --update --keep-source --restart "$@"
   exit 0
 fi
-exec qs -p "$DIR" "$@"
+DIR="$(readlink -f "$DIR" 2>/dev/null || printf '%s' "$DIR")"
+case "${1:-}" in
+  ipc|kill|log|list|msg)
+    sub="$1"
+    shift
+    exec qs "$sub" -p "$DIR" "$@"
+    ;;
+  *)
+    exec qs -p "$DIR" "$@"
+    ;;
+esac
 WRAPPER_TAIL
 } >"$tmp_bin"
 
@@ -1365,7 +1375,7 @@ else
   ok_msg "Added '$source_line' to $mango_main"
 fi
 if (( mango_changed )) && command -v mmsg >/dev/null 2>&1 && [[ -n "${MANGO_INSTANCE_SIGNATURE:-}" ]]; then
-  mmsg dispatch reload_config >/dev/null 2>&1 || true
+  mmsg dispatch reload_config >/dev/null 2>&1 || mmsg -d reload_config >/dev/null 2>&1 || true
 fi
 
 # Migrate legacy <shell>/config.json + custom themes/*.json into the 1 user config file.
@@ -1543,8 +1553,8 @@ fi
 if [[ -n "${WAYLAND_DISPLAY:-}" && "${XDG_SESSION_TYPE:-}" != "tty" ]]; then
   if command -v qs >/dev/null 2>&1; then
     killed=0
-    qs -p "$INSTALL_DIR" kill >/dev/null 2>&1 && killed=1 || true
-    qs -c abricos kill >/dev/null 2>&1 && killed=1 || true
+    qs kill -p "$INSTALL_DIR" >/dev/null 2>&1 && killed=1 || true
+    qs kill -c abricos >/dev/null 2>&1 && killed=1 || true
     if (( killed )); then
       my_uid="$(id -u)"
       for _ in 1 2 3 4 5 6 7 8 9 10; do
