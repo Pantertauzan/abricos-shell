@@ -1308,6 +1308,34 @@ start_bind_line="bindr=SUPER,Super_L,spawn,abricos ipc call bar toggleMenu start
 notif_bind_line="bind=SUPER,h,spawn,abricos ipc call bar toggleMenu notifications"
 quick_bind_line="bind=SUPER,a,spawn,abricos ipc call bar toggleMenu quickSettings"
 mango_changed=0
+theme_src_pat='^[[:space:]]*source[[:space:]]*=.*abricos-theme\.conf([[:space:]]|$)'
+abricos_src_pat='^[[:space:]]*source[[:space:]]*=.*abricos-quickshell\.conf([[:space:]]|$)'
+mango_has_cfg_glob=0
+if [[ -f "$mango_main" ]] && grep -Eq '^[[:space:]]*source[[:space:]]*=.*cfg/\*\.conf([[:space:]]|$)' "$mango_main"; then
+  mango_has_cfg_glob=1
+fi
+remove_mango_lines() {
+  local file="$1" pat="$2"
+  [[ -f "$file" ]] || return 1
+  grep -Eq "$pat" "$file" || return 1
+  local tmp
+  tmp="$(mktemp "${file}.XXXXXX")"
+  grep -Ev "$pat" "$file" >"$tmp" || true
+  mv -f "$tmp" "$file"
+  return 0
+}
+dedup_mango_lines() {
+  local file="$1" pat="$2"
+  [[ -f "$file" ]] || return 1
+  local count
+  count="$(grep -Ec "$pat" "$file" || true)"
+  (( count > 1 )) || return 1
+  local tmp
+  tmp="$(mktemp "${file}.XXXXXX")"
+  awk -v pat="$pat" '$0 ~ pat { if (seen++) next } { print }' "$file" >"$tmp"
+  mv -f "$tmp" "$file"
+  return 0
+}
 write_default_mango_abricos() {
   cat >"$mango_abricos" <<MANGO_CONF
 $portal_env_line
@@ -1320,8 +1348,10 @@ $notif_bind_line
 $quick_bind_line
 bind=SUPER,Escape,spawn,abricos ipc call bar toggleMenu settings
 bind=SUPER,d,spawn,abricos ipc call bar toggleMenu launcher
-$theme_source_line
 MANGO_CONF
+  if (( ! mango_has_cfg_glob )); then
+    printf '%s\n' "$theme_source_line" >>"$mango_abricos"
+  fi
 }
 if [[ ! -f "$mango_abricos" ]]; then
   write_default_mango_abricos
@@ -1354,10 +1384,18 @@ else
     printf '%s\n' "$notif_bind_line" >>"$mango_abricos"
     mango_changed=1; abricos_updated=1
   fi
-  if ! grep -Eq '^[[:space:]]*source[[:space:]]*=.*abricos-theme\.conf([[:space:]]|$)' "$mango_abricos"; then
-    ensure_trailing_newline "$mango_abricos"
-    printf '%s\n' "$theme_source_line" >>"$mango_abricos"
-    mango_changed=1; abricos_updated=1
+  if (( mango_has_cfg_glob )); then
+    if remove_mango_lines "$mango_abricos" "$theme_src_pat"; then
+      mango_changed=1; abricos_updated=1
+    fi
+  else
+    if ! grep -Eq "$theme_src_pat" "$mango_abricos"; then
+      ensure_trailing_newline "$mango_abricos"
+      printf '%s\n' "$theme_source_line" >>"$mango_abricos"
+      mango_changed=1; abricos_updated=1
+    elif dedup_mango_lines "$mango_abricos" "$theme_src_pat"; then
+      mango_changed=1; abricos_updated=1
+    fi
   fi
   if (( abricos_updated )); then
     ok_msg "Updated MangoWM config: $mango_abricos"
@@ -1366,13 +1404,29 @@ else
   fi
 fi
 
-if [[ -f "$mango_main" ]] && grep -Eq '^[[:space:]]*source[[:space:]]*=.*abricos-quickshell\.conf([[:space:]]|$)' "$mango_main"; then
-  ok_msg "MangoWM config already sources $mango_abricos"
+if (( mango_has_cfg_glob )); then
+  # config.conf already sources cfg/*.conf — remove redundant explicit sources to avoid keybind conflicts.
+  remove_mango_lines "$mango_main" "$theme_src_pat" && mango_changed=1 || true
+  remove_mango_lines "$mango_main" "$abricos_src_pat" && mango_changed=1 || true
+  ok_msg "MangoWM config already sources cfg/*.conf"
 else
-  ensure_trailing_newline "$mango_main"
-  printf '%s\n' "$source_line" >>"$mango_main"
-  mango_changed=1
-  ok_msg "Added '$source_line' to $mango_main"
+  # Remove any direct abricos-theme.conf source from config.conf (abricos-quickshell.conf sources it).
+  if remove_mango_lines "$mango_main" "$theme_src_pat"; then
+    mango_changed=1
+  fi
+  if [[ -f "$mango_main" ]] && grep -Eq "$abricos_src_pat" "$mango_main"; then
+    if dedup_mango_lines "$mango_main" "$abricos_src_pat"; then
+      mango_changed=1
+      ok_msg "Removed duplicate source line for $mango_abricos in $mango_main"
+    else
+      ok_msg "MangoWM config already sources $mango_abricos"
+    fi
+  else
+    ensure_trailing_newline "$mango_main"
+    printf '%s\n' "$source_line" >>"$mango_main"
+    mango_changed=1
+    ok_msg "Added '$source_line' to $mango_main"
+  fi
 fi
 if (( mango_changed )) && command -v mmsg >/dev/null 2>&1 && [[ -n "${MANGO_INSTANCE_SIGNATURE:-}" ]]; then
   mmsg dispatch reload_config >/dev/null 2>&1 || mmsg -d reload_config >/dev/null 2>&1 || true

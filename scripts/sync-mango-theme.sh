@@ -54,6 +54,35 @@ append_line_once() {
   return 0
 }
 
+remove_matching_lines() {
+  local file="$1" pattern="$2"
+  [[ -f "$file" ]] || return 1
+  if ! grep -Eq "$pattern" "$file"; then
+    return 1
+  fi
+  local tmp
+  tmp="$(mktemp "${file}.XXXXXX")"
+  grep -Ev "$pattern" "$file" >"$tmp" || true
+  mv -f "$tmp" "$file"
+  return 0
+}
+
+dedup_matching_lines() {
+  local file="$1" pattern="$2"
+  [[ -f "$file" ]] || return 1
+  local count
+  count="$(grep -Ec "$pattern" "$file" || true)"
+  (( count > 1 )) || return 1
+  local tmp
+  tmp="$(mktemp "${file}.XXXXXX")"
+  awk -v pat="$pattern" '
+    $0 ~ pat { if (seen++) next }
+    { print }
+  ' "$file" >"$tmp"
+  mv -f "$tmp" "$file"
+  return 0
+}
+
 mkdir -p "$cfg_dir"
 
 tmp_file="$(mktemp "$cfg_dir/.abricos-theme.XXXXXX")"
@@ -93,13 +122,33 @@ EOF
 fi
 
 changed=0
+theme_pat='^[[:space:]]*source[[:space:]]*=.*abricos-theme\.conf([[:space:]]|$)'
+abricos_pat='^[[:space:]]*source[[:space:]]*=.*abricos-quickshell\.conf([[:space:]]|$)'
+has_cfg_glob=0
+if [[ -f "$main_file" ]] && grep -Eq '^[[:space:]]*source[[:space:]]*=.*cfg/\*\.conf([[:space:]]|$)' "$main_file"; then
+  has_cfg_glob=1
+fi
+
 if [[ "$mode" == "apply" || "$super_tab" == "1" ]]; then
-  if append_line_once "$abricos_file" '^[[:space:]]*source[[:space:]]*=.*abricos-theme\.conf([[:space:]]|$)' "$theme_source"; then
-    changed=1
-  fi
-  if [[ -f "$main_file" ]]; then
-    if append_line_once "$main_file" '^[[:space:]]*source[[:space:]]*=.*abricos-(quickshell|theme)\.conf([[:space:]]|$)' 'source = ./cfg/abricos-quickshell.conf'; then
+  if (( has_cfg_glob )); then
+    # config.conf already sources cfg/*.conf — avoid double-sourcing.
+    remove_matching_lines "$abricos_file" "$theme_pat" && changed=1 || true
+    remove_matching_lines "$main_file" "$theme_pat" && changed=1 || true
+    remove_matching_lines "$main_file" "$abricos_pat" && changed=1 || true
+  else
+    if append_line_once "$abricos_file" "$theme_pat" "$theme_source"; then
       changed=1
+    elif dedup_matching_lines "$abricos_file" "$theme_pat"; then
+      changed=1
+    fi
+    if [[ -f "$main_file" ]]; then
+      # Remove any direct abricos-theme.conf source from config.conf since abricos-quickshell.conf sources it.
+      remove_matching_lines "$main_file" "$theme_pat" && changed=1 || true
+      if append_line_once "$main_file" "$abricos_pat" 'source = ./cfg/abricos-quickshell.conf'; then
+        changed=1
+      elif dedup_matching_lines "$main_file" "$abricos_pat"; then
+        changed=1
+      fi
     fi
   fi
 fi
