@@ -1,0 +1,15 @@
+# Personal bar settings & runtime markers
+config.json
+config.json.tmp
+.abricos-shell
+.abricos-manifest
+
+# Editor / OS clutter
+*.swp
+*~
+.DS_Store
+.vscode/
+.idea/
+
+# Local Claude Code settings
+.claude/settings.local.json

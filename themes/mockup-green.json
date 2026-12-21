@@ -1,0 +1,13 @@
+{
+  "name": "Mockup Green",
+  "colorIslandBg": "#12110E",
+  "colorCardBg": "#1D1C17",
+  "colorBadgeFill": "#4A9E62",
+  "colorForeground": "#14120F",
+  "colorAccent": "#9ED98A",
+  "colorBorder": "#38342B",
+  "colorText": "#EFECE2",
+  "colorUrgent": "#E85D4A",
+  "colorCapsule": "#EFECE2",
+  "wallpaper": "assets/wallpapers/green.png"
+}

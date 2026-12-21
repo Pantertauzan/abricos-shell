@@ -1,0 +1,13 @@
+{
+  "name": "Abricos Sky",
+  "colorIslandBg": "#336B96",
+  "colorCardBg": "#265275",
+  "colorBadgeFill": "#52B788",
+  "colorForeground": "#102333",
+  "colorAccent": "#8ED1FC",
+  "colorBorder": "#669EC7",
+  "colorText": "#F2F7FC",
+  "colorUrgent": "#EF6461",
+  "colorCapsule": "#1B3B54",
+  "wallpaper": "assets/wallpapers/blue.png"
+}

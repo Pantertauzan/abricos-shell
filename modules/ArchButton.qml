@@ -1,0 +1,36 @@
+import QtQuick
+import "../services"
+import "../components"
+
+// Left Arch icon button on the top bar; toggles the Bar Settings drawer.
+Rectangle {
+    id: root
+
+    property string screenName: ""
+    readonly property string menuId: PopupService.makeId("settings", root.screenName)
+    readonly property bool active: PopupService.isOpen(root.menuId)
+
+    implicitWidth: Math.round(Theme.badgeHeight + 10 * Theme.scale)
+    implicitHeight: Theme.badgeHeight
+    radius: Theme.barItemRadius
+    color: root.active ? Theme.barPillBg : (area.containsMouse ? Qt.alpha(Theme.text, 0.14) : "transparent")
+    scale: area.pressed ? 0.92 : 1.0
+
+    Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }
+    Behavior on scale { enabled: Theme.animEnabled; NumberAnimation { duration: Theme.durFast; easing.type: Theme.easing } }
+
+    ThemedIcon {
+        anchors.centerIn: parent
+        name: "arch"
+        size: Math.round(Theme.iconSize * 1.1)
+        color: root.active ? Theme.accent : (area.containsMouse ? Theme.text : Theme.accent)
+    }
+
+    MouseArea {
+        id: area
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: PopupService.toggle(root.menuId)
+    }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "Stardust",
+  "colorIslandBg": "#1E1D18",
+  "colorCardBg": "#2B2A22",
+  "colorBadgeFill": "#E59B4B",
+  "colorForeground": "#1A1713",
+  "colorAccent": "#E8C67A",
+  "colorBorder": "#4A4437",
+  "colorText": "#F4EDE0",
+  "colorUrgent": "#E65A42",
+  "colorCapsule": "#F5E5B8",
+  "wallpaper": "assets/wallpapers/sdc.png"
+}

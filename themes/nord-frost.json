@@ -1,0 +1,13 @@
+{
+  "name": "Nord Frost",
+  "colorIslandBg": "#2C2E33",
+  "colorCardBg": "#393B40",
+  "colorBadgeFill": "#7EB3B8",
+  "colorForeground": "#222428",
+  "colorAccent": "#E8DFD5",
+  "colorBorder": "#525259",
+  "colorText": "#F0EAE1",
+  "colorUrgent": "#D46B6A",
+  "colorCapsule": "#E5DDD2",
+  "wallpaper": "assets/wallpapers/blue.png"
+}

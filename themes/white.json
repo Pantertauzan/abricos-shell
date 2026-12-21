@@ -1,0 +1,13 @@
+{
+  "name": "White",
+  "colorIslandBg": "#DFDAD2",
+  "colorCardBg": "#ECE8E1",
+  "colorBadgeFill": "#2E2A25",
+  "colorForeground": "#F6F2EB",
+  "colorAccent": "#1F1C18",
+  "colorBorder": "#ABA397",
+  "colorText": "#211E1A",
+  "colorUrgent": "#D6453D",
+  "colorCapsule": "#2E2A25",
+  "wallpaper": "assets/wallpapers/white.png"
+}

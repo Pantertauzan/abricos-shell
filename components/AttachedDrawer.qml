@@ -1,0 +1,196 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Wayland
+import "../services"
+
+// Full-screen overlay PanelWindow hosting a single curved drawer attached directly beneath the top bar.
+// Slides smoothly up-to-down inside a clipped viewport starting at `Theme.barHeight`, so the bar stays
+// clickable and translucent concave ears sit beside (never overlapping) the drawer body.
+PanelWindow {
+    id: popup
+
+    property string menuName: ""
+    property string screenName: ""
+    property var barWindow: null
+    // "left" (Bar Settings), "center" (Start Menu), "right" (Quick Settings)
+    property string edge: "center"
+    property real panelWidth: Math.round(420 * Theme.fontScale)
+    property real maxHeight: 0
+    property bool showTopDivider: true
+    property bool handlesTab: false
+    property bool dim: false
+    property real bodyPad: Theme.menuPadding
+    default property alias content: bodyCol.data
+
+    readonly property string menuId: menuName !== "" ? PopupService.makeId(menuName, screenName) : ""
+    readonly property bool isOpen: PopupService.isOpen(menuId)
+    readonly property real barBottom: Theme.barHeight
+    readonly property bool _dockCutout: popup.isOpen && !popup.dim && popup.screenName !== ""
+                                        && DockService.shownOnScreen(popup.screenName)
+    readonly property real _ear: Theme.earRadius
+    readonly property real _clampedWidth: stage.width > 0
+        ? Math.min(popup.panelWidth, Math.max(220, stage.width - (popup.edge === "center" ? _ear * 2 + 12 : _ear + 8)))
+        : popup.panelWidth
+    readonly property real _bottomReserve: popup._dockCutout ? DockService.reservedBottom + 8 : Math.round(16 * Theme.scale)
+    readonly property real _availHeight: stage.height > 0 ? Math.max(120, stage.height - popup._bottomReserve) : 800
+    readonly property real _targetMaxH: popup.maxHeight > 0 ? Math.min(popup.maxHeight, popup._availHeight) : popup._availHeight
+
+    function toggle() { if (menuId !== "") PopupService.toggle(menuId); }
+    function open() { if (menuId !== "") PopupService.open(menuId); }
+    function close() { PopupService.closeIf(menuId); }
+    function focusPanel() { drawerWrap.forceActiveFocus(); }
+
+    signal closed()
+    signal tabRequested(bool backwards)
+
+    screen: popup.barWindow?.screen ?? null
+    anchors { top: true; bottom: true; left: true; right: true }
+    exclusionMode: ExclusionMode.Ignore
+    color: "transparent"
+    visible: false
+
+    mask: Region {
+        item: popup.isOpen ? catcher : null
+        Region {
+            x: popup._dockCutout ? Math.round((popup.width - DockService.pillWidth) / 2) - 4 : 0
+            y: popup._dockCutout ? Math.max(0, Math.round(popup.height - DockService.pillHeight) - 4) : 0
+            width: popup._dockCutout ? DockService.pillWidth + 8 : 0
+            height: popup._dockCutout ? DockService.pillHeight + 8 : 0
+            intersection: Intersection.Subtract
+        }
+    }
+
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "abricos-drawer"
+    WlrLayershell.keyboardFocus: popup.isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    BackgroundEffect.blurRegion: Theme.menuFrosted && popup.visible && drawerWrap.openProgress > 0.05 ? blurRegion : null
+
+    Region { id: blurRegion; item: bg }
+
+    function _syncOpen() {
+        if (popup.isOpen) {
+            closeAnim.stop();
+            popup.visible = true;
+            if (Theme.animEnabled) openAnim.restart();
+            else { openAnim.stop(); drawerWrap.openProgress = 1; }
+            drawerWrap.forceActiveFocus();
+        } else {
+            openAnim.stop();
+            if (Theme.animEnabled && popup.visible) closeAnim.restart();
+            else { closeAnim.stop(); drawerWrap.openProgress = 0; popup.visible = false; popup.closed(); }
+        }
+    }
+
+    Component.onCompleted: if (popup.isOpen) popup._syncOpen()
+    Component.onDestruction: PopupService.closeIf(popup.menuId)
+    onIsOpenChanged: popup._syncOpen()
+
+    NumberAnimation {
+        id: openAnim; target: drawerWrap; property: "openProgress"; to: 1
+        duration: Theme.durSlow; easing.type: Easing.OutCubic
+    }
+    NumberAnimation {
+        id: closeAnim; target: drawerWrap; property: "openProgress"; to: 0
+        duration: Theme.durNormal; easing.type: Easing.InCubic
+        onFinished: { if (!popup.isOpen) { popup.visible = false; popup.closed(); } }
+    }
+
+    Rectangle {
+        id: catcher
+        anchors.fill: parent
+        anchors.topMargin: popup.barBottom
+        color: popup.dim ? Theme.backdropDim : "transparent"
+        opacity: drawerWrap.openProgress
+        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: popup.close() }
+    }
+
+    Item {
+        id: stage
+        anchors.fill: parent
+        anchors.topMargin: popup.barBottom
+        clip: true
+
+        Item {
+            id: drawerWrap
+
+            property real openProgress: 0
+
+            readonly property real naturalHeight: bodyCol.implicitHeight + popup.bodyPad * 2 + (popup.showTopDivider ? 2 : 0)
+            width: popup._clampedWidth
+            height: Math.min(naturalHeight, popup._targetMaxH)
+            x: popup.edge === "left" ? 0
+             : popup.edge === "right" ? Math.round(stage.width - width)
+             : Math.round((stage.width - width) / 2)
+            y: -Math.max(140, height) * (1 - openProgress)
+            opacity: Math.min(1, openProgress * 2.2)
+            focus: true
+
+            Keys.onEscapePressed: popup.close()
+            Keys.onTabPressed: event => { if (popup.handlesTab) { event.accepted = true; popup.tabRequested(false); } }
+            Keys.onBacktabPressed: event => { if (popup.handlesTab) { event.accepted = true; popup.tabRequested(true); } }
+
+            // Left concave ear (sits cleanly outside bg with zero alpha overlap)
+            ConcaveCorner {
+                visible: popup.edge !== "left" && Theme.earRadius > 0
+                corner: "top-right"
+                radius: Theme.earRadius
+                fillColor: bg.color
+                x: -width
+                y: 0
+            }
+
+            // Right concave ear (sits cleanly outside bg with zero alpha overlap)
+            ConcaveCorner {
+                visible: popup.edge !== "right" && Theme.earRadius > 0
+                corner: "top-left"
+                radius: Theme.earRadius
+                fillColor: bg.color
+                x: bg.width
+                y: 0
+            }
+
+            Rectangle {
+                id: bg
+                anchors.fill: parent
+                color: Theme.drawerBg
+                topLeftRadius: 0
+                topRightRadius: 0
+                bottomLeftRadius: popup.edge === "left" ? 0 : Theme.drawerRadius
+                bottomRightRadius: popup.edge === "right" ? 0 : Theme.drawerRadius
+                clip: true
+
+                Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durNormal } }
+
+                FrostSheen { strength: Theme.menuFrostStrength }
+
+                // Consume pointer events inside the drawer so clicks never fall through to catcher.
+                MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
+
+                Rectangle {
+                    id: topHairline
+                    visible: popup.showTopDivider
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.leftMargin: popup.bodyPad
+                    anchors.rightMargin: popup.bodyPad
+                    height: 1
+                    color: Theme.border
+                    opacity: 0.75
+                }
+
+                ColumnLayout {
+                    id: bodyCol
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.topMargin: popup.bodyPad + (popup.showTopDivider ? 1 : 0)
+                    anchors.leftMargin: popup.bodyPad
+                    anchors.rightMargin: popup.bodyPad
+                    spacing: Theme.menuSpacing
+                }
+            }
+        }
+    }
+}

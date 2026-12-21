@@ -1,0 +1,197 @@
+.pragma library
+
+// Single source of truth for persisted Abricos Shell setting defaults.
+
+var values = {
+    schemaVersion: 1,
+
+    // ── Dimensions & drawer geometry ───────────────────────────
+    uiScale: 1.0,
+    barHeight: 34,
+    barMargin: 0,
+    islandSpacing: 6,
+    sliderThickness: 20,
+    barItemRadius: 10,
+    islandRadius: 12,
+    badgeRadius: 12,
+    drawerRadius: 22,
+    earRadius: 18,
+    windowPadding: 14,
+    tagRoundness: 100,
+    fontScale: 1.0,
+    fontFamily: "Noto Sans",
+
+    // ── Theme & colors (default: Abricos Sky) ──────────────────
+    themePreset: "Abricos Sky",
+    colorIslandBg: "#336B96",
+    colorCardBg: "#265275",
+    colorBadgeFill: "#52B788",
+    colorForeground: "#102333",
+    colorAccent: "#8ED1FC",
+    colorBorder: "#669EC7",
+    colorText: "#F2F7FC",
+    colorUrgent: "#EF6461",
+    colorCapsule: "#1B3B54",
+    customThemes: [],
+    syncMangoBorders: true,
+    themeWallpaper: "assets/wallpapers/blue.png",
+    greeterMonitor: "",
+    greeterAutoLogin: false,
+    greeterDefaultUser: "",
+    cursorTheme: "",
+    cursorSize: 24,
+    middleClickScroll: false,
+
+    // ── Blur & transparency ────────────────────────────────────
+    islandOpacity: 0.92,
+    windowOpacity: 0.92,
+    borderOpacity: 0.25,
+    borderWidth: 1,
+    compositorBlur: true,
+
+    // ── Animations ─────────────────────────────────────────────
+    animationsEnabled: true,
+    animationSpeed: 1.0,
+
+    // ── Icons ──────────────────────────────────────────────────
+    iconPack: "minimal",
+
+    // ── Bar content & behavior ─────────────────────────────────
+    layoutLeft: ["settings", "tags", "tray"],
+    layoutCenter: ["window"],
+    layoutRight: ["clock", "status"],
+    monitorItems: ["cpu", "ram", "gpu"],
+    statusItems: ["clipboard", "bluetooth", "network", "volume", "battery"],
+    connectIslandItems: false,
+    superTabWorkspaceScroll: true,
+    statsInterval: 2000,
+    terminal: "",
+    notificationsEnabled: true,
+    notificationTimeout: 6000,
+    notifPosition: "top-right",
+    notifWidth: 380,
+    notifRadius: 16,
+    notifMaxVisible: 5,
+    notifShowIcons: true,
+    tagCount: 8,
+    clockFormat: "HH:mm dd/MM/yyyy",
+    dateLanguage: "en",
+    windowTitleMaxWidth: 360,
+    spotifyHideWhenClosed: true,
+    weatherAutoLocation: false,
+    weatherLocation: "",
+    weatherUnit: "C",
+
+    // ── Desktop widgets ────────────────────────────────────────
+    desktopWidgetsEnabled: true,
+    desktopWidgetsLocked: false,
+    desktopWidgets: [
+        { id: "clock-1", type: "clock", screen: "", x: 0.5, y: 0.14, scale: 1.0, enabled: true }
+    ],
+
+    // ── Bottom app dock ────────────────────────────────────────
+    dockMode: "start",
+    dockApps: [],
+    dockIconSize: 48,
+    keyboardLayouts: [
+        { label: "ENG", xkb: "English (US)" },
+        { label: "RO", xkb: "Romanian" },
+        { label: "RU", xkb: "Russian" }
+    ],
+
+    // ── Backends ───────────────────────────────────────────────
+    liveAudio: true,
+    audioBackend: "auto",
+    liveNetwork: true,
+    liveLayout: true,
+    livePower: true,
+    cmdLock: "loginctl lock-session",
+    cmdSuspend: "systemctl suspend",
+    cmdLogout: "mmsg dispatch quit",
+    cmdReboot: "systemctl reboot",
+    cmdShutdown: "systemctl poweroff"
+};
+
+var colorKeys = [
+    "colorIslandBg", "colorCardBg", "colorBadgeFill", "colorForeground", "colorAccent",
+    "colorBorder", "colorText", "colorUrgent", "colorCapsule"
+];
+
+function clone(v) {
+    return JSON.parse(JSON.stringify(v));
+}
+
+function toPlain(v) {
+    if (v === null || v === undefined || typeof v !== "object")
+        return v;
+    if (Array.isArray(v) || typeof v.length === "number") {
+        var arr = [];
+        for (var i = 0; i < v.length; i++)
+            arr.push(toPlain(v[i]));
+        return arr;
+    }
+    var obj = {};
+    var keys = Object.keys(v).sort();
+    for (var j = 0; j < keys.length; j++)
+        obj[keys[j]] = toPlain(v[keys[j]]);
+    return obj;
+}
+
+function snapshot(adapter) {
+    var o = {};
+    var keys = Object.keys(values);
+    for (var i = 0; i < keys.length; i++)
+        o[keys[i]] = toPlain(adapter[keys[i]]);
+    return JSON.stringify(o);
+}
+
+function defaultStatusItems(hasBrightness, hasBattery) {
+    var out = values.statusItems.slice();
+    if (hasBrightness && out.indexOf("brightness") < 0)
+        out.splice(Math.max(0, out.indexOf("network")), 0, "brightness");
+    if (!hasBattery)
+        out = out.filter(function(id) { return id !== "battery"; });
+    else if (out.indexOf("battery") < 0)
+        out.push("battery");
+    return out;
+}
+
+function hasIsland(adapter, id) {
+    return [adapter.layoutLeft, adapter.layoutCenter, adapter.layoutRight]
+        .some(function(arr) { return toPlain(arr || []).indexOf(id) >= 0; });
+}
+
+function migrate(adapter) {
+    var ver = Number(adapter.schemaVersion) || 0;
+    if (ver < 1) {
+        var curW = toPlain(adapter.desktopWidgets || []);
+        if (!Array.isArray(curW) || curW.length === 0)
+            adapter.desktopWidgets = clone(values.desktopWidgets);
+        var curCustom = toPlain(adapter.customThemes || []);
+        adapter.customThemes = Array.isArray(curCustom) ? curCustom : [];
+        adapter.schemaVersion = values.schemaVersion;
+    }
+    if (adapter.themeWallpaper === "assets/wallpapers/pink.png")
+        adapter.themeWallpaper = "assets/wallpapers/cupcake.png";
+}
+
+function resolveConfigPath(envConfig, xdgConfigHome, home, fallbackShellConfig) {
+    var explicit = String(envConfig ?? "").trim();
+    if (explicit !== "")
+        return explicit;
+    var xdg = String(xdgConfigHome ?? "").trim().replace(/\/+$/, "");
+    if (xdg !== "")
+        return xdg + "/abricos/config.json";
+    var h = String(home ?? "").trim().replace(/\/+$/, "");
+    if (h !== "")
+        return h + "/.config/abricos/config.json";
+    return String(fallbackShellConfig ?? "");
+}
+
+function portablePath(rawPath, home) {
+    var s = String(rawPath ?? "").trim();
+    var h = String(home ?? "").trim().replace(/\/+$/, "");
+    if (h !== "" && s.indexOf(h + "/") === 0)
+        return "~/" + s.slice(h.length + 1);
+    return s;
+}

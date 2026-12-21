@@ -1,0 +1,125 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import "../services"
+
+// `abricos ipc call bar <function> [args]`
+// Default MangoWM binds:
+//   bindr=SUPER,Super_L,spawn,abricos ipc call bar toggleMenu start
+//   bind=SUPER,a,spawn,abricos ipc call bar toggleMenu quickSettings
+//   bind=SUPER,Escape,spawn,abricos ipc call bar toggleMenu settings
+//   bind=SUPER,d,spawn,abricos ipc call bar toggleMenu launcher
+//   bind=SUPER,v,spawn,abricos ipc call bar toggleMenu clipboard
+//   bind=SUPER,h,spawn,abricos ipc call bar toggleMenu notifications
+//   bind=SUPER,p,spawn,abricos ipc call bar togglePower
+//   bind=SUPER+SHIFT,s,spawn,abricos screenshot
+//   bind=SUPER,Tab,spawn,abricos ipc call bar nextWorkspace
+//   bind=SUPER+SHIFT,Tab,spawn,abricos ipc call bar prevWorkspace
+IpcHandler {
+    target: "bar"
+
+    function focusedScreen(): string {
+        if (MangoService.focusedMonitor !== "")
+            return MangoService.focusedMonitor;
+        return Quickshell.screens.length > 0 ? Quickshell.screens[0].name : "";
+    }
+
+    function toggleMenu(name: string): void {
+        const scr = focusedScreen();
+        const key = String(name || "").trim();
+        if (key === "quick" || key === "quickSettings") {
+            PopupService.quickSubview = "";
+            PopupService.toggle(PopupService.makeId("quickSettings", scr));
+        } else if (key === "network" || key === "wifi") {
+            PopupService.quickSubview = "wifi";
+            PopupService.open(PopupService.makeId("quickSettings", scr));
+        } else if (key === "bluetooth") {
+            PopupService.quickSubview = "bluetooth";
+            PopupService.open(PopupService.makeId("quickSettings", scr));
+        } else if (key === "volume" || key === "audio" || key === "sound") {
+            PopupService.quickSubview = "audio";
+            PopupService.open(PopupService.makeId("quickSettings", scr));
+        } else if (key === "battery" || key === "brightness") {
+            PopupService.quickSubview = "";
+            PopupService.toggle(PopupService.makeId("quickSettings", scr));
+        } else if (key === "notifications") {
+            PopupService.startTab = "notifications";
+            PopupService.toggle(PopupService.makeId("start", scr));
+        } else if (key === "calendar") {
+            PopupService.startTab = "home";
+            PopupService.toggle(PopupService.makeId("start", scr));
+        } else if (key === "start") {
+            PopupService.startTab = "home";
+            PopupService.toggle(PopupService.makeId("start", scr));
+        } else if (key === "cpu" || key === "ram" || key === "gpu" || key === "monitor") {
+            PopupService.startTab = "home";
+            PopupService.open(PopupService.makeId("start", scr));
+        } else {
+            PopupService.toggle(PopupService.makeId(key, scr));
+        }
+    }
+
+    function togglePower(): void {
+        PopupService.toggle(PopupService.makeId("powerOverlay", focusedScreen()));
+    }
+
+    function nextWorkspace(): void {
+        if (ConfigService.options.superTabWorkspaceScroll)
+            MangoService.cycleTag(focusedScreen(), 1);
+    }
+
+    function prevWorkspace(): void {
+        if (ConfigService.options.superTabWorkspaceScroll)
+            MangoService.cycleTag(focusedScreen(), -1);
+    }
+
+    function screenshot(mode: string): void {
+        Quickshell.execDetached(["bash", Quickshell.shellPath("scripts/screenshot.sh"), mode || "region"]);
+    }
+
+    function closeMenus(): void {
+        PopupService.close();
+    }
+
+    function applyPreset(name: string): void {
+        ConfigService.applyPreset(name);
+    }
+
+    function setScale(value: real): void {
+        const s = Number(value);
+        if (!isFinite(s)) return;
+        ConfigService.set("uiScale", Math.round(Math.max(0.5, Math.min(2.0, s)) * 100) / 100);
+    }
+
+    function setPowerProfile(name: string): void { PowerProfileService.set(name); }
+    function cyclePowerProfile(): void { PowerProfileService.cycle(); }
+    function toggleBluetooth(): void { BluetoothService.toggle(); }
+
+    function volumeUp(): void {
+        AudioService.changeVolume(0.05);
+        OsdService.show("volume", focusedScreen());
+    }
+    function volumeDown(): void {
+        AudioService.changeVolume(-0.05);
+        OsdService.show("volume", focusedScreen());
+    }
+    function toggleMute(): void {
+        AudioService.toggleMute();
+        OsdService.show("volume", focusedScreen());
+    }
+    function brightnessUp(): void {
+        BrightnessService.changeBrightness(0.05);
+        OsdService.show("brightness", focusedScreen());
+    }
+    function brightnessDown(): void {
+        BrightnessService.changeBrightness(-0.05);
+        OsdService.show("brightness", focusedScreen());
+    }
+
+    function clearNotifications(): void { NotificationService.clearAll(); }
+    function clearClipboard(): void { ClipboardService.clear(); }
+    function toggleWidgets(): void { WidgetService.toggleEnabled(); }
+    function toggleWidgetsLock(): void { WidgetService.toggleLocked(); }
+    function resetWidgets(): void { WidgetService.resetAll(); }
+    function resetSettings(): void { ConfigService.resetDefaults(); }
+}

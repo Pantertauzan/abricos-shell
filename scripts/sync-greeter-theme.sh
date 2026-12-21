@@ -1,0 +1,159 @@
+#!/usr/bin/env bash
+# Syncs Abricos's active visual theme, wallpaper, login monitor, default user,
+# date language, and greetd auto-login ([initial_session]) into /var/lib/abricos-greeter/ and /etc/greetd/config.toml.
+set -euo pipefail
+
+strict=0
+apply_autologin=0
+while [[ "${1:-}" == --* ]]; do
+  case "$1" in
+    --strict) strict=1; shift ;;
+    --apply-autologin) apply_autologin=1; shift ;;
+    *) break ;;
+  esac
+done
+
+state_dir="${ABRICOS_GREETER_STATE:-/var/lib/abricos-greeter}"
+greetd_toml="${ABRICOS_GREETD_TOML:-/etc/greetd/config.toml}"
+payload="${1:-}"
+wall_src="${2:-}"
+
+[[ -n "$payload" ]] || exit 0
+
+tmp_w=""
+tmp_j=""
+tmp_g=""
+cleanup() {
+  [[ -n "$tmp_w" ]] && rm -f -- "$tmp_w" 2>/dev/null || true
+  [[ -n "$tmp_j" ]] && rm -f -- "$tmp_j" 2>/dev/null || true
+  [[ -n "$tmp_g" ]] && rm -f -- "$tmp_g" 2>/dev/null || true
+}
+trap cleanup EXIT
+
+state_ok=0
+if [[ -d "$state_dir" && -w "$state_dir" ]]; then
+  state_ok=1
+fi
+
+if (( state_ok )); then
+  wall_dst=""
+  if [[ -n "$wall_src" && -f "$wall_src" && -r "$wall_src" ]]; then
+    wall_dst="$state_dir/wallpaper.img"
+    same=0
+    if [[ -f "$wall_dst" ]] && command -v cmp >/dev/null 2>&1 && cmp -s -- "$wall_src" "$wall_dst"; then
+      same=1
+    fi
+    if (( ! same )); then
+      tmp_w="$(mktemp "$state_dir/.wall.XXXXXX")"
+      cp -- "$wall_src" "$tmp_w"
+      chmod 644 -- "$tmp_w"
+      mv -f -- "$tmp_w" "$wall_dst"
+      tmp_w=""
+    fi
+  else
+    rm -f -- "$state_dir/wallpaper.img" 2>/dev/null || true
+  fi
+
+  tmp_j="$(mktemp "$state_dir/.theme.XXXXXX")"
+  if command -v python3 >/dev/null 2>&1; then
+    python3 - "$payload" "$wall_dst" >"$tmp_j" <<'PY'
+import json, sys
+raw, wall = sys.argv[1], sys.argv[2]
+try:
+    obj = json.loads(raw)
+    if not isinstance(obj, dict):
+        obj = {}
+except Exception:
+    sys.stdout.write(raw + "\n")
+    sys.exit(0)
+if wall:
+    obj["wallpaperPath"] = wall
+else:
+    obj.pop("wallpaperPath", None)
+json.dump(obj, sys.stdout, indent=2)
+sys.stdout.write("\n")
+PY
+  else
+    printf '%s\n' "$payload" >"$tmp_j"
+  fi
+
+  chmod 644 -- "$tmp_j"
+  mv -f -- "$tmp_j" "$state_dir/theme.json"
+  tmp_j=""
+  rm -f -- "$state_dir/monitors.conf" 2>/dev/null || true
+fi
+
+# Sync greetd [initial_session] auto-login when /etc/greetd/config.toml is managed by abricos-shell.
+if [[ -f "$greetd_toml" ]] && grep -q "Managed by abricos-shell" "$greetd_toml" 2>/dev/null; then
+  auto_on="0"
+  def_user=""
+  if command -v python3 >/dev/null 2>&1; then
+    read -r auto_on def_user < <(python3 - "$payload" <<'PY'
+import json, sys
+try:
+    d = json.loads(sys.argv[1])
+except Exception:
+    d = {}
+print("1" if d.get("autoLogin") else "0", str(d.get("defaultUser") or "").strip())
+PY
+    ) || true
+  fi
+
+  valid_user=0
+  if [[ -n "$def_user" && "$def_user" =~ ^[A-Za-z_][A-Za-z0-9_.-]*[$]?$ ]]; then
+    if [[ -n "${ABRICOS_GREETD_TOML:-}" ]] || id -u "$def_user" >/dev/null 2>&1; then
+      valid_user=1
+    fi
+  fi
+
+  tmp_g="$(mktemp)"
+  {
+    printf '# Managed by abricos-shell (Abricos Login Manager)\n'
+    printf '[terminal]\nvt = 1\n\n'
+    if [[ "$auto_on" == "1" ]] && (( valid_user )); then
+      printf '[initial_session]\n'
+      printf 'command = "/usr/share/abricos-greeter/launch-session.sh --autologin mango"\n'
+      printf 'user = "%s"\n\n' "$def_user"
+    fi
+    printf '[default_session]\n'
+    printf 'command = "/usr/share/abricos-greeter/launch.sh"\n'
+    printf 'user = "greeter"\n'
+  } >"$tmp_g"
+  chmod 644 "$tmp_g"
+
+  if ! (command -v cmp >/dev/null 2>&1 && cmp -s "$tmp_g" "$greetd_toml"); then
+    if [[ -w "$greetd_toml" ]]; then
+      cat "$tmp_g" >"$greetd_toml"
+      if [[ "$auto_on" == "1" ]] && (( valid_user )); then
+        printf 'Auto-login enabled for %s on next boot.\n' "$def_user"
+      else
+        printf 'Login screen enabled on next boot.\n'
+      fi
+    elif (( apply_autologin )) && command -v pkexec >/dev/null 2>&1 && pkexec install -m 644 -o "$(id -un)" -g root "$tmp_g" "$greetd_toml" >/dev/null 2>&1; then
+      if [[ "$auto_on" == "1" ]] && (( valid_user )); then
+        printf 'Auto-login enabled for %s on next boot.\n' "$def_user"
+      else
+        printf 'Login screen enabled on next boot.\n'
+      fi
+    elif (( apply_autologin )); then
+      printf "Permission denied on /etc/greetd/config.toml — run 'abricos greeter' once in terminal to enable auto-login.\n"
+    fi
+  elif (( apply_autologin )); then
+    if [[ "$auto_on" == "1" && "$valid_user" != "1" ]]; then
+      printf 'Enter a valid system username for Default user to enable auto-login.\n'
+    elif [[ "$auto_on" == "1" ]]; then
+      printf 'Auto-login active for %s on next boot.\n' "$def_user"
+    else
+      printf 'Login screen active (auto-login off).\n'
+    fi
+  fi
+  rm -f "$tmp_g"
+  tmp_g=""
+elif (( apply_autologin )); then
+  printf "Auto-login requires Abricos Login Manager (run 'abricos greeter' in terminal first).\n"
+fi
+
+if (( ! state_ok )); then
+  (( strict )) && exit 2
+  exit 0
+fi
