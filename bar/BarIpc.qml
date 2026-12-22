@@ -7,6 +7,7 @@ import "../services"
 // Default MangoWM binds:
 //   bindr=SUPER,Super_L,spawn,abricos ipc call bar toggleMenu start
 //   bind=SUPER,a,spawn,abricos ipc call bar toggleMenu quickSettings
+//   bind=SUPER+CTRL,v,spawn,abricos ipc call bar toggleAudio
 //   bind=SUPER,Escape,spawn,abricos ipc call bar toggleMenu settings
 //   bind=SUPER,d,spawn,abricos ipc call bar toggleMenu launcher
 //   bind=SUPER,v,spawn,abricos ipc call bar toggleMenu clipboard
@@ -36,18 +37,23 @@ IpcHandler {
         const key = String(name || "").trim();
         if (key === "quick" || key === "quickSettings") {
             PopupService.quickSubview = "";
+            PopupService.quickAudioOpen = false;
             PopupService.toggle(PopupService.makeId("quickSettings", scr));
         } else if (key === "network" || key === "wifi") {
             PopupService.quickSubview = "wifi";
+            PopupService.quickAudioOpen = false;
             PopupService.open(PopupService.makeId("quickSettings", scr));
         } else if (key === "bluetooth") {
             PopupService.quickSubview = "bluetooth";
+            PopupService.quickAudioOpen = false;
             PopupService.open(PopupService.makeId("quickSettings", scr));
         } else if (key === "volume" || key === "audio" || key === "sound") {
-            PopupService.quickSubview = "audio";
+            PopupService.quickSubview = "";
+            PopupService.quickAudioOpen = true;
             PopupService.open(PopupService.makeId("quickSettings", scr));
         } else if (key === "battery" || key === "brightness") {
             PopupService.quickSubview = "";
+            PopupService.quickAudioOpen = false;
             PopupService.toggle(PopupService.makeId("quickSettings", scr));
         } else if (key === "notifications") {
             PopupService.startTab = "notifications";
@@ -63,6 +69,18 @@ IpcHandler {
             PopupService.open(PopupService.makeId("start", scr));
         } else {
             PopupService.toggle(PopupService.makeId(key, scr));
+        }
+    }
+
+    function toggleAudio(): void {
+        const scr = focusedScreen();
+        const id = PopupService.makeId("quickSettings", scr);
+        if (PopupService.isOpen(id) && PopupService.quickAudioOpen) {
+            PopupService.close();
+        } else {
+            PopupService.quickSubview = "";
+            PopupService.quickAudioOpen = true;
+            PopupService.open(id);
         }
     }
 

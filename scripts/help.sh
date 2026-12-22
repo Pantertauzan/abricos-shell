@@ -133,6 +133,7 @@ section "2" "IPC Actions  (abricos ipc call bar <action>)"
 cmd_row "toggleMenu <name>"      "Toggle drawer: start, settings, quickSettings, launcher,"
 cmd_row ""                       "               clipboard, volume, network, bluetooth,"
 cmd_row ""                       "               battery, brightness, notifications"
+cmd_row "toggleAudio"            "Toggle Quick Settings with inline Audio Control expanded"
 cmd_row "togglePower"            "Toggle centered floating power overlay"
 cmd_row "nextWorkspace / prevWorkspace" "Cycle active MangoWM workspace forward / backward"
 cmd_row "toggleWidgets"          "Show or hide desktop background widgets"
@@ -162,6 +163,8 @@ printf '  %s%-18s%s %-24s  %s%-18s%s %s\n' \
 printf '  %s%-18s%s %-24s  %s%-18s%s %s\n' \
   "$C_BOLD" "Super + H"     "$C_RESET" "Notification History" \
   "$C_BOLD" "Super + A"     "$C_RESET" "Quick Settings"
+printf '  %s%-18s%s %-24s\n' \
+  "$C_BOLD" "Super+Ctrl+V"  "$C_RESET" "Audio Control"
 
 # ── Footer Tips ─────────────────────────────────────────────────
 echo

@@ -63,6 +63,16 @@ ColumnLayout {
             checked: ConfigService.options.animationsEnabled
             onToggled: c => ConfigService.set("animationsEnabled", c)
         }
+
+        SliderRow {
+            label: "Animation Speed"
+            from: 0.25; to: 2.0; stepSize: 0.05
+            enabled: ConfigService.options.animationsEnabled
+            opacity: ConfigService.options.animationsEnabled ? 1.0 : 0.45
+            formatter: v => (Math.round(v * 100) / 100).toFixed(2).replace(/\.?0+$/, "") + "x"
+            value: ConfigService.options.animationSpeed
+            onMoved: v => ConfigService.set("animationSpeed", Math.round(v * 100) / 100)
+        }
     }
 
     MenuCard {

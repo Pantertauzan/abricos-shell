@@ -12,6 +12,7 @@ Singleton {
     property string settingsTab: "general"
     property string startTab: "home"
     property string quickSubview: ""
+    property bool quickAudioOpen: false
     readonly property bool hasOpen: activeId !== ""
     readonly property string activeScreen: {
         const at = activeId.indexOf("@");

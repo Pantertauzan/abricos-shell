@@ -113,6 +113,7 @@ var values = {
         start: "SUPER+Super_L",
         launcher: "SUPER+d",
         quickSettings: "SUPER+a",
+        audioControl: "SUPER+CTRL+v",
         settings: "SUPER+Escape",
         clipboard: "SUPER+v",
         notifications: "SUPER+h",

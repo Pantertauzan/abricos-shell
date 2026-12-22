@@ -104,18 +104,24 @@ PanelWindow {
     LazyMenu {
         menuName: "settings"
         screenName: bar.screenName
+        keepAlive: true
+        prewarm: true
         popup: Component { BarSettingsMenu { menuName: "settings"; screenName: bar.screenName; barWindow: bar } }
     }
 
     LazyMenu {
         menuName: "start"
         screenName: bar.screenName
+        keepAlive: true
+        prewarm: true
         popup: Component { StartMenu { menuName: "start"; screenName: bar.screenName; barWindow: bar } }
     }
 
     LazyMenu {
         menuName: "quickSettings"
         screenName: bar.screenName
+        keepAlive: true
+        prewarm: true
         popup: Component { QuickSettingsMenu { menuName: "quickSettings"; screenName: bar.screenName; barWindow: bar } }
     }
 
@@ -134,6 +140,8 @@ PanelWindow {
     LazyMenu {
         menuName: "clipboard"
         screenName: bar.screenName
+        keepAlive: true
+        prewarm: true
         popup: Component { ClipboardMenu { menuName: "clipboard"; screenName: bar.screenName; barWindow: bar } }
     }
 

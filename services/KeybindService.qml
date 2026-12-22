@@ -14,6 +14,7 @@ Singleton {
         { id: "start",         label: "Start Menu",          cmd: "abricos ipc call bar toggleMenu start",         defaultBind: "SUPER+Super_L" },
         { id: "launcher",      label: "App Launcher",        cmd: "abricos ipc call bar toggleMenu launcher",      defaultBind: "SUPER+d" },
         { id: "quickSettings", label: "Quick Settings",      cmd: "abricos ipc call bar toggleMenu quickSettings", defaultBind: "SUPER+a" },
+        { id: "audioControl",  label: "Audio Control",       cmd: "abricos ipc call bar toggleAudio",              defaultBind: "SUPER+CTRL+v" },
         { id: "settings",      label: "Bar Settings",        cmd: "abricos ipc call bar toggleMenu settings",      defaultBind: "SUPER+Escape" },
         { id: "clipboard",     label: "Clipboard History",   cmd: "abricos ipc call bar toggleMenu clipboard",     defaultBind: "SUPER+v" },
         { id: "notifications", label: "Notifications",       cmd: "abricos ipc call bar toggleMenu notifications", defaultBind: "SUPER+h" },

@@ -6,9 +6,9 @@ import "../services"
 import "../components"
 import "tray"
 
-// Themed DBusMenu popup for a SystemTrayItem, rendered via QsMenuOpener inside CenterOverlay.
+// Themed DBusMenu popup for a SystemTrayItem, rendered via QsMenuOpener inside AttachedDrawer.
 // Supports arbitrary submenu drill-down with a Back header, without requiring QApplication.
-CenterOverlay {
+AttachedDrawer {
     id: root
 
     property var trayItem: null
@@ -24,8 +24,10 @@ CenterOverlay {
     readonly property var entries: opener.children ? (opener.children.values ?? []) : []
     readonly property real maxListHeight: Math.round(Theme.menuWidth * 1.3)
 
+    edge: "anchor"
+    showTopDivider: true
+    bodyPad: Math.round(Theme.menuPadding * 0.9)
     panelWidth: Math.round(Theme.menuWidth * 0.96)
-    align: Qt.AlignHCenter
 
     function pushSubmenu(menuEntry) {
         if (!menuEntry)
@@ -52,7 +54,7 @@ CenterOverlay {
 
     QsMenuOpener {
         id: opener
-        menu: root.currentHandle
+        menu: (root.isOpen || root.visible) ? root.currentHandle : null
     }
 
     Timer {

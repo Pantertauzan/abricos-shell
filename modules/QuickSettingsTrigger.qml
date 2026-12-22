@@ -25,8 +25,10 @@ Rectangle {
     implicitHeight: Theme.badgeHeight
     radius: Math.round(implicitHeight / 2)
     color: root.active ? Theme.compositeOver(Theme.barPillBg, Qt.alpha(Theme.text, 0.14))
-         : area.containsMouse ? Theme.compositeOver(Theme.barPillBg, Qt.alpha(Theme.text, 0.08))
+         : area.containsMouse ? Theme.barPillHoverBg
          : Theme.barPillBg
+    border.width: 1
+    border.color: Theme.border
 
     Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }
 

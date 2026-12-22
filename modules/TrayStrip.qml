@@ -12,20 +12,21 @@ Rectangle {
     property string screenName: ""
     property var barWindow: null
     property var activeItem: null
-    property Item activeAnchor: null
 
     visible: trayRepeater.count > 0 || TrayService.hasItems
     implicitWidth: trayRow.implicitWidth + Math.round(10 * Theme.scale)
     implicitHeight: Theme.badgeHeight
     radius: Math.round(implicitHeight / 2)
     color: Theme.barPillBg
+    border.width: 1
+    border.color: Theme.border
 
-    function toggleItemMenu(item, anchor) {
+    function toggleItemMenu(item) {
         if (!item || !item.hasMenu || !item.menu) return;
         if (trayMenu.isOpen && root.activeItem === item) { trayMenu.close(); return; }
         root.activeItem = item;
-        root.activeAnchor = anchor;
-        trayMenu.open();
+        if (!trayMenu.isOpen)
+            trayMenu.open();
     }
 
     Connections {
@@ -50,7 +51,7 @@ Rectangle {
                 required property var modelData
                 item: tile.modelData
                 menuOpen: trayMenu.isOpen && root.activeItem === tile.modelData
-                onMenuRequested: (trayItem, anchor) => root.toggleItemMenu(trayItem, anchor)
+                onMenuRequested: trayItem => root.toggleItemMenu(trayItem)
             }
         }
     }
@@ -59,15 +60,20 @@ Rectangle {
         id: trayMenu
         menuName: "tray"
         screenName: root.screenName
+        keepAlive: true
+        prewarm: root.visible
+        onClosed: {
+            if (!trayMenu.isOpen) root.activeItem = null;
+        }
         onUnloaded: {
-            if (!trayMenu.isOpen) { root.activeItem = null; root.activeAnchor = null; }
+            if (!trayMenu.isOpen) root.activeItem = null;
         }
         popup: Component {
             TrayMenu {
                 menuName: trayMenu.menuName
                 screenName: root.screenName
                 trayItem: root.activeItem
-                anchorItem: root.activeAnchor ?? root
+                anchorItem: root
                 barWindow: root.barWindow
             }
         }

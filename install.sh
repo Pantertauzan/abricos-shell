@@ -1306,6 +1306,7 @@ portal_env_line="exec_once = dbus-update-activation-environment --systemd WAYLAN
 start_bind_line="bindr=SUPER,Super_L,spawn,abricos ipc call bar toggleMenu start"
 notif_bind_line="bind=SUPER,h,spawn,abricos ipc call bar toggleMenu notifications"
 quick_bind_line="bind=SUPER,a,spawn,abricos ipc call bar toggleMenu quickSettings"
+audio_bind_line="bind=SUPER+CTRL,v,spawn,abricos ipc call bar toggleAudio"
 mango_changed=0
 theme_src_pat='^[[:space:]]*source[[:space:]]*=.*abricos-theme\.conf([[:space:]]|$)'
 abricos_src_pat='^[[:space:]]*source[[:space:]]*=.*abricos-quickshell\.conf([[:space:]]|$)'
@@ -1364,6 +1365,7 @@ exec_once = abricos
 $start_bind_line
 bind=SUPER,d,spawn,abricos ipc call bar toggleMenu launcher
 $quick_bind_line
+$audio_bind_line
 bind=SUPER,Escape,spawn,abricos ipc call bar toggleMenu settings
 bind=SUPER,v,spawn,abricos ipc call bar toggleMenu clipboard
 $notif_bind_line
@@ -1402,6 +1404,11 @@ else
     if ! grep -Eq 'toggleMenu[[:space:]]+quickSettings([[:space:]]|$)' "$mango_abricos"; then
       ensure_trailing_newline "$mango_abricos"
       printf '%s\n' "$quick_bind_line" >>"$mango_abricos"
+      mango_changed=1; abricos_updated=1
+    fi
+    if ! grep -Eq 'toggleAudio([[:space:]]|$)' "$mango_abricos"; then
+      ensure_trailing_newline "$mango_abricos"
+      printf '%s\n' "$audio_bind_line" >>"$mango_abricos"
       mango_changed=1; abricos_updated=1
     fi
     if ! grep -Eq 'toggleMenu[[:space:]]+notifications([[:space:]]|$)' "$mango_abricos"; then
@@ -1687,8 +1694,8 @@ printf '    %s%-22s%s %s\n' "$C_CYAN" "abricos import <file>"   "$C_RESET" "impo
 printf '    %s%-22s%s %s\n' "$C_CYAN" "abricos help"            "$C_RESET" "show TUI command, IPC & keybind reference"
 echo
 printf '  %sMangoWM keybinds%s %s(%s)%s:\n' "$C_BOLD" "$C_RESET" "$C_DIM" "$mango_abricos" "$C_RESET"
-printf '    Super (start menu) | Super+Tab (workspaces) | Super+D (launcher)\n'
-printf '    Super+Escape (settings) | Super+V (clipboard) | Super+P (power) | Super+Shift+S (screenshot)\n'
+printf '    Super (start menu) | Super+Tab (workspaces) | Super+D (launcher) | Super+A (quick settings)\n'
+printf '    Super+Ctrl+V (audio) | Super+V (clipboard) | Super+Escape (settings) | Super+P (power) | Super+Shift+S (screenshot)\n'
 echo
 printf '  %sNotes:%s\n' "$C_BOLD" "$C_RESET"
 printf '    %s Stop other bars or notification daemons (mako, dunst, waybar) first.\n' "$SYM_BULLET"

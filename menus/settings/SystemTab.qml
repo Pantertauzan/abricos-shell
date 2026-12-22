@@ -45,7 +45,49 @@ ColumnLayout {
 
     Timer { id: resetTimer; interval: 3000; onTriggered: root.confirmReset = false }
 
-    // ── 1. Shell Keybinds (view, customize, capture or type) ────
+    // ── 1. Detected Daemons ─────────────────────────────────────
+    MenuCard {
+        RowLayout {
+            Layout.fillWidth: true
+            SectionHeader { Layout.fillWidth: true; text: "Detected Daemons"; showLine: false }
+            CircleIconButton {
+                icon: "refresh"
+                onClicked: { NetworkService.redetect(); BluetoothService.redetect(); }
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Math.round(8 * Theme.fontScale)
+            ThemedIcon { name: "wifi"; size: Theme.menuIconSize; color: Theme.accent }
+            ColumnLayout {
+                Layout.fillWidth: true; spacing: 1
+                StyledText { text: "Wi-Fi: " + NetworkService.backendLabel; font.weight: Font.Bold; font.pixelSize: Theme.menuFontSizeSmall }
+                StyledText {
+                    text: NetworkService.daemonPath || "Not detected"
+                    dim: true; elide: Text.ElideMiddle
+                    font.pixelSize: Math.max(9, Theme.menuFontSizeSmall - 1)
+                }
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Math.round(8 * Theme.fontScale)
+            ThemedIcon { name: "bluetooth"; size: Theme.menuIconSize; color: Theme.accent }
+            ColumnLayout {
+                Layout.fillWidth: true; spacing: 1
+                StyledText { text: "Bluetooth: " + BluetoothService.backendLabel; font.weight: Font.Bold; font.pixelSize: Theme.menuFontSizeSmall }
+                StyledText {
+                    text: BluetoothService.daemonPath || "Not detected"
+                    dim: true; elide: Text.ElideMiddle
+                    font.pixelSize: Math.max(9, Theme.menuFontSizeSmall - 1)
+                }
+            }
+        }
+    }
+
+    // ── 2. Shell Keybinds (view, customize, capture or type) ────
     MenuCard {
         spacing: Math.round(Theme.menuSpacing * 0.6)
 
@@ -298,48 +340,6 @@ ColumnLayout {
             color: Theme.urgent
             font.pixelSize: Theme.menuFontSizeSmall
             wrapMode: Text.WordWrap
-        }
-    }
-
-    // ── 2. Detected Daemons ─────────────────────────────────────
-    MenuCard {
-        RowLayout {
-            Layout.fillWidth: true
-            SectionHeader { Layout.fillWidth: true; text: "Detected Daemons"; showLine: false }
-            CircleIconButton {
-                icon: "refresh"
-                onClicked: { NetworkService.redetect(); BluetoothService.redetect(); }
-            }
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Math.round(8 * Theme.fontScale)
-            ThemedIcon { name: "wifi"; size: Theme.menuIconSize; color: Theme.accent }
-            ColumnLayout {
-                Layout.fillWidth: true; spacing: 1
-                StyledText { text: "Wi-Fi: " + NetworkService.backendLabel; font.weight: Font.Bold; font.pixelSize: Theme.menuFontSizeSmall }
-                StyledText {
-                    text: NetworkService.daemonPath || "Not detected"
-                    dim: true; elide: Text.ElideMiddle
-                    font.pixelSize: Math.max(9, Theme.menuFontSizeSmall - 1)
-                }
-            }
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Math.round(8 * Theme.fontScale)
-            ThemedIcon { name: "bluetooth"; size: Theme.menuIconSize; color: Theme.accent }
-            ColumnLayout {
-                Layout.fillWidth: true; spacing: 1
-                StyledText { text: "Bluetooth: " + BluetoothService.backendLabel; font.weight: Font.Bold; font.pixelSize: Theme.menuFontSizeSmall }
-                StyledText {
-                    text: BluetoothService.daemonPath || "Not detected"
-                    dim: true; elide: Text.ElideMiddle
-                    font.pixelSize: Math.max(9, Theme.menuFontSizeSmall - 1)
-                }
-            }
         }
     }
 

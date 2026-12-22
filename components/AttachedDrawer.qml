@@ -13,8 +13,9 @@ PanelWindow {
     property string menuName: ""
     property string screenName: ""
     property var barWindow: null
-    // "left" (Bar Settings), "center" (Start Menu), "right" (Quick Settings)
+    // "left" (Bar Settings), "center" (Start Menu), "right" (Quick Settings), "anchor" (anchored to `anchorItem`)
     property string edge: "center"
+    property Item anchorItem: null
     property real panelWidth: Math.round(420 * Theme.fontScale)
     property real maxHeight: 0
     property bool showTopDivider: true
@@ -30,11 +31,23 @@ PanelWindow {
                                         && DockService.shownOnScreen(popup.screenName)
     readonly property real _ear: Theme.earRadius
     readonly property real _clampedWidth: stage.width > 0
-        ? Math.min(popup.panelWidth, Math.max(220, stage.width - (popup.edge === "center" ? _ear * 2 + 12 : _ear + 8)))
+        ? Math.min(popup.panelWidth, Math.max(220, stage.width - ((popup.edge === "center" || popup.edge === "anchor") ? Math.max(_ear * 2 + 12, 16) : _ear + 8)))
         : popup.panelWidth
     readonly property real _bottomReserve: popup._dockCutout ? DockService.reservedBottom + 8 : Math.round(16 * Theme.scale)
     readonly property real _availHeight: stage.height > 0 ? Math.max(120, stage.height - popup._bottomReserve) : 800
     readonly property real _targetMaxH: popup.maxHeight > 0 ? Math.min(popup.maxHeight, popup._availHeight) : popup._availHeight
+
+    property real _anchorCenterX: 0
+    property bool _hasAnchorPos: false
+
+    function _updateAnchor() {
+        if (popup.edge !== "anchor" || !popup.anchorItem) {
+            popup._hasAnchorPos = false;
+            return;
+        }
+        popup._anchorCenterX = popup.anchorItem.mapToItem(null, popup.anchorItem.width / 2, 0).x;
+        popup._hasAnchorPos = true;
+    }
 
     function toggle() { if (menuId !== "") PopupService.toggle(menuId); }
     function open() { if (menuId !== "") PopupService.open(menuId); }
@@ -67,6 +80,7 @@ PanelWindow {
 
     function _syncOpen() {
         if (popup.isOpen) {
+            popup._updateAnchor();
             closeAnim.stop();
             popup.visible = true;
             if (Theme.animEnabled) openAnim.restart();
@@ -84,6 +98,14 @@ PanelWindow {
     Component.onCompleted: if (popup.isOpen) popup._syncOpen()
     Component.onDestruction: PopupService.closeIf(popup.menuId)
     onIsOpenChanged: popup._syncOpen()
+    onAnchorItemChanged: if (popup.edge === "anchor" && (popup.isOpen || popup.visible)) popup._updateAnchor()
+    onEdgeChanged: if (popup.edge === "anchor" && (popup.isOpen || popup.visible)) popup._updateAnchor()
+
+    Connections {
+        target: popup.edge === "anchor" ? popup.anchorItem : null
+        function onXChanged() { if (popup.isOpen || popup.visible) popup._updateAnchor(); }
+        function onWidthChanged() { if (popup.isOpen || popup.visible) popup._updateAnchor(); }
+    }
 
     Timer {
         id: focusTimer
@@ -93,11 +115,11 @@ PanelWindow {
 
     NumberAnimation {
         id: openAnim; target: drawerWrap; property: "openProgress"; to: 1
-        duration: Theme.durSlow; easing.type: Easing.OutCubic
+        duration: Theme.durNormal; easing.type: Easing.OutCubic
     }
     NumberAnimation {
         id: closeAnim; target: drawerWrap; property: "openProgress"; to: 0
-        duration: Theme.durNormal; easing.type: Easing.InCubic
+        duration: Theme.durFast; easing.type: Easing.InCubic
         onFinished: { if (!popup.isOpen) { popup.visible = false; popup.closed(); } }
     }
 
@@ -114,6 +136,7 @@ PanelWindow {
         anchors.fill: parent
         anchors.topMargin: popup.barBottom
         clip: true
+        onWidthChanged: if (popup.edge === "anchor" && (popup.isOpen || popup.visible)) popup._updateAnchor()
 
         FocusScope {
             id: drawerWrap
@@ -123,9 +146,20 @@ PanelWindow {
             readonly property real naturalHeight: bodyCol.implicitHeight + popup.bodyPad * 2 + (popup.showTopDivider ? 2 : 0)
             width: popup._clampedWidth
             height: Math.min(naturalHeight, popup._targetMaxH)
-            x: popup.edge === "left" ? 0
-             : popup.edge === "right" ? Math.round(stage.width - width)
-             : Math.round((stage.width - width) / 2)
+            onWidthChanged: if (popup.edge === "anchor" && (popup.isOpen || popup.visible)) popup._updateAnchor()
+            x: {
+                if (popup.edge === "left") return 0;
+                if (popup.edge === "right") return Math.round(stage.width - width);
+                if (popup.edge === "anchor" && popup.anchorItem) {
+                    const margin = Math.max(Theme.earRadius, 8);
+                    const maxX = Math.max(margin, stage.width - width - margin);
+                    const centerX = popup._hasAnchorPos
+                        ? popup._anchorCenterX
+                        : popup.anchorItem.mapToItem(null, popup.anchorItem.width / 2, 0).x;
+                    return Math.round(Math.max(margin, Math.min(centerX - width / 2, maxX)));
+                }
+                return Math.round((stage.width - width) / 2);
+            }
             y: -Math.max(140, height) * (1 - openProgress)
             opacity: Math.min(1, openProgress * 2.2)
             focus: true

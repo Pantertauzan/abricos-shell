@@ -4,15 +4,26 @@ import Quickshell
 import "../services"
 import "../components"
 import "quick"
+import "volume"
 
 // Right attached Windows-11-style Quick Settings drawer (triggered by clicking right status icons).
 AttachedDrawer {
     id: root
 
-    property string subview: PopupService.quickSubview || ""
+    property string subview: (PopupService.quickSubview && PopupService.quickSubview !== "audio")
+        ? PopupService.quickSubview : ""
+    property bool audioExpanded: (subview === "") && PopupService.quickAudioOpen
+    property int _slideDir: 0
+    property bool _subviewMorph: false
     property bool _netHold: false
     property bool _btHold: false
     property bool _audioHold: false
+
+    readonly property real maxAudioHeight: {
+        const scrH = root.barWindow?.screen?.height ?? 1080;
+        const avail = scrH - Theme.barHeight - DockService.reservedBottom - Math.round(410 * Theme.fontScale);
+        return Math.max(Math.round(140 * Theme.fontScale), Math.min(Math.round(340 * Theme.fontScale), avail));
+    }
 
     edge: "right"
     panelWidth: Math.round(365 * Theme.fontScale)
@@ -34,19 +45,94 @@ AttachedDrawer {
     }
 
     function openSubview(name) {
-        root.subview = name;
-        PopupService.quickSubview = name;
+        const next = (name && name !== "audio") ? name : "";
+        if (next === root.subview) return;
+        root._slideDir = next !== "" ? 1 : -1;
+        root._subviewMorph = true;
+        subviewMorphTimer.restart();
+        if (next !== "") {
+            root.audioExpanded = false;
+            PopupService.quickAudioOpen = false;
+        }
+        root.subview = next;
+        PopupService.quickSubview = next;
+    }
+
+    function toggleAudioDropdown() {
+        subviewMorphTimer.stop();
+        root._subviewMorph = false;
+        const next = !root.audioExpanded;
+        root.audioExpanded = next;
+        PopupService.quickAudioOpen = next;
+    }
+
+    function _playPageEnter() {
+        pageEnterAnim.stop();
+        if (!Theme.animEnabled || root._slideDir === 0) {
+            pageLoader.slideX = 0;
+            pageLoader.opacity = 1;
+            return;
+        }
+        const dist = Math.round(28 * Theme.fontScale);
+        pageLoader.slideX = root._slideDir * dist;
+        pageLoader.opacity = 0;
+        pageEnterAnim.restart();
+    }
+
+    Component.onCompleted: {
+        if (root.isOpen) {
+            BrightnessService.refresh();
+            root._syncHolds();
+        }
     }
 
     onIsOpenChanged: {
         if (isOpen) {
-            root.subview = PopupService.quickSubview || "";
+            root._slideDir = 0;
+            root._subviewMorph = false;
+            subviewMorphTimer.stop();
+            const nextSub = (PopupService.quickSubview && PopupService.quickSubview !== "audio")
+                ? PopupService.quickSubview : "";
+            root.subview = nextSub;
+            if (pageLoader.item && pageLoader.item.resetAnimReady)
+                pageLoader.item.resetAnimReady();
+            root.audioExpanded = (nextSub === "") && PopupService.quickAudioOpen;
             BrightnessService.refresh();
+        } else {
+            if (!PopupService.activeId.startsWith("quickSettings@"))
+                PopupService.quickAudioOpen = false;
         }
         root._syncHolds();
     }
+
+    onClosed: {
+        if (!root.isOpen)
+            root.audioExpanded = false;
+    }
+
     onSubviewChanged: root._syncHolds()
-    Component.onDestruction: { root.subview = ""; root._syncHolds(); }
+
+    Component.onDestruction: {
+        root.subview = "";
+        if (root._netHold) { root._netHold = false; NetworkService.setMenuOpen(false); }
+        if (root._btHold) { root._btHold = false; BluetoothService.setMenuOpen(false); }
+        if (root._audioHold) { root._audioHold = false; AudioService.setMenuOpen(false); }
+    }
+
+    Connections {
+        target: PopupService
+        function onQuickSubviewChanged() {
+            if (!root.isOpen) return;
+            const next = (PopupService.quickSubview && PopupService.quickSubview !== "audio")
+                ? PopupService.quickSubview : "";
+            if (next !== root.subview)
+                root.openSubview(next);
+        }
+        function onQuickAudioOpenChanged() {
+            if (!root.isOpen) return;
+            root.audioExpanded = (root.subview === "") && PopupService.quickAudioOpen;
+        }
+    }
 
     Timer {
         id: shotTimer
@@ -54,20 +140,82 @@ AttachedDrawer {
         onTriggered: Quickshell.execDetached(["bash", Quickshell.shellPath("scripts/screenshot.sh"), "region"])
     }
 
-    Loader {
+    Timer {
+        id: subviewMorphTimer
+        interval: Theme.durNormal + 50
+        onTriggered: root._subviewMorph = false
+    }
+
+    ParallelAnimation {
+        id: pageEnterAnim
+        NumberAnimation { target: pageLoader; property: "slideX"; to: 0; duration: Theme.durNormal; easing.type: Theme.easing }
+        NumberAnimation { target: pageLoader; property: "opacity"; to: 1; duration: Theme.durNormal; easing.type: Theme.easing }
+    }
+
+    Item {
+        id: pageViewport
+        readonly property real targetH: pageLoader.item ? pageLoader.item.implicitHeight : 0
         Layout.fillWidth: true
-        active: root.isOpen || root.visible
-        sourceComponent: root.subview === "wifi" ? wifiSub
-                       : root.subview === "bluetooth" ? btSub
-                       : root.subview === "audio" ? audioSub
-                       : root.subview === "clipboard" ? clipSub
-                       : mainComp
+        Layout.preferredHeight: implicitHeight
+        implicitHeight: targetH
+        clip: true
+
+        Behavior on implicitHeight {
+            enabled: (root._subviewMorph || root.subview !== "") && Theme.animEnabled
+            NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing }
+        }
+
+        Loader {
+            id: pageLoader
+            property real slideX: 0
+            width: pageViewport.width
+            active: root.isOpen || root.visible
+            sourceComponent: root.subview === "wifi" ? wifiSub
+                           : root.subview === "bluetooth" ? btSub
+                           : root.subview === "clipboard" ? clipSub
+                           : mainComp
+            transform: Translate { x: pageLoader.slideX }
+            onLoaded: root._playPageEnter()
+        }
     }
 
     Component {
         id: mainComp
         ColumnLayout {
+            id: mainView
+            property bool outOpen: true
+            property bool inOpen: false
+            property string picker: ""
+            property bool _ready: false
+
+            function resetAnimReady() {
+                mainView._ready = false;
+                mainView.picker = "";
+                audioFlick.contentY = 0;
+                Qt.callLater(() => { if (mainView) mainView._ready = true; });
+            }
+
+            Component.onCompleted: Qt.callLater(() => { if (mainView) mainView._ready = true; })
             spacing: Theme.menuSpacing
+
+            Connections {
+                target: root
+                function onAudioExpandedChanged() {
+                    if (!root.audioExpanded) pickerResetTimer.restart();
+                    else pickerResetTimer.stop();
+                }
+            }
+
+            Timer {
+                id: pickerResetTimer
+                interval: Theme.durNormal + 20
+                onTriggered: {
+                    if (!root.audioExpanded) {
+                        mainView.picker = "";
+                        audioFlick.contentY = 0;
+                    }
+                }
+            }
 
             // 2×3 quick toggle grid
             GridLayout {
@@ -144,7 +292,7 @@ AttachedDrawer {
                 }
             }
 
-            // Brightness + Volume sliders card
+            // Brightness + Volume sliders card (with inline expandable audio dropdown)
             MenuCard {
                 pad: Math.round(Theme.menuPadding * 0.85)
                 spacing: Math.round(10 * Theme.fontScale)
@@ -168,31 +316,185 @@ AttachedDrawer {
                     }
                 }
 
-                RowLayout {
+                ColumnLayout {
                     Layout.fillWidth: true
-                    spacing: Math.round(8 * Theme.fontScale)
-                    ThemedIcon {
-                        name: AudioService.muted ? "speaker-mute" : (AudioService.volume < 0.34 ? "speaker-low" : "speaker")
-                        size: Theme.menuIconSize
-                        color: AudioService.muted ? Theme.urgent : Theme.accent
-                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: AudioService.toggleMute() }
-                    }
-                    ThemedSlider {
+                    spacing: 0
+
+                    RowLayout {
                         Layout.fillWidth: true
-                        from: 0; to: 100; stepSize: 1; wheelEnabled: true
-                        value: Math.round(AudioService.volume * 100)
-                        onMoved: v => AudioService.setVolume(v / 100)
+                        spacing: Math.round(8 * Theme.fontScale)
+                        ThemedIcon {
+                            name: AudioService.muted ? "speaker-mute" : (AudioService.volume < 0.34 ? "speaker-low" : "speaker")
+                            size: Theme.menuIconSize
+                            color: AudioService.muted ? Theme.urgent : Theme.accent
+                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: AudioService.toggleMute() }
+                        }
+                        ThemedSlider {
+                            Layout.fillWidth: true
+                            from: 0; to: 100; stepSize: 1; wheelEnabled: true
+                            value: Math.round(AudioService.volume * 100)
+                            onMoved: v => AudioService.setVolume(v / 100)
+                        }
+                        StyledText {
+                            Layout.preferredWidth: Math.round(34 * Theme.fontScale)
+                            horizontalAlignment: Text.AlignRight
+                            font.pixelSize: Theme.menuFontSizeSmall
+                            text: AudioService.muted ? "Mute" : (Math.round(AudioService.volume * 100) + "%")
+                        }
+                        CircleIconButton {
+                            icon: "chevron-right"
+                            size: Math.round(24 * Theme.fontScale)
+                            active: root.audioExpanded
+                            rotation: root.audioExpanded ? 90 : 0
+                            Behavior on rotation {
+                                enabled: Theme.animEnabled
+                                NumberAnimation { duration: Theme.durFast; easing.type: Theme.easing }
+                            }
+                            onClicked: root.toggleAudioDropdown()
+                        }
                     }
-                    StyledText {
-                        Layout.preferredWidth: Math.round(34 * Theme.fontScale)
-                        horizontalAlignment: Text.AlignRight
-                        font.pixelSize: Theme.menuFontSizeSmall
-                        text: AudioService.muted ? "Mute" : (Math.round(AudioService.volume * 100) + "%")
-                    }
-                    CircleIconButton {
-                        icon: "chevron-right"
-                        size: Math.round(24 * Theme.fontScale)
-                        onClicked: root.openSubview("audio")
+
+                    // Inline expandable Audio Control dropdown directly under the volume slider
+                    Item {
+                        id: audioDrop
+                        readonly property real topGap: Math.round(10 * Theme.fontScale)
+                        readonly property real innerGap: Math.round(8 * Theme.fontScale)
+                        readonly property real flickH: Math.min(audioContent.implicitHeight, root.maxAudioHeight)
+                        readonly property real targetH: topGap + 1 + innerGap + flickH
+
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: implicitHeight
+                        implicitHeight: root.audioExpanded ? targetH : 0
+                        clip: true
+                        opacity: root.audioExpanded ? 1.0 : 0.0
+                        enabled: root.audioExpanded
+
+                        Behavior on implicitHeight {
+                            enabled: mainView._ready && Theme.animEnabled
+                            NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing }
+                        }
+                        Behavior on opacity {
+                            enabled: mainView._ready && Theme.animEnabled
+                            NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing }
+                        }
+
+                        Item {
+                            id: audioSlideWrap
+                            width: audioDrop.width
+                            height: audioDrop.targetH
+                            y: root.audioExpanded ? 0 : -Math.round(10 * Theme.fontScale)
+
+                            Behavior on y {
+                                enabled: mainView._ready && Theme.animEnabled
+                                NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing }
+                            }
+
+                            Rectangle {
+                                id: audioDivider
+                                anchors.top: parent.top
+                                anchors.topMargin: audioDrop.topGap
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                height: 1
+                                color: Theme.border
+                                opacity: 0.65
+                            }
+
+                            Flickable {
+                                id: audioFlick
+                                anchors.top: audioDivider.bottom
+                                anchors.topMargin: audioDrop.innerGap
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                height: audioDrop.flickH
+                                contentWidth: width
+                                contentHeight: audioContent.implicitHeight
+                                interactive: contentHeight > height
+                                clip: true
+                                boundsBehavior: Flickable.StopAtBounds
+
+                                ColumnLayout {
+                                    id: audioContent
+                                    width: audioFlick.width
+                                    spacing: Math.round(8 * Theme.fontScale)
+
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        spacing: Math.round(6 * Theme.fontScale)
+                                        StyledText {
+                                            Layout.fillWidth: true
+                                            text: "Sound Output & Input"
+                                            dim: true
+                                            font.pixelSize: Theme.menuFontSizeSmall
+                                            font.weight: Font.DemiBold
+                                        }
+                                        StyledText {
+                                            text: AudioService.backendLabel
+                                            dim: true
+                                            font.pixelSize: Math.max(9, Theme.menuFontSizeSmall - 1)
+                                        }
+                                    }
+
+                                    AudioDeviceHeader {
+                                        icon: AudioService.muted ? "speaker-mute"
+                                            : (AudioService.volume < 0.34 ? "speaker-low" : "speaker")
+                                        title: "Output"
+                                        device: AudioService.deviceName
+                                        devices: AudioService.outputs
+                                        selectable: AudioService.live && AudioService.backend !== "none"
+                                        expanded: mainView.picker === "output"
+                                        onToggleExpanded: mainView.picker = mainView.picker === "output" ? "" : "output"
+                                        onDevicePicked: id => { AudioService.setDefaultOutput(id); mainView.picker = ""; }
+                                    }
+
+                                    AudioStreamSection {
+                                        enabled: !AudioService.live || AudioService.backend !== "none"
+                                        label: "Volume"
+                                        fallbackIcon: "speaker"
+                                        fallbackMuteIcon: "speaker-mute"
+                                        value: AudioService.volume * 100
+                                        streams: AudioService.outputStreams
+                                        expanded: mainView.outOpen
+                                        onToggleExpanded: mainView.outOpen = !mainView.outOpen
+                                        onMoved: v => AudioService.setVolume(v / 100)
+                                        onStreamVolumeMoved: (id, v01) => AudioService.setOutputStreamVolume(id, v01)
+                                        onStreamMuteToggled: id => AudioService.toggleOutputStreamMute(id)
+                                    }
+
+                                    Rectangle {
+                                        Layout.fillWidth: true
+                                        implicitHeight: 1
+                                        color: Theme.border
+                                        opacity: 0.65
+                                    }
+
+                                    AudioDeviceHeader {
+                                        icon: AudioService.inputMuted ? "mic-mute" : "mic"
+                                        title: "Input"
+                                        device: AudioService.inputName
+                                        devices: AudioService.inputs
+                                        selectable: AudioService.live && AudioService.backend !== "none"
+                                        expanded: mainView.picker === "input"
+                                        onToggleExpanded: mainView.picker = mainView.picker === "input" ? "" : "input"
+                                        onDevicePicked: id => { AudioService.setDefaultInput(id); mainView.picker = ""; }
+                                    }
+
+                                    AudioStreamSection {
+                                        enabled: AudioService.inputAvailable
+                                        label: "Mic"
+                                        fallbackIcon: "mic"
+                                        fallbackMuteIcon: "mic-mute"
+                                        value: AudioService.inputVolume * 100
+                                        streams: AudioService.inputStreams
+                                        expanded: mainView.inOpen
+                                        onToggleExpanded: mainView.inOpen = !mainView.inOpen
+                                        onMoved: v => AudioService.setInputVolume(v / 100)
+                                        onStreamVolumeMoved: (id, v01) => AudioService.setInputStreamVolume(id, v01)
+                                        onStreamMuteToggled: id => AudioService.toggleInputStreamMute(id)
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -244,8 +546,7 @@ AttachedDrawer {
         }
     }
 
-    Component { id: wifiSub;  QuickWifiSubview { active: root.isOpen || root.visible; onBack: root.openSubview("") } }
-    Component { id: btSub;    QuickBluetoothSubview { active: root.isOpen || root.visible; onBack: root.openSubview("") } }
-    Component { id: audioSub; QuickAudioSubview { onBack: root.openSubview("") } }
-    Component { id: clipSub;  QuickClipboardSubview { onBack: root.openSubview(""); onDone: root.close() } }
+    Component { id: wifiSub; QuickWifiSubview { active: root.isOpen || root.visible; onBack: root.openSubview("") } }
+    Component { id: btSub;   QuickBluetoothSubview { active: root.isOpen || root.visible; onBack: root.openSubview("") } }
+    Component { id: clipSub; QuickClipboardSubview { onBack: root.openSubview(""); onDone: root.close() } }
 }

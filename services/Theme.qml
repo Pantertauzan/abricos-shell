@@ -101,11 +101,14 @@ Singleton {
     readonly property real menuFrostStrength: 0
 
     readonly property color barBg: o.colorIslandBg
-    readonly property color barPillBg: Qt.alpha(o.colorCapsule, 0.42)
     readonly property color islandBg: barBg
     readonly property color drawerBg: o.colorIslandBg
     readonly property color menuBg: drawerBg
     readonly property color cardBg: o.colorCardBg
+    readonly property color barPillBg: contrastOn(barBg) !== "#FFFFFF"
+        ? compositeOver(barBg, Qt.alpha(o.colorText, 0.09))
+        : compositeOver(cardBg, Qt.alpha(o.colorText, 0.06))
+    readonly property color barPillHoverBg: compositeOver(barPillBg, Qt.alpha(o.colorText, 0.10))
     readonly property color badgeFill: o.colorBadgeFill
     readonly property color badgeFg: o.colorForeground
     readonly property color workspaceActive: o.colorBadgeFill
@@ -137,7 +140,10 @@ Singleton {
     readonly property int durSlow: dur(320)
     readonly property int easing: Easing.OutCubic
 
-    function dur(ms) { return animEnabled ? Math.round(ms * o.animationSpeed) : 0; }
+    function dur(ms) {
+        const spd = Math.max(0.25, Math.min(3.0, Number(o.animationSpeed) || 1.0));
+        return animEnabled ? Math.max(16, Math.round(ms / spd)) : 0;
+    }
 
     function compositeOver(bg, fg) {
         const a = fg.a + bg.a * (1 - fg.a);

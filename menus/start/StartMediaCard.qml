@@ -10,16 +10,39 @@ MenuCard {
     id: root
 
     property bool active: true
+    property bool _acquired: false
     readonly property int artSize: Math.round(112 * Theme.fontScale)
+    readonly property int eqBarCount: 12
     readonly property real progress: SpotifyService.length > 0
         ? Math.max(0, Math.min(1, SpotifyService.position / SpotifyService.length)) : 0
 
-    onActiveChanged: {
-        if (active) CavaService.acquire();
+    function _syncHold(on) {
+        if (on === root._acquired)
+            return;
+        root._acquired = on;
+        if (on) CavaService.acquire();
         else CavaService.release();
     }
-    Component.onCompleted: if (active) CavaService.acquire()
-    Component.onDestruction: if (active) CavaService.release()
+
+    function _barLevel(index, vals) {
+        const n = vals ? vals.length : 0;
+        if (n <= 0)
+            return 0;
+        const count = root.eqBarCount;
+        const start = Math.floor(index * n / count);
+        const end = Math.min(n, Math.max(start + 1, Math.floor((index + 1) * n / count)));
+        let sum = 0;
+        for (let j = start; j < end; j++) {
+            const v = Number(vals[j]);
+            if (isFinite(v))
+                sum += Math.max(0, Math.min(1, v));
+        }
+        return sum / Math.max(1, end - start);
+    }
+
+    Component.onCompleted: root._syncHold(root.active)
+    onActiveChanged: root._syncHold(root.active)
+    Component.onDestruction: root._syncHold(false)
 
     pad: Math.round(Theme.menuPadding * 0.9)
     spacing: Math.round(10 * Theme.fontScale)
@@ -152,25 +175,68 @@ MenuCard {
     }
 
     // Compact live Cava equalizer bars
-    Row {
+    Item {
+        id: eqStage
         Layout.alignment: Qt.AlignHCenter
         Layout.topMargin: Math.round(4 * Theme.fontScale)
-        height: Math.round(20 * Theme.fontScale)
-        spacing: Math.round(3 * Theme.fontScale)
+        implicitWidth: eqRow.implicitWidth
+        implicitHeight: Math.round(26 * Theme.fontScale)
+        Layout.preferredWidth: implicitWidth
+        Layout.preferredHeight: implicitHeight
 
-        Repeater {
-            model: 12
-            delegate: Rectangle {
-                required property int index
-                readonly property var vals: CavaService.bars ?? []
-                readonly property real level: (CavaService.active && vals.length > 0)
-                    ? Math.max(0.08, Math.min(1, Number(vals[index % vals.length] || 0) / 100)) : 0.14
+        readonly property int barWidth: Math.max(3, Math.round(4 * Theme.fontScale))
+        readonly property int barGap: Math.round(3 * Theme.fontScale)
 
-                width: Math.max(3, Math.round(4 * Theme.fontScale))
-                height: Math.max(3, Math.round(parent.height * level))
-                anchors.bottom: parent.bottom
-                radius: Math.round(width / 2)
-                color: SpotifyService.isPlaying ? Theme.accent : Theme.textFaint
+        Row {
+            id: eqRow
+            anchors.centerIn: parent
+            height: eqStage.height
+            spacing: eqStage.barGap
+
+            Repeater {
+                model: root.eqBarCount
+                delegate: Item {
+                    required property int index
+                    readonly property real level: {
+                        void CavaService.barsRev;
+                        if (!CavaService.active)
+                            return 0;
+                        return root._barLevel(index, CavaService.bars);
+                    }
+                    readonly property bool hasSignal: CavaService.active && level > 0.03
+                    readonly property int barHeight: Math.max(
+                        eqStage.barWidth,
+                        Math.round(eqStage.barWidth + (eqStage.height - eqStage.barWidth) * level)
+                    )
+
+                    width: eqStage.barWidth
+                    height: eqStage.height
+
+                    Rectangle {
+                        anchors.bottom: parent.bottom
+                        width: eqStage.barWidth
+                        height: parent.barHeight
+                        radius: Math.floor(width / 2)
+                        antialiasing: true
+                        color: parent.hasSignal ? Theme.accent : Theme.textFaint
+                        opacity: parent.hasSignal
+                            ? Math.min(1.0, 0.5 + 0.5 * parent.level)
+                            : (SpotifyService.isPlaying ? 0.42 : 0.32)
+
+                        Behavior on height {
+                            enabled: Theme.animEnabled
+                            NumberAnimation { duration: 65; easing.type: Easing.OutQuad }
+                        }
+                        Behavior on opacity {
+                            enabled: Theme.animEnabled
+                            NumberAnimation { duration: 90; easing.type: Easing.OutQuad }
+                        }
+                        Behavior on color {
+                            enabled: Theme.animEnabled
+                            ColorAnimation { duration: Theme.durFast }
+                        }
+                    }
+                }
             }
         }
     }
