@@ -102,7 +102,7 @@ _passwd_stream() {
     cat /etc/passwd 2>/dev/null || true
   fi
 }
-while IFS=: read -r uname _ uid _ gecos _ shell; do
+while IFS=: read -r uname _ uid _ gecos uhome shell; do
   [[ "$uid" =~ ^[0-9]+$ ]] || continue
   (( uid >= 1000 && uid < 65534 )) || continue
   [[ -n "${seen_user[$uname]+x}" ]] && continue
@@ -112,9 +112,19 @@ while IFS=: read -r uname _ uid _ gecos _ shell; do
   seen_user["$uname"]=1
   display="${gecos%%,*}"
   [[ -z "$display" ]] && display="$uname"
+  avatar=""
+  for cand in \
+    "/var/lib/AccountsService/icons/$uname" \
+    "${uhome:+$uhome/.face}" \
+    "${uhome:+$uhome/.face.icon}"; do
+    if [[ -n "$cand" && -f "$cand" && -r "$cand" ]]; then
+      avatar="$cand"
+      break
+    fi
+  done
   local_item=""
-  printf -v local_item '{"username":"%s","display":"%s"}' \
-    "$(json_escape "$uname")" "$(json_escape "$display")"
+  printf -v local_item '{"username":"%s","display":"%s","avatar":"%s"}' \
+    "$(json_escape "$uname")" "$(json_escape "$display")" "$(json_escape "$avatar")"
   user_json+=("$local_item")
 done < <(_passwd_stream)
 

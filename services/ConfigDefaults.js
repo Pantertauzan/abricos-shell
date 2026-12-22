@@ -38,9 +38,6 @@ var values = {
     greeterMonitor: "",
     greeterAutoLogin: false,
     greeterDefaultUser: "",
-    cursorTheme: "",
-    cursorSize: 24,
-    middleClickScroll: false,
 
     // ── Borders ────────────────────────────────────────────────
     islandOpacity: 1.0,
@@ -109,7 +106,21 @@ var values = {
     cmdSuspend: "systemctl suspend",
     cmdLogout: "mmsg dispatch quit",
     cmdReboot: "systemctl reboot",
-    cmdShutdown: "systemctl poweroff"
+    cmdShutdown: "systemctl poweroff",
+
+    // ── Shell keybinds (synced to MangoWM & included in export) ─
+    keybinds: {
+        start: "SUPER+Super_L",
+        launcher: "SUPER+d",
+        quickSettings: "SUPER+a",
+        settings: "SUPER+Escape",
+        clipboard: "SUPER+v",
+        notifications: "SUPER+h",
+        power: "SUPER+p",
+        screenshot: "SUPER+SHIFT+s",
+        nextWorkspace: "SUPER+Tab",
+        prevWorkspace: "SUPER+SHIFT+Tab"
+    }
 };
 
 var colorKeys = [

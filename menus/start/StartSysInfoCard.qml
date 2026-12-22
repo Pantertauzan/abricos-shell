@@ -1,77 +1,96 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
-import Quickshell.Widgets
 import "../../services"
 import "../../components"
 
-// System Info Bento card for Start Menu Dashboard: circular avatar + icon-prefixed OS, WM, and Uptime.
+// Fastfetch-style system info Bento card for Start Menu Dashboard:
+// two-column colored label / bold value table (OS, Kernel, WM, Packages, Uptime).
 MenuCard {
     id: root
 
-    component InfoLine: RowLayout {
-        property string iconName: ""
-        property string textVal: ""
-        Layout.fillWidth: true
-        spacing: Math.round(7 * Theme.fontScale)
+    pad: Math.round(Theme.menuPadding * 0.8)
+    spacing: 0
 
-        ThemedIcon {
-            name: iconName
-            size: Math.round(14 * Theme.fontScale)
+    GridLayout {
+        Layout.fillWidth: true
+        Layout.alignment: Qt.AlignVCenter
+        columns: 2
+        columnSpacing: Math.round(14 * Theme.fontScale)
+        rowSpacing: Math.round(3 * Theme.fontScale)
+
+        StyledText {
+            text: "OS"
             color: Theme.accent
+            font.pixelSize: Theme.menuFontSizeSmall
+            font.weight: Font.Bold
         }
         StyledText {
             Layout.fillWidth: true
-            text: textVal
-            font.pixelSize: Theme.menuFontSizeSmall
+            text: SystemInfoService.os || "Linux"
             color: Theme.text
+            font.pixelSize: Theme.menuFontSizeSmall
+            font.weight: Font.Bold
             elide: Text.ElideRight
         }
-    }
 
-    pad: Math.round(Theme.menuPadding * 0.85)
-    spacing: 0
-
-    RowLayout {
-        Layout.fillWidth: true
-        Layout.fillHeight: true
-        spacing: Math.round(14 * Theme.fontScale)
-
-        ClippingRectangle {
-            id: avatar
-            Layout.alignment: Qt.AlignVCenter
-            implicitWidth: Math.round(64 * Theme.fontScale)
-            implicitHeight: implicitWidth
-            radius: Math.round(implicitWidth / 2)
-            color: Theme.surface
-
-            Image {
-                id: avatarImg
-                anchors.fill: parent
-                source: "file://" + encodeURI(Quickshell.shellPath("assets/mascot-cupcake.png")).replace(/#/g, "%23").replace(/\?/g, "%3F")
-                fillMode: Image.PreserveAspectCrop
-                smooth: true
-                asynchronous: true
-                cache: false
-                scale: avatarArea.containsMouse ? 1.08 : 1.0
-                Behavior on scale { enabled: Theme.animEnabled; NumberAnimation { duration: Theme.durFast; easing.type: Theme.easing } }
-            }
-
-            MouseArea {
-                id: avatarArea
-                anchors.fill: parent
-                hoverEnabled: true
-            }
+        StyledText {
+            text: "Kernel"
+            color: Theme.accent
+            font.pixelSize: Theme.menuFontSizeSmall
+            font.weight: Font.Bold
+        }
+        StyledText {
+            Layout.fillWidth: true
+            text: SystemInfoService.kernel || "—"
+            color: Theme.text
+            font.pixelSize: Theme.menuFontSizeSmall
+            font.weight: Font.Bold
+            elide: Text.ElideRight
         }
 
-        ColumnLayout {
+        StyledText {
+            text: "WM"
+            color: Theme.accent
+            font.pixelSize: Theme.menuFontSizeSmall
+            font.weight: Font.Bold
+        }
+        StyledText {
             Layout.fillWidth: true
-            Layout.alignment: Qt.AlignVCenter
-            spacing: Math.round(5 * Theme.fontScale)
+            text: SystemInfoService.wm || "MangoWM"
+            color: Theme.text
+            font.pixelSize: Theme.menuFontSizeSmall
+            font.weight: Font.Bold
+            elide: Text.ElideRight
+        }
 
-            InfoLine { iconName: "arch"; textVal: SystemInfoService.os || "Linux" }
-            InfoLine { iconName: "monitor"; textVal: SystemInfoService.wm || "MangoWM" }
-            InfoLine { iconName: "calendar"; textVal: SystemInfoService.uptime ? ("up " + SystemInfoService.uptime) : (SystemInfoService.userHost || "Abricos") }
+        StyledText {
+            text: "Packages"
+            color: Theme.accent
+            font.pixelSize: Theme.menuFontSizeSmall
+            font.weight: Font.Bold
+        }
+        StyledText {
+            Layout.fillWidth: true
+            text: SystemInfoService.packages || "—"
+            color: Theme.text
+            font.pixelSize: Theme.menuFontSizeSmall
+            font.weight: Font.Bold
+            elide: Text.ElideRight
+        }
+
+        StyledText {
+            text: "Uptime"
+            color: Theme.accent
+            font.pixelSize: Theme.menuFontSizeSmall
+            font.weight: Font.Bold
+        }
+        StyledText {
+            Layout.fillWidth: true
+            text: SystemInfoService.uptime || "—"
+            color: Theme.text
+            font.pixelSize: Theme.menuFontSizeSmall
+            font.weight: Font.Bold
+            elide: Text.ElideRight
         }
     }
 }

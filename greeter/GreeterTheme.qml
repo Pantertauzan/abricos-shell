@@ -12,34 +12,46 @@ Singleton {
 
     readonly property string stateDir: Quickshell.env("ABRICOS_GREETER_STATE") || "/var/lib/abricos-greeter"
     readonly property string sharedConfigPath: stateDir + "/theme.json"
-    readonly property string previewConfigPath: Quickshell.shellPath("../config.json")
+    readonly property string previewConfigPath: {
+        const explicit = String(Quickshell.env("ABRICOS_CONFIG") || "").trim();
+        if (explicit !== "") return explicit;
+        const xdg = String(Quickshell.env("XDG_CONFIG_HOME") || "").trim().replace(/\/+$/, "");
+        if (xdg !== "") return xdg + "/abricos/config.json";
+        const home = String(Quickshell.env("HOME") || "").trim().replace(/\/+$/, "");
+        if (home !== "") return home + "/.config/abricos/config.json";
+        return Quickshell.shellPath("../config.json");
+    }
 
-    // Raw parsed theme values (safe defaults = Mockup Green)
-    property string themePreset: "Mockup Green"
-    property color colorIslandBg: "#0B0D0C"
-    property color colorCardBg: "#161C19"
-    property color colorBadgeFill: "#00A859"
-    property color colorAccent: "#3DFF9A"
-    property color colorBorder: "#2A2F2C"
-    property color colorText: "#E6ECE8"
-    property color colorUrgent: "#FF4D4D"
+    // Raw parsed theme values (safe defaults = Nord Frost)
+    property string themePreset: "Nord Frost"
+    property color colorIslandBg: "#1E2B52"
+    property color colorCardBg: "#28396B"
+    property color colorBadgeFill: "#6E8EF2"
+    property color colorAccent: "#A9C0FF"
+    property color colorBorder: "#4C64A8"
+    property color colorText: "#F2F5FF"
+    property color colorUrgent: "#F0646B"
     property string fontFamily: "Noto Sans"
     property real fontScale: 1.0
-    property int islandRadius: 11
+    property int islandRadius: 12
     property int badgeRadius: 12
-    property int borderWidth: 2
-    property real borderOpacity: 0.18
-    property real windowOpacity: 0.75
+    property int borderWidth: 1
+    property real borderOpacity: 0.25
+    property real windowOpacity: 1.0
     property string iconPack: "minimal"
     property string dateLanguage: "en"
     property string defaultUser: ""
     property string defaultSession: ""
     property string loginMonitor: ""
     property string wallpaperPath: ""
+    property string avatarPath: ""
 
-    // Derived UI tokens matching Abricos's desktop Theme.qml
+    // Derived UI tokens synced to Abricos's desktop Theme.qml
     readonly property color panelBg: Qt.alpha(colorIslandBg, Math.max(0.55, Math.min(0.95, windowOpacity)))
     readonly property color cardBg: Qt.alpha(colorCardBg, Math.max(0.72, Math.min(0.96, windowOpacity + 0.1)))
+    readonly property color pillBg: Qt.alpha(colorIslandBg, 0.78)
+    readonly property color pillHoverBg: Qt.alpha(colorCardBg, 0.88)
+    readonly property color popoverBg: Qt.alpha(colorIslandBg, 0.88)
     readonly property color fieldBg: Qt.lighter(colorCardBg, 1.15)
     readonly property color fieldFocusBg: Qt.lighter(colorCardBg, 1.24)
     readonly property color fadeBg: Qt.darker(colorIslandBg, 6.0)
@@ -47,9 +59,9 @@ Singleton {
     readonly property color badgeFg: contrastOn(colorBadgeFill)
     readonly property color accent: colorAccent
     readonly property color text: colorText
-    readonly property color textDim: Qt.alpha(colorText, 0.72)
-    readonly property color textFaint: Qt.alpha(colorText, 0.45)
-    readonly property color border: Qt.alpha(colorBorder, Math.max(0.28, Math.min(0.9, borderOpacity + 0.25)))
+    readonly property color textDim: Qt.alpha(colorText, 0.76)
+    readonly property color textFaint: Qt.alpha(colorText, 0.48)
+    readonly property color border: Qt.alpha(colorBorder, 0.55)
     readonly property color urgent: colorUrgent
     readonly property color urgentFg: contrastOn(colorUrgent)
 
@@ -60,6 +72,16 @@ Singleton {
     readonly property int fontSizeSmall: Math.round(12 * fontScale)
     readonly property int fontSizeLarge: Math.round(18 * fontScale)
     readonly property int clockSize: Math.round(78 * fontScale)
+
+    readonly property string avatarUrl: {
+        const a = String(avatarPath || "").trim();
+        if (a !== "") {
+            if (a.startsWith("file://")) return a;
+            if (a.startsWith("/")) return root._fileUrl(a);
+            return root._fileUrl(Quickshell.shellPath(a));
+        }
+        return root._fileUrl(Quickshell.shellPath("assets/mascot-cupcake.png"));
+    }
 
     readonly property string wallsBase: Quickshell.env("ABRICOS_GREETER_WALLS") || Quickshell.shellPath("assets/wallpapers")
 
@@ -151,6 +173,20 @@ Singleton {
             root.defaultSession = obj.defaultSession.trim();
         const lm = String(obj.loginMonitor ?? obj.greeterMonitor ?? "").trim();
         root.loginMonitor = lm;
+
+        let ap = String(obj.avatarPath ?? "").trim();
+        if (ap !== "") {
+            if (ap.startsWith("~/")) {
+                const home = Quickshell.env("HOME") || "";
+                root.avatarPath = home !== "" ? (home + ap.slice(1)) : ap;
+            } else if (ap.startsWith("/")) {
+                root.avatarPath = ap;
+            } else if (baseDir !== "") {
+                root.avatarPath = baseDir + "/" + ap;
+            } else {
+                root.avatarPath = ap;
+            }
+        }
 
         let wp = String(obj.wallpaperPath ?? obj.themeWallpaper ?? "").trim();
         if (wp !== "") {

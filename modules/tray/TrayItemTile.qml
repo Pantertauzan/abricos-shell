@@ -60,17 +60,18 @@ Item {
         id: area
         anchors.fill: parent
         hoverEnabled: true
-        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+        acceptedButtons: Qt.LeftButton | Qt.MiddleButton
         cursorShape: Qt.PointingHandCursor
         onClicked: mouse => {
             const t = root.item;
             if (!t) return;
-            if (mouse.button === Qt.RightButton || (mouse.button === Qt.LeftButton && t.onlyMenu)) {
-                root.menuRequested(t, root);
+            if (mouse.button === Qt.LeftButton) {
+                if (t.hasMenu && t.menu)
+                    root.menuRequested(t, root);
+                else if (typeof t.activate === "function")
+                    t.activate();
             } else if (mouse.button === Qt.MiddleButton && typeof t.secondaryActivate === "function") {
                 t.secondaryActivate();
-            } else if (typeof t.activate === "function") {
-                t.activate();
             }
         }
         onWheel: wheel => {

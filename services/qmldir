@@ -21,6 +21,7 @@ singleton FontService 1.0 FontService.qml
 singleton ClipboardService 1.0 ClipboardService.qml
 singleton TrayService 1.0 TrayService.qml
 singleton MangoThemeService 1.0 MangoThemeService.qml
+singleton KeybindService 1.0 KeybindService.qml
 singleton WeatherService 1.0 WeatherService.qml
 singleton CavaService 1.0 CavaService.qml
 singleton SystemInfoService 1.0 SystemInfoService.qml
@@ -29,5 +30,4 @@ singleton GreeterSyncService 1.0 GreeterSyncService.qml
 singleton WidgetRegistry 1.0 WidgetRegistry.qml
 singleton WidgetService 1.0 WidgetService.qml
 singleton DockService 1.0 DockService.qml
-singleton CursorService 1.0 CursorService.qml
 singleton UsbService 1.0 UsbService.qml

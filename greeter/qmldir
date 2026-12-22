@@ -2,6 +2,6 @@ singleton GreeterTheme 1.0 GreeterTheme.qml
 singleton GreeterAuth 1.0 GreeterAuth.qml
 GreeterIcon 1.0 GreeterIcon.qml
 PowerPopover 1.0 PowerPopover.qml
-SessionPickerRow 1.0 SessionPickerRow.qml
+SessionPopover 1.0 SessionPopover.qml
 LoginCard 1.0 LoginCard.qml
 GreeterScreen 1.0 GreeterScreen.qml

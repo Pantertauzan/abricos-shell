@@ -10,11 +10,10 @@ Singleton {
 
     readonly property var o: ConfigService.options
     readonly property bool enabled: o.syncMangoBorders
-    readonly property bool superTab: o.superTabWorkspaceScroll
     readonly property string scriptPath: Quickshell.shellPath("scripts/sync-mango-theme.sh")
-    readonly property string syncKey: (enabled
+    readonly property string syncKey: enabled
         ? [o.colorBadgeFill, o.colorBorder, o.colorUrgent].join("|")
-        : "off") + "|" + (superTab ? "tab1" : "tab0")
+        : "off"
 
     property bool _ready: false
     property string _lastApplied: ""
@@ -23,7 +22,7 @@ Singleton {
 
     Component.onCompleted: {
         root._ready = true;
-        if (root.enabled || root.superTab)
+        if (root.enabled)
             debounce.restart();
     }
 
@@ -41,10 +40,9 @@ Singleton {
         if (key === root._lastApplied)
             return;
         root._pendingKey = key;
-        const tabArg = root.superTab ? "1" : "0";
         syncProc.command = root.enabled
-            ? ["bash", root.scriptPath, "apply", o.colorBadgeFill, o.colorBorder, o.colorUrgent, tabArg]
-            : ["bash", root.scriptPath, "clear", tabArg];
+            ? ["bash", root.scriptPath, "apply", o.colorBadgeFill, o.colorBorder, o.colorUrgent]
+            : ["bash", root.scriptPath, "clear"];
         syncProc.running = true;
     }
 

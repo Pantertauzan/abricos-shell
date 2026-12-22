@@ -133,7 +133,7 @@ PanelWindow {
             Shortcut {
                 sequence: "Escape"
                 context: Qt.ApplicationShortcut
-                enabled: popup.isOpen && popup.visible
+                enabled: popup.isOpen && popup.visible && !KeybindService.capturing
                 onActivated: popup.close()
             }
 
@@ -146,9 +146,18 @@ PanelWindow {
                 }
             }
 
-            Keys.onEscapePressed: popup.close()
-            Keys.onTabPressed: event => { if (popup.handlesTab) { event.accepted = true; popup.tabRequested(false); } }
-            Keys.onBacktabPressed: event => { if (popup.handlesTab) { event.accepted = true; popup.tabRequested(true); } }
+            Keys.onEscapePressed: event => {
+                if (KeybindService.capturing) { event.accepted = false; return; }
+                popup.close();
+            }
+            Keys.onTabPressed: event => {
+                if (KeybindService.capturing) { event.accepted = false; return; }
+                if (popup.handlesTab) { event.accepted = true; popup.tabRequested(false); }
+            }
+            Keys.onBacktabPressed: event => {
+                if (KeybindService.capturing) { event.accepted = false; return; }
+                if (popup.handlesTab) { event.accepted = true; popup.tabRequested(true); }
+            }
 
             // Left concave ear (sits cleanly outside bg with zero alpha overlap)
             ConcaveCorner {

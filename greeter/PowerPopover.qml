@@ -40,14 +40,14 @@ Item {
     // Upward power menu card
     Rectangle {
         visible: root.expanded
-        anchors.left: parent.left
+        anchors.right: parent.right
         anchors.bottom: pwrBtn.top
         anchors.bottomMargin: Math.round(10 * GreeterTheme.fontScale)
         width: Math.round(210 * GreeterTheme.fontScale)
         implicitHeight: menuCol.implicitHeight + Math.round(16 * GreeterTheme.fontScale)
-        radius: GreeterTheme.cardRadius
-        color: GreeterTheme.panelBg
-        border.width: GreeterTheme.thinBorder
+        radius: Math.max(10, GreeterTheme.cardRadius)
+        color: GreeterTheme.popoverBg
+        border.width: 1
         border.color: GreeterTheme.border
 
         MouseArea { anchors.fill: parent }
@@ -69,9 +69,9 @@ Item {
 
                     Layout.fillWidth: true
                     implicitHeight: Math.round(34 * GreeterTheme.fontScale)
-                    radius: GreeterTheme.fieldRadius
+                    radius: Math.max(6, Math.min(10, GreeterTheme.fieldRadius))
                     color: armed ? GreeterTheme.urgent
-                         : rowArea.containsMouse ? GreeterTheme.fieldFocusBg : GreeterTheme.cardBg
+                         : rowArea.containsMouse ? GreeterTheme.pillHoverBg : "transparent"
 
                     Behavior on color { ColorAnimation { duration: 120 } }
 
@@ -93,7 +93,7 @@ Item {
                             color: row.armed ? GreeterTheme.urgentFg : GreeterTheme.text
                             font.family: GreeterTheme.fontFamily
                             font.pixelSize: GreeterTheme.fontSizeSmall
-                            font.weight: row.armed ? Font.Bold : Font.Medium
+                            font.weight: row.armed ? Font.Bold : Font.DemiBold
                             elide: Text.ElideRight
                         }
                     }
@@ -110,15 +110,15 @@ Item {
         }
     }
 
-    // Circular power icon button in bottom-left corner
+    // Minimalist circular power icon button in bottom-right corner
     Rectangle {
         id: pwrBtn
-        implicitWidth: Math.round(44 * GreeterTheme.fontScale)
+        implicitWidth: Math.round(38 * GreeterTheme.fontScale)
         implicitHeight: implicitWidth
         radius: implicitHeight / 2
         color: root.expanded ? GreeterTheme.badgeFill
-             : btnArea.containsMouse ? GreeterTheme.urgent : GreeterTheme.panelBg
-        border.width: GreeterTheme.thinBorder
+             : btnArea.containsMouse ? GreeterTheme.urgent : GreeterTheme.pillBg
+        border.width: 1
         border.color: root.expanded ? GreeterTheme.badgeFill
                     : btnArea.containsMouse ? GreeterTheme.urgent : GreeterTheme.border
         scale: btnArea.pressed ? 0.92 : 1.0
@@ -129,7 +129,7 @@ Item {
         GreeterIcon {
             anchors.centerIn: parent
             name: "power"
-            size: Math.round(20 * GreeterTheme.fontScale)
+            size: Math.round(17 * GreeterTheme.fontScale)
             color: root.expanded ? GreeterTheme.badgeFg
                  : btnArea.containsMouse ? GreeterTheme.urgentFg : GreeterTheme.text
         }

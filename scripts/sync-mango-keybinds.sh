@@ -1,0 +1,209 @@
+#!/usr/bin/env bash
+# Syncs Abricos customizable keybinds into ~/.config/mango/cfg/abricos-quickshell.conf
+# inside a managed # BEGIN ABRICOS KEYBINDS ... # END ABRICOS KEYBINDS block,
+# strips legacy un-bracketed Abricos binds (and old workspace binds from abricos-theme.conf),
+# and reloads MangoWM if anything changed.
+#
+# Usage:
+#   sync-mango-keybinds.sh '<json_array>'
+
+set -euo pipefail
+
+json_payload="${1:-}"
+[[ -n "$json_payload" ]] || { echo "Usage: $0 <json_binds_array>" >&2; exit 2; }
+command -v python3 >/dev/null 2>&1 || { echo "python3 is required for sync-mango-keybinds.sh" >&2; exit 1; }
+
+mango_dir="${XDG_CONFIG_HOME:-$HOME/.config}/mango"
+cfg_dir="$mango_dir/cfg"
+abricos_file="$cfg_dir/abricos-quickshell.conf"
+theme_file="$cfg_dir/abricos-theme.conf"
+main_file="$mango_dir/config.conf"
+
+mkdir -p "$cfg_dir"
+
+changed=0
+if python3 - "$json_payload" "$abricos_file" "$theme_file" "$main_file" "$HOME" <<'PY'
+import json, os, re, sys, tempfile
+
+raw_json, abricos_file, theme_file, main_file, home = sys.argv[1:6]
+allowed_mods = {"SUPER", "CTRL", "ALT", "SHIFT"}
+mod_order = ["SUPER", "CTRL", "ALT", "SHIFT"]
+key_re = re.compile(r"^(?:[A-Za-z0-9_]+|code:[0-9]+)$")
+
+try:
+    items = json.loads(raw_json)
+except Exception as exc:
+    sys.stderr.write(f"Invalid keybinds JSON: {exc}\n")
+    sys.exit(2)
+
+if not isinstance(items, list):
+    sys.stderr.write("Expected a JSON array of keybind entries.\n")
+    sys.exit(2)
+
+bind_lines = []
+for entry in items:
+    if not isinstance(entry, dict):
+        continue
+    mode = str(entry.get("mode", "bind")).strip()
+    if mode not in ("bind", "bindr"):
+        sys.stderr.write(f"Rejected invalid bind mode: {mode}\n")
+        sys.exit(2)
+    raw_mods = str(entry.get("mods", "")).strip()
+    if raw_mods == "" or raw_mods.upper() == "NONE":
+        mods = "NONE"
+    else:
+        parts = [p.strip().upper() for p in raw_mods.split("+") if p.strip()]
+        seen = set()
+        for p in parts:
+            if p not in allowed_mods:
+                sys.stderr.write(f"Rejected invalid modifier: {p}\n")
+                sys.exit(2)
+            seen.add(p)
+        mods = "+".join(m for m in mod_order if m in seen) or "NONE"
+    key = str(entry.get("key", "")).strip()
+    if not key_re.match(key):
+        sys.stderr.write(f"Rejected invalid key name: {key}\n")
+        sys.exit(2)
+    cmd = str(entry.get("cmd", "")).strip()
+    if not cmd.startswith("abricos ") or "\n" in cmd or "\r" in cmd:
+        sys.stderr.write(f"Rejected invalid command: {cmd}\n")
+        sys.exit(2)
+    bind_lines.append(f"{mode}={mods},{key},spawn,{cmd}")
+
+def write_if_changed(path, content):
+    old = None
+    if os.path.isfile(path):
+        with open(path, "r", encoding="utf-8", errors="replace") as f:
+            old = f.read()
+    if old == content:
+        return False
+    d = os.path.dirname(path)
+    os.makedirs(d, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=".abricos-kb.", dir=d)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(content)
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+    return True
+
+any_changed = False
+
+# Strip legacy workspace binds from abricos-theme.conf if present.
+legacy_theme_bind = re.compile(r"^\s*bind\s*=.*abricos ipc call bar (?:next|prev)Workspace(?:\s|$)")
+if os.path.isfile(theme_file):
+    with open(theme_file, "r", encoding="utf-8", errors="replace") as f:
+        tlines = f.read().splitlines()
+    filtered_t = [ln for ln in tlines if not legacy_theme_bind.match(ln)]
+    if len(filtered_t) != len(tlines):
+        new_t = ("\n".join(filtered_t) + "\n") if filtered_t else ""
+        if write_if_changed(theme_file, new_t):
+            any_changed = True
+
+# Detect whether config.conf uses a cfg/*.conf glob.
+has_cfg_glob = False
+main_text = ""
+if os.path.isfile(main_file):
+    with open(main_file, "r", encoding="utf-8", errors="replace") as f:
+        main_text = f.read()
+    has_cfg_glob = bool(re.search(r"^\s*source\s*=.*cfg/\*\.conf(?:\s|$)", main_text, re.M))
+
+# Read and clean existing abricos-quickshell.conf.
+old_lines = []
+if os.path.isfile(abricos_file):
+    with open(abricos_file, "r", encoding="utf-8", errors="replace") as f:
+        old_lines = f.read().splitlines()
+
+legacy_abricos_bind = re.compile(r"^\s*bindr?\s*=.*spawn\s*,\s*abricos\s+(?:ipc\s+call\s+bar\s+|screenshot(?:\s|$))")
+theme_src_re = re.compile(r"^\s*source\s*=.*abricos-theme\.conf(?:\s|$)")
+abricos_src_re = re.compile(r"^\s*source\s*=.*abricos-quickshell\.conf(?:\s|$)")
+
+kept = []
+in_block = False
+for ln in old_lines:
+    stripped = ln.strip()
+    if stripped.startswith("# BEGIN ABRICOS KEYBINDS"):
+        in_block = True
+        continue
+    if in_block:
+        if stripped.startswith("# END ABRICOS KEYBINDS"):
+            in_block = False
+        continue
+    if legacy_abricos_bind.match(ln):
+        continue
+    if has_cfg_glob and theme_src_re.match(ln):
+        continue
+    kept.append(ln)
+
+# Ensure required exec_once lines exist.
+portal_line = "exec_once = dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP"
+shell_line = "exec_once = abricos"
+prefix = []
+if not any("dbus-update-activation-environment" in ln for ln in kept):
+    prefix.append(portal_line)
+if not any(re.match(r"^\s*exec_once\s*=.*abricos(?:\s|$)", ln) for ln in kept):
+    prefix.append(shell_line)
+
+out_lines = []
+out_lines.extend(prefix)
+# Place non-source kept lines before the keybind block, and source lines after it.
+non_source = [ln for ln in kept if not re.match(r"^\s*source\s*=", ln)]
+source_lines = [ln for ln in kept if re.match(r"^\s*source\s*=", ln)]
+
+# Trim duplicate blank lines around the block cleanly.
+while non_source and non_source[-1].strip() == "":
+    non_source.pop()
+out_lines.extend(non_source)
+out_lines.append("# BEGIN ABRICOS KEYBINDS (managed by Abricos Settings -> System)")
+out_lines.extend(bind_lines)
+out_lines.append("# END ABRICOS KEYBINDS")
+out_lines.extend(source_lines)
+
+new_abricos = "\n".join(out_lines) + "\n"
+if write_if_changed(abricos_file, new_abricos):
+    any_changed = True
+
+# Ensure config.conf sources abricos-quickshell.conf exactly once (unless cfg/*.conf glob is active).
+if os.path.isfile(main_file):
+    mlines = main_text.splitlines()
+    if has_cfg_glob:
+        new_mlines = [ln for ln in mlines if not theme_src_re.match(ln) and not abricos_src_re.match(ln)]
+        if len(new_mlines) != len(mlines):
+            if write_if_changed(main_file, ("\n".join(new_mlines) + "\n") if new_mlines else ""):
+                any_changed = True
+    else:
+        filtered_m = [ln for ln in mlines if not theme_src_re.match(ln)]
+        seen_src = False
+        dedup_m = []
+        for ln in filtered_m:
+            if abricos_src_re.match(ln):
+                if seen_src:
+                    continue
+                seen_src = True
+            dedup_m.append(ln)
+        if not seen_src:
+            dedup_m.append("source = ./cfg/abricos-quickshell.conf")
+        new_m = "\n".join(dedup_m) + "\n"
+        if write_if_changed(main_file, new_m):
+            any_changed = True
+
+if not any_changed:
+    sys.exit(0)
+sys.exit(42)
+PY
+then
+  changed=0
+else
+  rc=$?
+  if (( rc == 42 )); then
+    changed=1
+  else
+    exit "$rc"
+  fi
+fi
+
+if (( changed )) && command -v mmsg >/dev/null 2>&1 && [[ -n "${MANGO_INSTANCE_SIGNATURE:-}" ]]; then
+  mmsg dispatch reload_config >/dev/null 2>&1 || mmsg -d reload_config >/dev/null 2>&1 || true
+fi

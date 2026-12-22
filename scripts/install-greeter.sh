@@ -120,6 +120,9 @@ install_greeter_files() {
     run_root cp -a "$shell_dir/assets/wallpapers" "$SHARE_DIR/assets/wallpapers"
     run_root chmod -R a+rX "$SHARE_DIR/assets/wallpapers"
   fi
+  if [[ -f "$shell_dir/assets/mascot-cupcake.png" ]]; then
+    run_root install -m 644 "$shell_dir/assets/mascot-cupcake.png" "$SHARE_DIR/assets/mascot-cupcake.png"
+  fi
 
   local tmp_mango
   tmp_mango="$(make_tmp)"
@@ -211,8 +214,8 @@ PY
     wall_src="$(head -n1 <<<"$out")"
     payload="$(tail -n +2 <<<"$out")"
   else
-    wall_src="$shell_dir/assets/wallpapers/green.png"
-    payload="$(printf '{\n  "themePreset": "Mockup Green",\n  "defaultUser": "%s"\n}' "$target_user")"
+    wall_src="$shell_dir/assets/wallpapers/blue.png"
+    payload="$(printf '{\n  "themePreset": "Nord Frost",\n  "defaultUser": "%s"\n}' "$target_user")"
   fi
 
   ABRICOS_GREETER_STATE="$STATE_DIR" ABRICOS_GREETD_TOML="$ETC_GREETD/config.toml" \

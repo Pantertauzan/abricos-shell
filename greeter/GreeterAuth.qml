@@ -28,6 +28,19 @@ Singleton {
         ? _sessions[sessionIndex]
         : ({ id: "mango", name: "MangoWM", exec: "mango", type: "wayland", desktop: "mango", desktopNames: "mango:wlroots" })
 
+    readonly property var currentUserObj: {
+        const u = String(root.username || "").trim();
+        if (u === "" || !Array.isArray(root._users)) return null;
+        return root._users.find(item => item && item.username === u) ?? null;
+    }
+    readonly property string displayName: (root.currentUserObj && root.currentUserObj.display)
+        ? String(root.currentUserObj.display) : (root.username || "User")
+    readonly property string userAvatarUrl: {
+        const a = (root.currentUserObj && root.currentUserObj.avatar) ? String(root.currentUserObj.avatar).trim() : "";
+        if (a !== "") return GreeterTheme._fileUrl(a);
+        return GreeterTheme.avatarUrl;
+    }
+
     property bool _busy: false
     property bool _authenticated: false
     property bool _exiting: false
@@ -55,7 +68,7 @@ Singleton {
         root.username = u; root._setStatus("", false);
         if (!Greetd.available) {
             root._busy = true; root._authenticated = true;
-            root._setStatus("Preview login — unblurring background…", false);
+            root._setStatus("Preview login — signing in…", false);
             previewResetTimer.restart();
             return;
         }

@@ -33,7 +33,7 @@ ColumnLayout {
 
             RowLayout {
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.round(108 * Theme.fontScale)
+                Layout.preferredHeight: Math.round(126 * Theme.fontScale)
                 spacing: Theme.menuSpacing
 
                 StartWeatherCard {

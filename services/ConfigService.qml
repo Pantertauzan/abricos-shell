@@ -114,9 +114,6 @@ Singleton {
             property string greeterMonitor: Defaults.values.greeterMonitor
             property bool greeterAutoLogin: Defaults.values.greeterAutoLogin
             property string greeterDefaultUser: Defaults.values.greeterDefaultUser
-            property string cursorTheme: Defaults.values.cursorTheme
-            property int cursorSize: Defaults.values.cursorSize
-            property bool middleClickScroll: Defaults.values.middleClickScroll
             property real islandOpacity: Defaults.values.islandOpacity
             property real windowOpacity: Defaults.values.windowOpacity
             property real borderOpacity: Defaults.values.borderOpacity
@@ -166,6 +163,7 @@ Singleton {
             property string cmdLogout: Defaults.values.cmdLogout
             property string cmdReboot: Defaults.values.cmdReboot
             property string cmdShutdown: Defaults.values.cmdShutdown
+            property var keybinds: Defaults.clone(Defaults.values.keybinds)
         }
     }
 

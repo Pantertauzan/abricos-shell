@@ -54,11 +54,57 @@ if (( state_ok )); then
     rm -f -- "$state_dir/wallpaper.img" 2>/dev/null || true
   fi
 
+  target_user=""
+  if command -v python3 >/dev/null 2>&1; then
+    target_user="$(python3 - "$payload" <<'PY'
+import json, sys
+try:
+    d = json.loads(sys.argv[1])
+    print(str(d.get("defaultUser") or "").strip())
+except Exception:
+    print("")
+PY
+    )"
+  fi
+  [[ -z "$target_user" ]] && target_user="${USER:-}"
+  user_home=""
+  if [[ -n "$target_user" ]]; then
+    user_home="$(getent passwd "$target_user" 2>/dev/null | cut -d: -f6 || true)"
+  fi
+  [[ -z "$user_home" ]] && user_home="${HOME:-}"
+  avatar_src=""
+  for cand in \
+    "${user_home:+$user_home/.face}" \
+    "${user_home:+$user_home/.face.icon}" \
+    "${target_user:+/var/lib/AccountsService/icons/$target_user}"; do
+    if [[ -n "$cand" && -f "$cand" && -r "$cand" ]]; then
+      avatar_src="$cand"
+      break
+    fi
+  done
+  avatar_dst=""
+  if [[ -n "$avatar_src" ]]; then
+    avatar_dst="$state_dir/avatar.img"
+    same_a=0
+    if [[ -f "$avatar_dst" ]] && command -v cmp >/dev/null 2>&1 && cmp -s -- "$avatar_src" "$avatar_dst"; then
+      same_a=1
+    fi
+    if (( ! same_a )); then
+      tmp_w="$(mktemp "$state_dir/.avatar.XXXXXX")"
+      cp -- "$avatar_src" "$tmp_w"
+      chmod 644 -- "$tmp_w"
+      mv -f -- "$tmp_w" "$avatar_dst"
+      tmp_w=""
+    fi
+  else
+    rm -f -- "$state_dir/avatar.img" 2>/dev/null || true
+  fi
+
   tmp_j="$(mktemp "$state_dir/.theme.XXXXXX")"
   if command -v python3 >/dev/null 2>&1; then
-    python3 - "$payload" "$wall_dst" >"$tmp_j" <<'PY'
+    python3 - "$payload" "$wall_dst" "$avatar_dst" >"$tmp_j" <<'PY'
 import json, sys
-raw, wall = sys.argv[1], sys.argv[2]
+raw, wall, avatar = sys.argv[1], sys.argv[2], sys.argv[3]
 try:
     obj = json.loads(raw)
     if not isinstance(obj, dict):
@@ -70,6 +116,10 @@ if wall:
     obj["wallpaperPath"] = wall
 else:
     obj.pop("wallpaperPath", None)
+if avatar:
+    obj["avatarPath"] = avatar
+else:
+    obj.pop("avatarPath", None)
 json.dump(obj, sys.stdout, indent=2)
 sys.stdout.write("\n")
 PY
