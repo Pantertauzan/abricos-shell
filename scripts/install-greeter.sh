@@ -193,6 +193,9 @@ if not raw_w:
         "Cupcake": "assets/wallpapers/cupcake.png",
         "Black": "assets/wallpapers/black.png",
         "White": "assets/wallpapers/white.png",
+        "SOAD": "assets/wallpapers/soad.png",
+        "Cross My Heart": "assets/wallpapers/cmh.png",
+        "Californication": "assets/wallpapers/californication.png",
     }
     raw_w = by_preset.get(out["themePreset"], "assets/wallpapers/blue.png")
 if raw_w.startswith("~/"):

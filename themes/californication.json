@@ -1,0 +1,13 @@
+{
+  "name": "Californication",
+  "colorIslandBg": "#0C2538",
+  "colorCardBg": "#133650",
+  "colorBadgeFill": "#F05A24",
+  "colorForeground": "#FFF7F2",
+  "colorAccent": "#38B6F0",
+  "colorBorder": "#2D668C",
+  "colorText": "#F0F7FC",
+  "colorUrgent": "#FF4B3E",
+  "colorCapsule": "#081B2A",
+  "wallpaper": "assets/wallpapers/californication.png"
+}

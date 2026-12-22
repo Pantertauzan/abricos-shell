@@ -34,6 +34,8 @@ Rectangle {
     implicitHeight: root.isImage ? Math.round(62 * Theme.fontScale) : Math.round(52 * Theme.fontScale)
     radius: Theme.badgeRadius
     color: root.selected ? Theme.surfaceHover : Theme.surface
+    border.width: 1
+    border.color: root.selected ? Theme.accent : Theme.cardBorder
 
     Behavior on color {
         ColorAnimation { duration: Theme.durFast }
@@ -56,22 +58,35 @@ Rectangle {
         // Image thumbnail (decoded only at thumbnail size while the menu is visible).
         ClippingRectangle {
             visible: root.isImage
+            implicitWidth: root.thumbW
+            implicitHeight: root.thumbH
             Layout.preferredWidth: root.thumbW
             Layout.preferredHeight: root.thumbH
             Layout.alignment: Qt.AlignVCenter
             radius: Math.max(3, Math.round(Theme.badgeRadius / 2))
             color: Theme.islandBg
+            antialiasing: true
+
+            ThemedIcon {
+                anchors.centerIn: parent
+                visible: thumbImg.status !== Image.Ready
+                name: "camera"
+                size: Math.round(Theme.menuIconSize * 1.1)
+                color: Theme.textDim
+            }
 
             Image {
+                id: thumbImg
                 anchors.fill: parent
+                visible: status === Image.Ready
                 source: root.active && root.isImage && root.entry?.path
                     ? "file://" + encodeURI(root.entry.path).replace(/#/g, "%23").replace(/\?/g, "%3F")
                     : ""
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
                 cache: false
-                sourceSize.width: root.thumbW * 2
-                sourceSize.height: root.thumbH * 2
+                smooth: true
+                sourceSize: Qt.size(Math.round(root.thumbW * 2), Math.round(root.thumbH * 2))
             }
         }
 

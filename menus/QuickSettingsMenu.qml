@@ -554,5 +554,5 @@ AttachedDrawer {
 
     Component { id: wifiSub; QuickWifiSubview { active: root.isOpen || root.visible; onBack: root.openSubview("") } }
     Component { id: btSub;   QuickBluetoothSubview { active: root.isOpen || root.visible; onBack: root.openSubview("") } }
-    Component { id: clipSub; QuickClipboardSubview { onBack: root.openSubview(""); onDone: root.close() } }
+    Component { id: clipSub; QuickClipboardSubview { active: root.isOpen || root.visible; onBack: root.openSubview(""); onDone: root.close() } }
 }

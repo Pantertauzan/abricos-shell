@@ -150,8 +150,9 @@ ColumnLayout {
                 }
             }
 
-            // ── Card 3: Monitor selection list ──────────────────
+            // ── Card 3: Monitor selection list (hidden when auto-login skips the login screen)
             MenuCard {
+                visible: !root.autoLogin
                 SectionHeader { text: "Login Screen Display" }
 
                 MenuButton {

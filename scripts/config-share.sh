@@ -39,7 +39,7 @@ case "$mode" in
 import glob, json, os, sys
 
 shell_dir, cfg_path, legacy_root, home = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
-builtins = {"mockup-green", "nord-frost", "stardust", "cupcake", "black", "white"}
+builtins = {"mockup-green", "nord-frost", "stardust", "cupcake", "black", "white", "soad", "cross-my-heart", "californication"}
 color_keys = [
     "colorIslandBg", "colorCardBg", "colorBadgeFill", "colorForeground", "colorAccent",
     "colorBorder", "colorText", "colorUrgent", "colorCapsule",

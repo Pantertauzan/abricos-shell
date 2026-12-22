@@ -1,0 +1,13 @@
+{
+  "name": "Cross My Heart",
+  "colorIslandBg": "#1F120C",
+  "colorCardBg": "#2E1B12",
+  "colorBadgeFill": "#F06A24",
+  "colorForeground": "#140B07",
+  "colorAccent": "#F7D694",
+  "colorBorder": "#6E3E26",
+  "colorText": "#FCF3E6",
+  "colorUrgent": "#F2493D",
+  "colorCapsule": "#170D09",
+  "wallpaper": "assets/wallpapers/cmh.png"
+}

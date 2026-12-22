@@ -1,0 +1,13 @@
+{
+  "name": "SOAD",
+  "colorIslandBg": "#0E090A",
+  "colorCardBg": "#1B1012",
+  "colorBadgeFill": "#D12B2B",
+  "colorForeground": "#FFF4F4",
+  "colorAccent": "#F25C5C",
+  "colorBorder": "#5E2528",
+  "colorText": "#F7EEEE",
+  "colorUrgent": "#FF4D4D",
+  "colorCapsule": "#150C0E",
+  "wallpaper": "assets/wallpapers/soad.png"
+}

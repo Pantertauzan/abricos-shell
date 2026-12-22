@@ -9,7 +9,7 @@ Singleton {
     id: root
 
     readonly property int maxEntries: 30
-    readonly property int maxTotalBytes: 33554432   // 32 MiB cap in tmpfs
+    readonly property int maxTotalBytes: 67108864   // 64 MiB cap in tmpfs
     readonly property string ramDir: {
         const base = Quickshell.env("XDG_RUNTIME_DIR") || "/dev/shm";
         const u = (Quickshell.env("USER") || "user").replace(/[^a-zA-Z0-9_-]/g, "_");
@@ -84,8 +84,12 @@ Singleton {
         try { data = JSON.parse(s); } catch (e) { return; }
         if (!data?.path || !data?.hash || (data.kind !== "text" && data.kind !== "image"))
             return;
-        if (data.kind === "text") textWatch.retries = 0;
-        else imageWatch.retries = 0;
+        if (data.kind === "text") {
+            textWatch.retries = 0;
+        } else {
+            imagePngWatch.retries = 0;
+            imageWatch.retries = 0;
+        }
 
         const now = Date.now();
         const cur = root._entries;
@@ -160,6 +164,7 @@ Singleton {
             root._ready = true;
             if (!root._missing) {
                 textWatch.running = true;
+                imagePngWatch.running = true;
                 imageWatch.running = true;
             }
         }
@@ -177,17 +182,29 @@ Singleton {
     }
 
     Process {
+        id: imagePngWatch
+        property bool began: false
+        property int retries: 0
+        property real startedAt: 0
+        command: ["wl-paste", "--type", "image/png", "--watch", "sh", root._hookScript, "image", root.ramDir]
+        stdout: SplitParser { splitMarker: "\n"; onRead: line => root._onCaptured(line) }
+        onStarted: { imagePngWatch.began = true; imagePngWatch.startedAt = Date.now(); }
+        onRunningChanged: root._onWatchStopped(imagePngWatch, imagePngRestart)
+    }
+
+    Process {
         id: imageWatch
         property bool began: false
         property int retries: 0
         property real startedAt: 0
-        command: ["wl-paste", "--type", "image", "--watch", "sh", root._hookScript, "image", root.ramDir]
+        command: ["wl-paste", "--type", "image", "--watch", "sh", root._hookScript, "image-fallback", root.ramDir]
         stdout: SplitParser { splitMarker: "\n"; onRead: line => root._onCaptured(line) }
         onStarted: { imageWatch.began = true; imageWatch.startedAt = Date.now(); }
         onRunningChanged: root._onWatchStopped(imageWatch, imageRestart)
     }
 
     Timer { id: textRestart; interval: 3000; onTriggered: if (root._ready && !root._missing && !textWatch.running) textWatch.running = true }
+    Timer { id: imagePngRestart; interval: 3000; onTriggered: if (root._ready && !root._missing && !imagePngWatch.running) imagePngWatch.running = true }
     Timer { id: imageRestart; interval: 3000; onTriggered: if (root._ready && !root._missing && !imageWatch.running) imageWatch.running = true }
 
     Component.onDestruction: Quickshell.execDetached(["rm", "-rf", "--", root.ramDir])

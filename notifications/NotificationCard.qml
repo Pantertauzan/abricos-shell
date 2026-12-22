@@ -62,7 +62,7 @@ Rectangle {
     implicitHeight: Math.max(Theme.notifMinHeight, layout.implicitHeight + card.border.width * 2)
     radius: Math.max(8, Theme.notifRadius)
     color: Theme.cardBg
-    border.width: Math.max(1, Theme.thinBorderWidth)
+    border.width: Math.max(1, Theme.borderWidth)
     border.color: card.critical ? Theme.urgent : Theme.cardBorder
     opacity: enterProgress
     scale: 0.96 + 0.04 * enterProgress

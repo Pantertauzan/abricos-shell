@@ -114,7 +114,10 @@ Singleton {
             "Stardust": "sdc.png",
             "Cupcake": "cupcake.png",
             "Black": "black.png",
-            "White": "white.png"
+            "White": "white.png",
+            "SOAD": "soad.png",
+            "Cross My Heart": "cmh.png",
+            "Californication": "californication.png"
         };
         const file = byPreset[themePreset] || "blue.png";
         return root._fileUrl(wallsBase + "/" + file);

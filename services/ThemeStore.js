@@ -4,7 +4,8 @@
 
 var builtinOrder = [
     "Nord Frost", "Mockup Green",
-    "Cupcake", "Stardust", "Black", "White"
+    "Cupcake", "Stardust", "Black", "White",
+    "SOAD", "Cross My Heart", "Californication"
 ];
 
 var builtins = {
@@ -37,6 +38,21 @@ var builtins = {
         colorIslandBg: "#ECECEC", colorCardBg: "#F8F8F8", colorBadgeFill: "#1E1E1E", colorForeground: "#FFFFFF",
         colorAccent: "#111111", colorBorder: "#C4C4C4", colorText: "#161616",
         colorUrgent: "#D6453D", colorCapsule: "#D4D4D4"
+    },
+    "SOAD": {
+        colorIslandBg: "#0E090A", colorCardBg: "#1B1012", colorBadgeFill: "#D12B2B", colorForeground: "#FFF4F4",
+        colorAccent: "#F25C5C", colorBorder: "#5E2528", colorText: "#F7EEEE",
+        colorUrgent: "#FF4D4D", colorCapsule: "#150C0E"
+    },
+    "Cross My Heart": {
+        colorIslandBg: "#1F120C", colorCardBg: "#2E1B12", colorBadgeFill: "#F06A24", colorForeground: "#140B07",
+        colorAccent: "#F7D694", colorBorder: "#6E3E26", colorText: "#FCF3E6",
+        colorUrgent: "#F2493D", colorCapsule: "#170D09"
+    },
+    "Californication": {
+        colorIslandBg: "#0C2538", colorCardBg: "#133650", colorBadgeFill: "#F05A24", colorForeground: "#FFF7F2",
+        colorAccent: "#38B6F0", colorBorder: "#2D668C", colorText: "#F0F7FC",
+        colorUrgent: "#FF4B3E", colorCapsule: "#081B2A"
     }
 };
 
@@ -46,7 +62,10 @@ var builtinWallpapers = {
     "Cupcake": "assets/wallpapers/cupcake.png",
     "Stardust": "assets/wallpapers/sdc.png",
     "Black": "assets/wallpapers/black.png",
-    "White": "assets/wallpapers/white.png"
+    "White": "assets/wallpapers/white.png",
+    "SOAD": "assets/wallpapers/soad.png",
+    "Cross My Heart": "assets/wallpapers/cmh.png",
+    "Californication": "assets/wallpapers/californication.png"
 };
 
 var _hexRe = /^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;

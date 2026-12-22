@@ -119,10 +119,11 @@ Singleton {
     readonly property color text: o.colorText
     readonly property color textDim: Qt.alpha(o.colorText, 0.68)
     readonly property color textFaint: Qt.alpha(o.colorText, 0.42)
+    readonly property color borderBase: o.colorBorder
     readonly property color border: Qt.alpha(o.colorBorder, _rawBorderOp)
     readonly property color cardBorder: contrastOn(cardBg) !== "#FFFFFF"
-        ? compositeOver(o.colorBorder, Qt.alpha(o.colorText, 0.14))
-        : compositeOver(o.colorBorder, Qt.alpha(o.colorText, 0.18))
+        ? compositeOver(borderBase, Qt.alpha(text, 0.16))
+        : compositeOver(borderBase, Qt.alpha(text, 0.24))
     readonly property color frostTint: Qt.alpha(o.colorText, 0.1)
 
     readonly property color sliderKnob: contrastOn(o.colorCardBg) === "#000000" ? "#FFFFFF" : o.colorText
@@ -151,12 +152,14 @@ Singleton {
     }
 
     function compositeOver(bg, fg) {
-        const a = fg.a + bg.a * (1 - fg.a);
-        if (a <= 0) return "transparent";
-        const k = bg.a * (1 - fg.a);
-        return Qt.rgba((fg.r * fg.a + bg.r * k) / a,
-                       (fg.g * fg.a + bg.g * k) / a,
-                       (fg.b * fg.a + bg.b * k) / a, a);
+        const b = (bg && bg.r !== undefined) ? bg : Qt.color(bg);
+        const f = (fg && fg.r !== undefined) ? fg : Qt.color(fg);
+        const a = f.a + b.a * (1 - f.a);
+        if (!isFinite(a) || a <= 0) return "transparent";
+        const k = b.a * (1 - f.a);
+        return Qt.rgba((f.r * f.a + b.r * k) / a,
+                       (f.g * f.a + b.g * k) / a,
+                       (f.b * f.a + b.b * k) / a, a);
     }
 
     function contrastOn(bg) {

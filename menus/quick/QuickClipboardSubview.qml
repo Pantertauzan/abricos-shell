@@ -7,6 +7,7 @@ import "../clipboard"
 // Inline Clipboard history subview inside QuickSettingsMenu.
 ColumnLayout {
     id: root
+    property bool active: true
     signal back()
     signal done()
     spacing: Theme.menuSpacing
@@ -48,6 +49,7 @@ ColumnLayout {
                 width: list.width
                 entry: modelData
                 selected: false
+                active: root.active
                 onActivated: { ClipboardService.copy(modelData); root.done(); }
                 onRemoved: ClipboardService.remove(modelData)
             }
