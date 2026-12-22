@@ -2,11 +2,13 @@ import QtQuick
 import "../services"
 import "../components"
 
-// Single-line capsule clock & date readout on the right side of the top bar; clicking opens the Start Menu Dashboard.
+// Single-line capsule clock & date readout on the right side of the top bar; clicking toggles the Calendar drawer.
 Rectangle {
     id: root
 
     property string screenName: ""
+    readonly property string menuId: PopupService.makeId("calendar", root.screenName)
+    readonly property bool active: PopupService.isOpen(root.menuId)
     readonly property string formatted: TimeService.format(ConfigService.options.clockFormat || "HH:mm dd/MM/yyyy")
     readonly property var parsed: parseClock(formatted)
 
@@ -49,7 +51,9 @@ Rectangle {
     implicitWidth: contentRow.implicitWidth + Math.round(20 * Theme.scale)
     implicitHeight: Theme.badgeHeight
     radius: Math.round(implicitHeight / 2)
-    color: area.containsMouse ? Theme.barPillHoverBg : Theme.barPillBg
+    color: root.active ? Theme.compositeOver(Theme.barPillBg, Qt.alpha(Theme.text, 0.14))
+         : area.containsMouse ? Theme.barPillHoverBg
+         : Theme.barPillBg
     border.width: 1
     border.color: Theme.border
 
@@ -195,6 +199,6 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: PopupService.openStartTab("home", root.screenName)
+        onClicked: PopupService.toggle(root.menuId)
     }
 }

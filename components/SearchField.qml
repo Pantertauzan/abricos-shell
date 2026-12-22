@@ -27,7 +27,7 @@ Rectangle {
     radius: Theme.badgeRadius
     color: Theme.surface
     border.width: 1
-    border.color: input.activeFocus ? Theme.badgeFill : Theme.border
+    border.color: input.activeFocus ? Theme.badgeFill : Theme.cardBorder
 
     Behavior on border.color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }
 

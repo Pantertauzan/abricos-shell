@@ -126,6 +126,14 @@ PanelWindow {
     }
 
     LazyMenu {
+        menuName: "calendar"
+        screenName: bar.screenName
+        keepAlive: true
+        prewarm: true
+        popup: Component { CalendarMenu { menuName: "calendar"; screenName: bar.screenName; barWindow: bar } }
+    }
+
+    LazyMenu {
         menuName: "powerOverlay"
         screenName: bar.screenName
         popup: Component { PowerOverlay { menuName: "powerOverlay"; screenName: bar.screenName; barWindow: bar } }

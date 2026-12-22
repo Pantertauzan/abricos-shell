@@ -120,6 +120,9 @@ Singleton {
     readonly property color textDim: Qt.alpha(o.colorText, 0.68)
     readonly property color textFaint: Qt.alpha(o.colorText, 0.42)
     readonly property color border: Qt.alpha(o.colorBorder, _rawBorderOp)
+    readonly property color cardBorder: contrastOn(cardBg) !== "#FFFFFF"
+        ? compositeOver(o.colorBorder, Qt.alpha(o.colorText, 0.14))
+        : compositeOver(o.colorBorder, Qt.alpha(o.colorText, 0.18))
     readonly property color frostTint: Qt.alpha(o.colorText, 0.1)
 
     readonly property color sliderKnob: contrastOn(o.colorCardBg) === "#000000" ? "#FFFFFF" : o.colorText
@@ -138,6 +141,8 @@ Singleton {
     readonly property int durFast: dur(130)
     readonly property int durNormal: dur(220)
     readonly property int durSlow: dur(320)
+    readonly property int durDrawerOpen: o.animationsEnabled ? 110 : 0
+    readonly property int durDrawerClose: o.animationsEnabled ? 85 : 0
     readonly property int easing: Easing.OutCubic
 
     function dur(ms) {

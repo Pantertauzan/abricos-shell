@@ -13,8 +13,8 @@ Rectangle {
     implicitHeight: Math.round(30 * Theme.fontScale)
     radius: Theme.badgeRadius
     color: Theme.cardBg
-    border.width: Theme.thinBorderWidth
-    border.color: Theme.border
+    border.width: Math.max(1, Theme.thinBorderWidth)
+    border.color: Theme.cardBorder
 
     RowLayout {
         anchors.fill: parent

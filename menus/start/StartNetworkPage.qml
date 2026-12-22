@@ -4,51 +4,15 @@ import "../../services"
 import "../../components"
 import "../network"
 
-// Start Menu Network page with detected Wi-Fi daemon badge + path, toggle, Ethernet pill, and network list.
+// Start Menu Network page with Wi-Fi toggle, Ethernet pill, and network list.
 ColumnLayout {
     id: root
 
     property bool active: true
     readonly property var shownNetworks: root.active ? (NetworkService.networks ?? []).slice(0, 10) : []
-    readonly property string heroIcon: NetworkService.wiredConnected ? "ethernet"
-        : NetworkService.wifiEnabled && NetworkService.connected
-          ? (NetworkService.strength >= 50 ? "wifi" : "wifi-low") : "wifi-off"
 
     onActiveChanged: if (!active) NetworkService.closePrompt()
     spacing: Theme.menuSpacing
-
-    MenuCard {
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Math.round(Theme.menuSpacing * 0.8)
-
-            ThemedIcon {
-                name: root.heroIcon
-                size: Theme.menuIconSize
-                color: (NetworkService.wiredConnected || NetworkService.connected) ? Theme.accent : Theme.textDim
-            }
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 1
-                StyledText {
-                    text: "Detected backend: " + NetworkService.backendLabel
-                    font.weight: Font.Bold
-                    font.pixelSize: Theme.menuFontSizeSmall
-                }
-                StyledText {
-                    visible: NetworkService.daemonPath !== ""
-                    text: NetworkService.daemonPath + (NetworkService.wifiDevice !== "" ? " (" + NetworkService.wifiDevice + ")" : "")
-                    dim: true
-                    font.pixelSize: Math.max(9, Theme.menuFontSizeSmall - 1)
-                    elide: Text.ElideMiddle
-                }
-            }
-            CircleIconButton {
-                icon: "refresh"
-                onClicked: NetworkService.redetect()
-            }
-        }
-    }
 
     MenuCard {
         RowLayout {

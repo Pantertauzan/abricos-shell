@@ -58,13 +58,13 @@ AttachedDrawer {
 
     function _playPageEnter() {
         pageEnterAnim.stop();
-        if (!Theme.animEnabled) {
+        if (!root.isOpen || root._slideDir === 0 || !Theme.animEnabled) {
             pageLoader.slideX = 0; pageLoader.slideY = 0; pageLoader.opacity = 1;
             return;
         }
         const dist = Math.round(28 * Theme.fontScale);
-        pageLoader.slideX = root._slideDir !== 0 ? root._slideDir * dist : 0;
-        pageLoader.slideY = root._slideDir === 0 ? Math.round(8 * Theme.fontScale) : 0;
+        pageLoader.slideX = root._slideDir * dist;
+        pageLoader.slideY = 0;
         pageLoader.opacity = 0;
         pageEnterAnim.restart();
     }
@@ -108,6 +108,7 @@ AttachedDrawer {
             root.activeTab = root.tabOrder.indexOf(PopupService.startTab) >= 0 ? PopupService.startTab : "home";
             SystemInfoService.refresh();
             root._syncTabHolds(true);
+            Qt.callLater(() => { if (root && root.isOpen) root._morphReady = true; });
         } else {
             root._syncTabHolds(false);
             AppService.releaseCache();
@@ -159,15 +160,19 @@ AttachedDrawer {
             property real slideX: 0
             property real slideY: 0
             width: pageViewport.width
-            active: root.isOpen || root.visible
+            active: true
             sourceComponent: root._componentFor(root.activeTab)
             transform: Translate { x: pageLoader.slideX; y: pageLoader.slideY }
             onLoaded: {
-                root._playPageEnter();
-                if (root.isOpen && root.activeTab !== "home")
-                    Qt.callLater(() => { if (root && root.isOpen && root.activeTab !== "home") root.focusPanel(); });
-                if (!root._morphReady)
-                    Qt.callLater(() => { if (root && root.isOpen) root._morphReady = true; });
+                if (root.isOpen) {
+                    root._playPageEnter();
+                    if (root.activeTab !== "home")
+                        Qt.callLater(() => { if (root && root.isOpen && root.activeTab !== "home") root.focusPanel(); });
+                    if (!root._morphReady)
+                        Qt.callLater(() => { if (root && root.isOpen) root._morphReady = true; });
+                } else {
+                    pageLoader.slideX = 0; pageLoader.slideY = 0; pageLoader.opacity = 1;
+                }
             }
         }
     }

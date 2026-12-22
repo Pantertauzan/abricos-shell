@@ -9,6 +9,7 @@ Rectangle {
     property real pad: Theme.menuPadding
     property real spacing: Theme.menuSpacing
     property color fill: Theme.cardBg
+    property color borderColor: Theme.cardBorder
     property bool showBorder: true
     default property alias content: body.data
 
@@ -16,10 +17,14 @@ Rectangle {
     implicitHeight: body.implicitHeight + root.pad * 2
     radius: Theme.menuRadius
     color: root.fill
-    border.width: root.showBorder ? Theme.thinBorderWidth : 0
-    border.color: Theme.border
+    border.width: root.showBorder ? Math.max(1, Theme.thinBorderWidth) : 0
+    border.color: root.borderColor
 
     Behavior on color {
+        ColorAnimation { duration: Theme.durNormal }
+    }
+    Behavior on border.color {
+        enabled: Theme.animEnabled
         ColorAnimation { duration: Theme.durNormal }
     }
 

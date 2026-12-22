@@ -92,7 +92,7 @@ Scope {
 
     Timer {
         id: unloadGuard
-        interval: Theme.durSlow + 220
+        interval: Math.max(Theme.durSlow, Theme.durDrawerClose) + 220
         onTriggered: if (!root.isOpen && !root.keepAlive) root._alive = false
     }
 }

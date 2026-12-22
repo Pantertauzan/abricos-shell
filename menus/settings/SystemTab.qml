@@ -145,7 +145,7 @@ ColumnLayout {
                             radius: Math.max(5, Math.min(8, Theme.badgeRadius))
                             color: kbRow.isEditing ? Theme.badgeFill : Theme.cardBg
                             border.width: 1
-                            border.color: kbRow.isEditing ? Theme.badgeFill : Theme.border
+                            border.color: kbRow.isEditing ? Theme.badgeFill : Theme.cardBorder
 
                             StyledText {
                                 id: keyLbl
@@ -176,7 +176,7 @@ ColumnLayout {
                     radius: Math.max(6, Math.min(10, Theme.badgeRadius))
                     color: Theme.cardBg
                     border.width: 1
-                    border.color: Theme.border
+                    border.color: Theme.cardBorder
 
                     ColumnLayout {
                         id: edCol
@@ -192,7 +192,7 @@ ColumnLayout {
                             radius: Math.max(5, Math.min(8, Theme.badgeRadius))
                             color: captureBox.activeFocus ? Qt.alpha(Theme.badgeFill, 0.22) : Theme.surface
                             border.width: 1
-                            border.color: captureBox.activeFocus ? Theme.badgeFill : Theme.border
+                            border.color: captureBox.activeFocus ? Theme.badgeFill : Theme.cardBorder
                             focus: kbRow.isEditing
 
                             onVisibleChanged: {
@@ -268,7 +268,7 @@ ColumnLayout {
                                 radius: Math.max(5, Math.min(8, Theme.badgeRadius))
                                 color: Theme.surface
                                 border.width: 1
-                                border.color: manualInput.activeFocus ? Theme.badgeFill : Theme.border
+                                border.color: manualInput.activeFocus ? Theme.badgeFill : Theme.cardBorder
 
                                 TextInput {
                                     id: manualInput

@@ -23,7 +23,7 @@ Rectangle {
     radius: Math.max(10, Theme.badgeRadius + 2)
     color: root.active ? Theme.badgeFill : Theme.cardBg
     border.width: 1
-    border.color: root.active ? Qt.lighter(Theme.badgeFill, 1.15) : Theme.border
+    border.color: root.active ? Qt.lighter(Theme.badgeFill, 1.12) : Theme.cardBorder
     opacity: root.tileEnabled ? 1.0 : 0.45
 
     Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }
@@ -92,7 +92,7 @@ Rectangle {
             Layout.fillHeight: true
             Layout.topMargin: 10; Layout.bottomMargin: 10
             implicitWidth: 1
-            color: root.active ? Qt.alpha(Theme.badgeFg, 0.25) : Theme.border
+            color: root.active ? Qt.alpha(Theme.badgeFg, 0.25) : Theme.cardBorder
         }
 
         Item {

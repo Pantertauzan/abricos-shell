@@ -51,8 +51,8 @@ AttachedDrawer {
 
     function _playEnter() {
         enterAnim.stop();
-        if (!Theme.animEnabled) { pageLoader.slideX = 0; pageLoader.opacity = 1; return; }
-        pageLoader.slideX = root._slideDir !== 0 ? root._slideDir * Math.round(22 * Theme.fontScale) : 0;
+        if (!root.isOpen || root._slideDir === 0 || !Theme.animEnabled) { pageLoader.slideX = 0; pageLoader.opacity = 1; return; }
+        pageLoader.slideX = root._slideDir * Math.round(22 * Theme.fontScale);
         pageLoader.opacity = 0;
         enterAnim.restart();
     }
@@ -63,11 +63,12 @@ AttachedDrawer {
     }
 
     onTabRequested: backwards => root.cycleTab(backwards ? -1 : 1)
+    onActiveTabChanged: if (root.isOpen && root.activeTab === "theme") ThemePresets.reload()
     onIsOpenChanged: {
         if (isOpen) {
             root._slideDir = 0;
             root.activeTab = root.tabOrder.indexOf(PopupService.settingsTab) >= 0 ? PopupService.settingsTab : "general";
-            ThemePresets.reload();
+            if (root.activeTab === "theme") ThemePresets.reload();
         }
     }
 
@@ -98,7 +99,7 @@ AttachedDrawer {
             id: pageLoader
             property real slideX: 0
             width: bodyFlick.width
-            active: root.isOpen || root.visible
+            active: true
             sourceComponent: root._componentFor(root.activeTab)
             transform: Translate { x: pageLoader.slideX }
             onLoaded: root._playEnter()

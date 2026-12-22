@@ -32,28 +32,27 @@ MenuCard {
             required property var modelData
             readonly property color hdrFill: modelData.critical ? Theme.urgent : Theme.badgeFill
             readonly property color hdrFg: modelData.critical ? Theme.contrastOn(Theme.urgent) : Theme.badgeFg
-            readonly property real pad: Math.round(Theme.menuPadding * 0.45)
+            readonly property real innerR: Math.max(0, item.radius - item.border.width)
 
             width: ListView.view ? ListView.view.width : 0
-            implicitHeight: itemCol.implicitHeight + pad * 2
+            implicitHeight: itemCol.implicitHeight + item.border.width * 2
             radius: Theme.badgeRadius
-            color: Theme.menuBg
-            border.width: Theme.thinBorderWidth
-            border.color: Theme.border
+            color: Theme.cardBg
+            border.width: Math.max(1, Theme.thinBorderWidth)
+            border.color: Theme.cardBorder
 
             ColumnLayout {
                 id: itemCol
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
-                anchors.margins: item.pad
-                spacing: Math.max(2, Theme.thinBorderWidth)
+                anchors.margins: item.border.width
+                spacing: 0
 
                 Rectangle {
-                    readonly property real innerR: Math.max(0, Theme.badgeRadius - 3)
                     Layout.fillWidth: true
                     implicitHeight: Math.round(26 * Theme.fontScale)
-                    topLeftRadius: innerR; topRightRadius: innerR
+                    topLeftRadius: item.innerR; topRightRadius: item.innerR
                     bottomLeftRadius: 0; bottomRightRadius: 0
                     color: item.hdrFill
 
@@ -117,32 +116,39 @@ MenuCard {
                     }
                 }
 
-                MenuCard {
-                    readonly property real innerR: Math.max(0, Theme.badgeRadius - 3)
-                    pad: Math.round(Theme.menuPadding * 0.55)
-                    spacing: 2
-                    topLeftRadius: 0; topRightRadius: 0
-                    bottomLeftRadius: innerR; bottomRightRadius: innerR
+                Item {
+                    readonly property real bodyPad: Math.round(Theme.menuPadding * 0.55)
+                    Layout.fillWidth: true
+                    implicitHeight: histBodyCol.implicitHeight + bodyPad * 2
 
-                    StyledText {
-                        Layout.fillWidth: true
-                        visible: text !== ""
-                        text: item.modelData.summary
-                        font.weight: Font.Bold
-                        wrapMode: Text.WordWrap
-                        maximumLineCount: 2
-                        elide: Text.ElideRight
-                    }
-                    StyledText {
-                        Layout.fillWidth: true
-                        visible: item.modelData.body !== ""
-                        text: NotificationService.formatBody(item.modelData.body)
-                        textFormat: Text.StyledText
-                        dim: true
-                        wrapMode: Text.WordWrap
-                        maximumLineCount: 3
-                        elide: Text.ElideRight
-                        font.pixelSize: Theme.menuFontSizeSmall
+                    ColumnLayout {
+                        id: histBodyCol
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.margins: parent.bodyPad
+                        spacing: 2
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            visible: text !== ""
+                            text: item.modelData.summary
+                            font.weight: Font.Bold
+                            wrapMode: Text.WordWrap
+                            maximumLineCount: 2
+                            elide: Text.ElideRight
+                        }
+                        StyledText {
+                            Layout.fillWidth: true
+                            visible: item.modelData.body !== ""
+                            text: NotificationService.formatBody(item.modelData.body)
+                            textFormat: Text.StyledText
+                            dim: true
+                            wrapMode: Text.WordWrap
+                            maximumLineCount: 3
+                            elide: Text.ElideRight
+                            font.pixelSize: Theme.menuFontSizeSmall
+                        }
                     }
                 }
             }

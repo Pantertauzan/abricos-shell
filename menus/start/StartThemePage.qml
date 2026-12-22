@@ -59,7 +59,7 @@ ColumnLayout {
                         radius: Math.max(8, Theme.menuRadius)
                         color: Theme.cardBg
                         border.width: selected ? 2 : Math.max(1, Theme.thinBorderWidth)
-                        border.color: selected ? Theme.badgeFill : tileArea.containsMouse ? Theme.textDim : Theme.border
+                        border.color: selected ? Theme.badgeFill : tileArea.containsMouse ? Theme.textDim : Theme.cardBorder
                         scale: tileArea.pressed ? 0.97 : tileArea.containsMouse ? 1.015 : 1.0
                         Behavior on border.color { ColorAnimation { duration: Theme.durFast } }
                         Behavior on scale { NumberAnimation { duration: Theme.durFast; easing.type: Theme.easing } }

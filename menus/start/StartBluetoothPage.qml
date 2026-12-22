@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import "../../services"
 import "../../components"
 
-// Start Menu Bluetooth page with detected BlueZ daemon badge + path, toggle, and device list.
+// Start Menu Bluetooth page with toggle and device list.
 ColumnLayout {
     id: root
 
@@ -21,39 +21,6 @@ ColumnLayout {
         : "Not connected"
 
     spacing: Theme.menuSpacing
-
-    MenuCard {
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Math.round(Theme.menuSpacing * 0.8)
-
-            ThemedIcon {
-                name: BluetoothService.enabled ? "bluetooth" : "bluetooth-off"
-                size: Theme.menuIconSize
-                color: BluetoothService.daemonActive ? Theme.accent : Theme.textDim
-            }
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 1
-                StyledText {
-                    text: "Detected backend: " + BluetoothService.backendLabel
-                    font.weight: Font.Bold
-                    font.pixelSize: Theme.menuFontSizeSmall
-                }
-                StyledText {
-                    visible: BluetoothService.daemonPath !== ""
-                    text: BluetoothService.daemonPath
-                    dim: true
-                    font.pixelSize: Math.max(9, Theme.menuFontSizeSmall - 1)
-                    elide: Text.ElideMiddle
-                }
-            }
-            CircleIconButton {
-                icon: "refresh"
-                onClicked: BluetoothService.redetect()
-            }
-        }
-    }
 
     MenuCard {
         RowLayout {

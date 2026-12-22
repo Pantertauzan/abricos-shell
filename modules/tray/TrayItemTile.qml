@@ -60,12 +60,12 @@ Item {
         id: area
         anchors.fill: parent
         hoverEnabled: true
-        acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
         cursorShape: Qt.PointingHandCursor
         onClicked: mouse => {
             const t = root.item;
             if (!t) return;
-            if (mouse.button === Qt.LeftButton) {
+            if (mouse.button === Qt.LeftButton || mouse.button === Qt.RightButton) {
                 if (t.hasMenu && t.menu)
                     root.menuRequested(t, root);
                 else if (typeof t.activate === "function")

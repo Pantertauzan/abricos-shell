@@ -15,8 +15,7 @@ Rectangle {
     readonly property color headerFg: card.critical ? Theme.contrastOn(Theme.urgent) : Theme.badgeFg
     readonly property var buttons: Array.from(card.notification?.actions ?? [])
                                        .filter(a => a.identifier !== "default" && a.text !== "")
-    readonly property real pad: Math.round(Theme.menuPadding * 0.65)
-    readonly property real innerRadius: Math.max(0, Math.min(Theme.badgeRadius, card.radius - 2))
+    readonly property real innerRadius: Math.max(0, card.radius - card.border.width)
     property real remaining: 1
     property real enterProgress: 0
     property bool _exiting: false
@@ -60,11 +59,11 @@ Rectangle {
         else card.beginExit(true);
     }
 
-    implicitHeight: Math.max(Theme.notifMinHeight, layout.implicitHeight + card.pad * 2)
-    radius: Math.max(8, Theme.menuRadius)
+    implicitHeight: Math.max(Theme.notifMinHeight, layout.implicitHeight + card.border.width * 2)
+    radius: Math.max(8, Theme.notifRadius)
     color: Theme.cardBg
     border.width: Math.max(1, Theme.thinBorderWidth)
-    border.color: card.critical ? Theme.urgent : Theme.border
+    border.color: card.critical ? Theme.urgent : Theme.cardBorder
     opacity: enterProgress
     scale: 0.96 + 0.04 * enterProgress
     layer.enabled: enterProgress > 0 && enterProgress < 1
@@ -109,8 +108,8 @@ Rectangle {
     ColumnLayout {
         id: layout
         anchors.fill: parent
-        anchors.margins: card.pad
-        spacing: Math.max(2, Theme.thinBorderWidth)
+        anchors.margins: card.border.width
+        spacing: 0
 
         Rectangle {
             Layout.fillWidth: true
@@ -174,55 +173,63 @@ Rectangle {
             }
         }
 
-        MenuCard {
+        Item {
+            Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.minimumHeight: Math.round(34 * Theme.fontScale)
-            pad: Math.round(Theme.menuPadding * 0.75)
-            spacing: 4
-            topLeftRadius: 0; topRightRadius: 0
-            bottomLeftRadius: card.innerRadius; bottomRightRadius: card.innerRadius
+            implicitHeight: Math.max(Math.round(34 * Theme.fontScale), bodyCol.implicitHeight + Math.round(Theme.menuPadding * 1.25))
 
-            StyledText {
-                Layout.fillWidth: true
-                visible: text !== ""
-                text: card.notification?.summary ?? ""
-                font.weight: Font.Bold
-                wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
-            }
-            StyledText {
-                Layout.fillWidth: true
-                visible: text !== ""
-                text: NotificationService.formatBody(card.notification?.body)
-                textFormat: Text.StyledText; dim: true
-                wrapMode: Text.WordWrap; maximumLineCount: 5; elide: Text.ElideRight
-                font.pixelSize: Theme.menuFontSizeSmall
-            }
-            Flow {
-                Layout.fillWidth: true
-                Layout.topMargin: 4
-                visible: card.buttons.length > 0
-                spacing: 6
+            ColumnLayout {
+                id: bodyCol
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.leftMargin: Math.round(Theme.menuPadding * 0.75)
+                anchors.rightMargin: Math.round(Theme.menuPadding * 0.75)
+                anchors.topMargin: Math.round(Theme.menuPadding * 0.55)
+                spacing: 4
 
-                Repeater {
-                    model: card.buttons
-                    delegate: Rectangle {
-                        required property var modelData
-                        implicitWidth: label.implicitWidth + Theme.menuPadding
-                        implicitHeight: Math.round(Theme.menuRowHeight * 0.8)
-                        radius: Theme.badgeRadius
-                        color: actionMouse.containsMouse ? Theme.badgeHover : Theme.badgeFill
+                StyledText {
+                    Layout.fillWidth: true
+                    visible: text !== ""
+                    text: card.notification?.summary ?? ""
+                    font.weight: Font.Bold
+                    wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
+                }
+                StyledText {
+                    Layout.fillWidth: true
+                    visible: text !== ""
+                    text: NotificationService.formatBody(card.notification?.body)
+                    textFormat: Text.StyledText; dim: true
+                    wrapMode: Text.WordWrap; maximumLineCount: 5; elide: Text.ElideRight
+                    font.pixelSize: Theme.menuFontSizeSmall
+                }
+                Flow {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 4
+                    visible: card.buttons.length > 0
+                    spacing: 6
 
-                        StyledText {
-                            id: label
-                            anchors.centerIn: parent
-                            text: modelData.text; color: Theme.badgeFg
-                            font.weight: Font.Bold; font.pixelSize: Theme.menuFontSizeSmall
-                        }
-                        MouseArea {
-                            id: actionMouse
-                            anchors.fill: parent
-                            hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                            onClicked: modelData.invoke()
+                    Repeater {
+                        model: card.buttons
+                        delegate: Rectangle {
+                            required property var modelData
+                            implicitWidth: label.implicitWidth + Theme.menuPadding
+                            implicitHeight: Math.round(Theme.menuRowHeight * 0.8)
+                            radius: Theme.badgeRadius
+                            color: actionMouse.containsMouse ? Theme.badgeHover : Theme.badgeFill
+
+                            StyledText {
+                                id: label
+                                anchors.centerIn: parent
+                                text: modelData.text; color: Theme.badgeFg
+                                font.weight: Font.Bold; font.pixelSize: Theme.menuFontSizeSmall
+                            }
+                            MouseArea {
+                                id: actionMouse
+                                anchors.fill: parent
+                                hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                onClicked: modelData.invoke()
+                            }
                         }
                     }
                 }

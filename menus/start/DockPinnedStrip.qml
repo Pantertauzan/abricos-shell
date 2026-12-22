@@ -93,8 +93,8 @@ MenuCard {
             width: chipRow.implicitWidth + Math.round(12 * Theme.fontScale)
             radius: Math.max(8, Theme.badgeRadius)
             color: Theme.surface
-            border.width: Theme.thinBorderWidth
-            border.color: Theme.border
+            border.width: Math.max(1, Theme.thinBorderWidth)
+            border.color: Theme.cardBorder
 
             RowLayout {
                 id: chipRow

@@ -32,7 +32,7 @@ ColumnLayout {
                     radius: Math.max(8, Theme.badgeRadius - 2)
                     color: chip.selected ? Theme.badgeFill : (chipArea.containsMouse ? Theme.surfaceHover : Theme.surface)
                     border.width: chip.selected ? 2 : 1
-                    border.color: chip.selected ? Theme.accent : Theme.border
+                    border.color: chip.selected ? Theme.accent : Theme.cardBorder
 
                     RowLayout {
                         anchors.fill: parent

@@ -106,8 +106,14 @@ AttachedDrawer {
     }
 
     onClosed: {
-        if (!root.isOpen)
+        if (!root.isOpen) {
             root.audioExpanded = false;
+            if (root.subview !== "") {
+                root._slideDir = 0;
+                root._subviewMorph = false;
+                root.subview = "";
+            }
+        }
     }
 
     onSubviewChanged: root._syncHolds()
@@ -169,7 +175,7 @@ AttachedDrawer {
             id: pageLoader
             property real slideX: 0
             width: pageViewport.width
-            active: root.isOpen || root.visible
+            active: true
             sourceComponent: root.subview === "wifi" ? wifiSub
                            : root.subview === "bluetooth" ? btSub
                            : root.subview === "clipboard" ? clipSub

@@ -59,8 +59,7 @@ IpcHandler {
             PopupService.startTab = "notifications";
             PopupService.toggle(PopupService.makeId("start", scr));
         } else if (key === "calendar") {
-            PopupService.startTab = "home";
-            PopupService.toggle(PopupService.makeId("start", scr));
+            PopupService.toggle(PopupService.makeId("calendar", scr));
         } else if (key === "start") {
             PopupService.startTab = "home";
             PopupService.toggle(PopupService.makeId("start", scr));

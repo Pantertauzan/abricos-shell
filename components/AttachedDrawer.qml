@@ -83,14 +83,14 @@ PanelWindow {
             popup._updateAnchor();
             closeAnim.stop();
             popup.visible = true;
-            if (Theme.animEnabled) openAnim.restart();
+            if (Theme.durDrawerOpen > 0) openAnim.restart();
             else { openAnim.stop(); drawerWrap.openProgress = 1; }
             drawerWrap.forceActiveFocus();
             focusTimer.restart();
         } else {
             focusTimer.stop();
             openAnim.stop();
-            if (Theme.animEnabled && popup.visible) closeAnim.restart();
+            if (Theme.durDrawerClose > 0 && popup.visible) closeAnim.restart();
             else { closeAnim.stop(); drawerWrap.openProgress = 0; popup.visible = false; popup.closed(); }
         }
     }
@@ -115,11 +115,11 @@ PanelWindow {
 
     NumberAnimation {
         id: openAnim; target: drawerWrap; property: "openProgress"; to: 1
-        duration: Theme.durNormal; easing.type: Easing.OutCubic
+        duration: Theme.durDrawerOpen; easing.type: Easing.OutCubic
     }
     NumberAnimation {
         id: closeAnim; target: drawerWrap; property: "openProgress"; to: 0
-        duration: Theme.durFast; easing.type: Easing.InCubic
+        duration: Theme.durDrawerClose; easing.type: Easing.InCubic
         onFinished: { if (!popup.isOpen) { popup.visible = false; popup.closed(); } }
     }
 
@@ -160,8 +160,8 @@ PanelWindow {
                 }
                 return Math.round((stage.width - width) / 2);
             }
-            y: -Math.max(140, height) * (1 - openProgress)
-            opacity: Math.min(1, openProgress * 2.2)
+            y: -Math.min(height, Math.round(96 * Theme.scale)) * (1 - openProgress)
+            opacity: Math.min(1, openProgress * 3.0)
             focus: true
 
             Shortcut {
