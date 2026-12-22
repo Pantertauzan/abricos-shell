@@ -1,6 +1,5 @@
 # abricos-shell
 
-Full UI/UX rework of a **Quickshell (>= 0.3.0)** desktop shell for **MangoWM** (`mmsg`).
 
 ## Features
 
