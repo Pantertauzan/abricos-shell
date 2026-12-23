@@ -158,7 +158,7 @@ PY
 import json, os, sys
 
 cfg_path, out_file, include_private, home = sys.argv[1], sys.argv[2], sys.argv[3] == "1", sys.argv[4]
-private_keys = {"greeterAutoLogin", "greeterDefaultUser", "greeterMonitor", "weatherLocation", "weatherAutoLocation"}
+private_keys = {"dockApps", "greeterAutoLogin", "greeterDefaultUser", "greeterMonitor", "weatherLocation", "weatherAutoLocation"}
 
 def portable_path(val):
     if not isinstance(val, str):
@@ -245,7 +245,7 @@ PY
 import json, os, shutil, sys
 
 cfg_path, in_file, overwrite_private = sys.argv[1], sys.argv[2], sys.argv[3] == "1"
-private_keys = {"greeterAutoLogin", "greeterDefaultUser", "greeterMonitor", "weatherLocation", "weatherAutoLocation"}
+private_keys = {"dockApps", "greeterAutoLogin", "greeterDefaultUser", "greeterMonitor", "weatherLocation", "weatherAutoLocation"}
 
 try:
     with open(in_file, "r", encoding="utf-8") as f:

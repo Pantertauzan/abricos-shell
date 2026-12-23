@@ -67,7 +67,7 @@ Item {
                         color: chosen ? GreeterTheme.badgeFill
                              : sArea.containsMouse ? GreeterTheme.pillHoverBg : "transparent"
 
-                        Behavior on color { ColorAnimation { duration: 120 } }
+                        Behavior on color { enabled: GreeterTheme.animEnabled; ColorAnimation { duration: 120 } }
 
                         RowLayout {
                             anchors.fill: parent
@@ -118,7 +118,7 @@ Item {
         border.width: 1
         border.color: root.expanded ? GreeterTheme.badgeFill : GreeterTheme.border
 
-        Behavior on color { ColorAnimation { duration: 120 } }
+        Behavior on color { enabled: GreeterTheme.animEnabled; ColorAnimation { duration: 120 } }
 
         RowLayout {
             anchors.fill: parent

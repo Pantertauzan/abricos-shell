@@ -129,6 +129,7 @@ install_greeter_files() {
   cat >"$tmp_mango" <<'MANGO_GREETER'
 # Minimal MangoWM configuration dedicated to Abricos Login Manager (greetd).
 animations=0
+xwayland_persistence=0
 enable_hotarea=0
 cursor_size=24
 exec_once=/usr/share/abricos-greeter/run-qs.sh
@@ -165,6 +166,7 @@ defaults = {
     "colorText": "#F2F5FF", "colorUrgent": "#F0646B",
     "fontFamily": "Noto Sans", "fontScale": 1.0, "islandRadius": 12, "badgeRadius": 12,
     "borderWidth": 1, "borderOpacity": 0.25, "windowOpacity": 1.0, "iconPack": "minimal",
+    "animationsEnabled": True,
     "dateLanguage": "en",
     "themeWallpaper": "assets/wallpapers/blue.png"
 }

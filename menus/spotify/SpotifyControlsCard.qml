@@ -29,8 +29,8 @@ MenuCard {
         opacity: btn.enabled ? 1.0 : 0.4
         scale: btnArea.pressed ? 0.92 : 1.0
 
-        Behavior on color { ColorAnimation { duration: Theme.durFast } }
-        Behavior on scale { NumberAnimation { duration: Theme.durFast; easing.type: Theme.easing } }
+        Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }
+        Behavior on scale { enabled: Theme.animEnabled; NumberAnimation { duration: Theme.durFast; easing.type: Theme.easing } }
 
         ThemedIcon {
             anchors.centerIn: parent
@@ -101,8 +101,8 @@ MenuCard {
             opacity: SpotifyService.canTogglePlaying ? 1.0 : 0.45
             scale: playArea.pressed ? 0.93 : playArea.containsMouse ? 1.04 : 1.0
 
-            Behavior on color { ColorAnimation { duration: Theme.durFast } }
-            Behavior on scale { NumberAnimation { duration: Theme.durFast; easing.type: Theme.easing } }
+            Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }
+            Behavior on scale { enabled: Theme.animEnabled; NumberAnimation { duration: Theme.durFast; easing.type: Theme.easing } }
 
             ThemedIcon {
                 anchors.centerIn: parent

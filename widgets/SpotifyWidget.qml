@@ -46,7 +46,7 @@ Item {
         border.color: Theme.menuBorder
         antialiasing: true
 
-        Behavior on color { ColorAnimation { duration: Theme.durNormal } }
+        Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durNormal } }
 
 
         ColumnLayout {

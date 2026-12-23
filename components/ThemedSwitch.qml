@@ -20,6 +20,7 @@ Item {
         border.color: root.checked ? Theme.badgeFill : Theme.border
 
         Behavior on color {
+            enabled: Theme.animEnabled
             ColorAnimation { duration: Theme.durFast }
         }
 
@@ -34,12 +35,15 @@ Item {
             scale: switchMouse.pressed ? 0.88 : 1.0
 
             Behavior on x {
+                enabled: Theme.animEnabled
                 NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing }
             }
             Behavior on color {
+                enabled: Theme.animEnabled
                 ColorAnimation { duration: Theme.durFast }
             }
             Behavior on scale {
+                enabled: Theme.animEnabled
                 NumberAnimation { duration: Theme.durFast; easing.type: Theme.easing }
             }
         }

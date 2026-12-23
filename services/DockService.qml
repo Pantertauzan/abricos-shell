@@ -6,7 +6,7 @@ import Quickshell.Wayland
 import "ConfigDefaults.js" as Defaults
 
 // Persisted bottom App Dock state: pinned desktop entries, visibility mode (off | start | always), flush geometry,
-// and smart ToplevelManager matching (focus existing window/workspace on click, new instance with Shift).
+// and smart ToplevelManager matching (focus existing window/workspace on click, new instance with Ctrl).
 Singleton {
     id: root
 
@@ -262,6 +262,14 @@ Singleton {
         }
         AppService.launch(entry);
         PopupService.close();
+    }
+
+    function activateSlot(slot) {
+        const idx = Math.floor(Number(slot)) - 1;
+        if (!isFinite(idx) || idx < 0 || idx >= root.entries.length)
+            return false;
+        root.activateOrLaunch(root.entries[idx], false);
+        return true;
     }
 
     function launch(entry) {

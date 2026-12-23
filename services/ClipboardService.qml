@@ -4,7 +4,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// RAM-only clipboard history (text + images) backed by wl-clipboard (`wl-paste` / `wl-copy`).
+// RAM-only clipboard history (text + images) backed by a single wl-paste --watch process,
+// with automatic empty-selection persistence when a source app closes.
 Singleton {
     id: root
 
@@ -29,6 +30,9 @@ Singleton {
     property bool _missing: false
     property bool _warned: false
     property bool _ready: false
+    property bool _lastWasSensitive: false
+    property real _lastPersistAt: 0
+    property real _suppressPersistUntil: 0
 
     function search(query, filter) {
         const q = String(query ?? "").trim().toLowerCase();
@@ -49,16 +53,22 @@ Singleton {
 
     function copy(item) {
         if (!item?.path || !item?.mime) return;
-        Quickshell.execDetached(["sh", "-c", "wl-copy --type \"$1\" < \"$2\"", "_", item.mime, item.path]);
+        persistTimer.stop();
+        root._lastWasSensitive = false;
+        Quickshell.execDetached(["sh", "-c", "wl-copy --type \"$1\" < \"$2\" >/dev/null 2>&1", "_", item.mime, item.path]);
     }
 
     function remove(item) {
         if (!item?.path) return;
+        persistTimer.stop();
+        root._suppressPersistUntil = Date.now() + 2000;
         root._entries = root._entries.filter(e => e.path !== item.path);
         root._unlink(item.path);
     }
 
     function clear() {
+        persistTimer.stop();
+        root._suppressPersistUntil = Date.now() + 2000;
         const paths = root._entries.map(e => e.path).filter(p => p && p.startsWith(root.ramDir + "/"));
         root._entries = [];
         if (paths.length > 0)
@@ -82,14 +92,30 @@ Singleton {
         if (s === "") return;
         let data = null;
         try { data = JSON.parse(s); } catch (e) { return; }
+
+        if (data?.kind === "sensitive") {
+            persistTimer.stop();
+            root._lastWasSensitive = true;
+            return;
+        }
+        if (data?.kind === "cleared") {
+            const now = Date.now();
+            if (!root._lastWasSensitive
+                    && root._entries.length > 0
+                    && now >= root._suppressPersistUntil
+                    && (now - root._lastPersistAt > 1500)) {
+                persistTimer.targetPath = root._entries[0].path;
+                persistTimer.targetMime = root._entries[0].mime;
+                persistTimer.restart();
+            }
+            return;
+        }
         if (!data?.path || !data?.hash || (data.kind !== "text" && data.kind !== "image"))
             return;
-        if (data.kind === "text") {
-            textWatch.retries = 0;
-        } else {
-            imagePngWatch.retries = 0;
-            imageWatch.retries = 0;
-        }
+
+        persistTimer.stop();
+        root._lastWasSensitive = false;
+        clipWatch.retries = 0;
 
         const now = Date.now();
         const cur = root._entries;
@@ -142,6 +168,26 @@ Singleton {
         proc.began = false;
     }
 
+    // Re-publish the latest captured item only if the clipboard stays empty after a source app exits.
+    Timer {
+        id: persistTimer
+        interval: 250
+        property string targetPath: ""
+        property string targetMime: ""
+        onTriggered: {
+            if (root._lastWasSensitive || targetPath === "" || targetMime === "")
+                return;
+            if (root._entries.length === 0 || root._entries[0].path !== targetPath)
+                return;
+            root._lastPersistAt = Date.now();
+            Quickshell.execDetached([
+                "sh", "-c",
+                "[ -f \"$2\" ] && ! wl-paste --list-types 2>/dev/null | grep -q . && wl-copy --type \"$1\" < \"$2\" >/dev/null 2>&1 || true",
+                "_", targetMime, targetPath
+            ]);
+        }
+    }
+
     // Create private tmpfs dir and reap only stale dirs owned by this user whose PID exited.
     Process {
         id: initProc
@@ -162,50 +208,28 @@ Singleton {
                 return;
             }
             root._ready = true;
-            if (!root._missing) {
-                textWatch.running = true;
-                imagePngWatch.running = true;
-                imageWatch.running = true;
-            }
+            if (!root._missing)
+                clipWatch.running = true;
         }
     }
 
+    // Single watcher prevents multi-client wlr_data_control contention on copy/paste.
     Process {
-        id: textWatch
+        id: clipWatch
         property bool began: false
         property int retries: 0
         property real startedAt: 0
-        command: ["wl-paste", "--type", "text", "--watch", "sh", root._hookScript, "text", root.ramDir]
+        command: ["wl-paste", "--watch", "sh", root._hookScript, root.ramDir]
         stdout: SplitParser { splitMarker: "\n"; onRead: line => root._onCaptured(line) }
-        onStarted: { textWatch.began = true; textWatch.startedAt = Date.now(); }
-        onRunningChanged: root._onWatchStopped(textWatch, textRestart)
+        onStarted: { clipWatch.began = true; clipWatch.startedAt = Date.now(); }
+        onRunningChanged: root._onWatchStopped(clipWatch, clipRestart)
     }
 
-    Process {
-        id: imagePngWatch
-        property bool began: false
-        property int retries: 0
-        property real startedAt: 0
-        command: ["wl-paste", "--type", "image/png", "--watch", "sh", root._hookScript, "image", root.ramDir]
-        stdout: SplitParser { splitMarker: "\n"; onRead: line => root._onCaptured(line) }
-        onStarted: { imagePngWatch.began = true; imagePngWatch.startedAt = Date.now(); }
-        onRunningChanged: root._onWatchStopped(imagePngWatch, imagePngRestart)
+    Timer {
+        id: clipRestart
+        interval: 3000
+        onTriggered: if (root._ready && !root._missing && !clipWatch.running) clipWatch.running = true
     }
-
-    Process {
-        id: imageWatch
-        property bool began: false
-        property int retries: 0
-        property real startedAt: 0
-        command: ["wl-paste", "--type", "image", "--watch", "sh", root._hookScript, "image-fallback", root.ramDir]
-        stdout: SplitParser { splitMarker: "\n"; onRead: line => root._onCaptured(line) }
-        onStarted: { imageWatch.began = true; imageWatch.startedAt = Date.now(); }
-        onRunningChanged: root._onWatchStopped(imageWatch, imageRestart)
-    }
-
-    Timer { id: textRestart; interval: 3000; onTriggered: if (root._ready && !root._missing && !textWatch.running) textWatch.running = true }
-    Timer { id: imagePngRestart; interval: 3000; onTriggered: if (root._ready && !root._missing && !imagePngWatch.running) imagePngWatch.running = true }
-    Timer { id: imageRestart; interval: 3000; onTriggered: if (root._ready && !root._missing && !imageWatch.running) imageWatch.running = true }
 
     Component.onDestruction: Quickshell.execDetached(["rm", "-rf", "--", root.ramDir])
 }

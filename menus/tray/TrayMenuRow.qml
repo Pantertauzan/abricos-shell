@@ -45,9 +45,11 @@ Item {
         scale: mouse.pressed && root.itemEnabled ? 0.97 : mouse.containsMouse && root.itemEnabled ? 1.01 : 1.0
 
         Behavior on color {
+            enabled: Theme.animEnabled
             ColorAnimation { duration: Theme.durFast }
         }
         Behavior on scale {
+            enabled: Theme.animEnabled
             NumberAnimation { duration: Theme.durFast; easing.type: Theme.easing }
         }
 

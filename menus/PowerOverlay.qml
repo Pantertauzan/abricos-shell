@@ -139,8 +139,8 @@ CenterOverlay {
                         border.color: Theme.accent
                         scale: tileMouse.pressed ? 0.96 : 1.0
 
-                        Behavior on color { ColorAnimation { duration: Theme.durFast } }
-                        Behavior on scale { NumberAnimation { duration: Theme.durFast; easing.type: Theme.easing } }
+                        Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }
+                        Behavior on scale { enabled: Theme.animEnabled; NumberAnimation { duration: Theme.durFast; easing.type: Theme.easing } }
 
                         ColumnLayout {
                             anchors.centerIn: parent

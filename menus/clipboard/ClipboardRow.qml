@@ -38,6 +38,7 @@ Rectangle {
     border.color: root.selected ? Theme.accent : Theme.cardBorder
 
     Behavior on color {
+        enabled: Theme.animEnabled
         ColorAnimation { duration: Theme.durFast }
     }
 
@@ -121,6 +122,7 @@ Rectangle {
             color: delMouse.containsMouse ? Qt.alpha(Theme.urgent, 0.2) : "transparent"
 
             Behavior on color {
+                enabled: Theme.animEnabled
                 ColorAnimation { duration: Theme.durFast }
             }
 

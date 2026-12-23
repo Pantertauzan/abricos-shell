@@ -136,6 +136,7 @@ cmd_row ""                       "               battery, brightness, notificati
 cmd_row "toggleAudio"            "Toggle Quick Settings with inline Audio Control expanded"
 cmd_row "togglePower"            "Toggle centered floating power overlay"
 cmd_row "nextWorkspace / prevWorkspace" "Cycle active MangoWM workspace forward / backward"
+cmd_row "launchDock <1..9>"      "Activate or launch pinned dock app #1..#9"
 cmd_row "toggleWidgets"          "Show or hide desktop background widgets"
 cmd_row "toggleWidgetsLock"      "Lock / unlock dragging desktop widgets"
 cmd_row "resetWidgets"           "Reset desktop widget positions & sizes to defaults"
@@ -163,8 +164,9 @@ printf '  %s%-18s%s %-24s  %s%-18s%s %s\n' \
 printf '  %s%-18s%s %-24s  %s%-18s%s %s\n' \
   "$C_BOLD" "Super + H"     "$C_RESET" "Notification History" \
   "$C_BOLD" "Super + A"     "$C_RESET" "Quick Settings"
-printf '  %s%-18s%s %-24s\n' \
-  "$C_BOLD" "Super+Ctrl+V"  "$C_RESET" "Audio Control"
+printf '  %s%-18s%s %-24s  %s%-18s%s %s\n' \
+  "$C_BOLD" "Super+Ctrl+V"  "$C_RESET" "Audio Control" \
+  "$C_BOLD" "Super+Shift+1..9" "$C_RESET" "Dock App 1..9"
 
 # ── Footer Tips ─────────────────────────────────────────────────
 echo

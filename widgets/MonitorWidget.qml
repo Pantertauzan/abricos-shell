@@ -85,6 +85,7 @@ Item {
                 color: card.hot ? Theme.urgent : Theme.badgeFill
 
                 Behavior on width {
+                    enabled: Theme.animEnabled
                     NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing }
                 }
             }
@@ -104,7 +105,7 @@ Item {
         transformOrigin: Item.TopLeft
         scale: root.widgetScale
 
-        Behavior on color { ColorAnimation { duration: Theme.durNormal } }
+        Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durNormal } }
 
 
         ColumnLayout {

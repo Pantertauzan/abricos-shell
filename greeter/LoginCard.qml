@@ -285,7 +285,7 @@ Item {
                 border.color: GreeterAuth.statusIsError ? GreeterTheme.urgent
                             : passInput.activeFocus ? GreeterTheme.badgeFill : GreeterTheme.border
 
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on color { enabled: GreeterTheme.animEnabled; ColorAnimation { duration: 120 } }
 
                 RowLayout {
                     anchors.fill: parent
@@ -346,7 +346,7 @@ Item {
                 border.color: lit ? GreeterTheme.badgeFill : GreeterTheme.border
                 opacity: GreeterAuth.busy ? 0.55 : 1.0
 
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on color { enabled: GreeterTheme.animEnabled; ColorAnimation { duration: 120 } }
 
                 GreeterIcon {
                     anchors.centerIn: parent

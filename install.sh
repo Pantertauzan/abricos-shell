@@ -1303,6 +1303,8 @@ if [[ ! -f "$mango_theme" ]]; then
 THEME_SEED
 fi
 portal_env_line="exec_once = dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP"
+xwayland_line="xwayland_persistence=0"
+layer_rule_line="layer_rule=no_animation:1,no_blur:1,layer_name:^(abricos|quickshell)-"
 start_bind_line="bindr=SUPER,Super_L,spawn,abricos ipc call bar toggleMenu start"
 notif_bind_line="bind=SUPER,h,spawn,abricos ipc call bar toggleMenu notifications"
 quick_bind_line="bind=SUPER,a,spawn,abricos ipc call bar toggleMenu quickSettings"
@@ -1360,6 +1362,8 @@ remove_mango_lines "$mango_theme" '^[[:space:]]*bind[[:space:]]*=.*abricos ipc c
 write_default_mango_abricos() {
   cat >"$mango_abricos" <<MANGO_CONF
 $portal_env_line
+$xwayland_line
+$layer_rule_line
 exec_once = abricos
 # BEGIN ABRICOS KEYBINDS (managed by Abricos Settings -> System)
 $start_bind_line
@@ -1373,6 +1377,15 @@ bind=SUPER,p,spawn,abricos ipc call bar togglePower
 bind=SUPER+SHIFT,s,spawn,abricos screenshot
 bind=SUPER,Tab,spawn,abricos ipc call bar nextWorkspace
 bind=SUPER+SHIFT,Tab,spawn,abricos ipc call bar prevWorkspace
+bind=SUPER+SHIFT,1,spawn,abricos ipc call bar launchDock 1
+bind=SUPER+SHIFT,2,spawn,abricos ipc call bar launchDock 2
+bind=SUPER+SHIFT,3,spawn,abricos ipc call bar launchDock 3
+bind=SUPER+SHIFT,4,spawn,abricos ipc call bar launchDock 4
+bind=SUPER+SHIFT,5,spawn,abricos ipc call bar launchDock 5
+bind=SUPER+SHIFT,6,spawn,abricos ipc call bar launchDock 6
+bind=SUPER+SHIFT,7,spawn,abricos ipc call bar launchDock 7
+bind=SUPER+SHIFT,8,spawn,abricos ipc call bar launchDock 8
+bind=SUPER+SHIFT,9,spawn,abricos ipc call bar launchDock 9
 # END ABRICOS KEYBINDS
 MANGO_CONF
   if (( ! mango_has_cfg_glob )); then
@@ -1393,6 +1406,18 @@ else
   if ! grep -Eq 'dbus-update-activation-environment' "$mango_abricos"; then
     ensure_trailing_newline "$mango_abricos"
     printf '%s\n' "$portal_env_line" >>"$mango_abricos"
+    mango_changed=1; abricos_updated=1
+  fi
+  if ! grep -Eq '^[[:space:]]*xwayland_persistence[[:space:]]*=[[:space:]]*0([[:space:]]|$)' "$mango_abricos"; then
+    remove_mango_lines "$mango_abricos" '^[[:space:]]*xwayland_persistence[[:space:]]*=' || true
+    ensure_trailing_newline "$mango_abricos"
+    printf '%s\n' "$xwayland_line" >>"$mango_abricos"
+    mango_changed=1; abricos_updated=1
+  fi
+  if ! grep -Fq "$layer_rule_line" "$mango_abricos"; then
+    remove_mango_lines "$mango_abricos" '^[[:space:]]*layer_rule[[:space:]]*=.*layer_name:\^\(abricos\|quickshell\)-' || true
+    ensure_trailing_newline "$mango_abricos"
+    printf '%s\n' "$layer_rule_line" >>"$mango_abricos"
     mango_changed=1; abricos_updated=1
   fi
   if ! grep -q '^# BEGIN ABRICOS KEYBINDS' "$mango_abricos"; then
@@ -1695,7 +1720,8 @@ printf '    %s%-22s%s %s\n' "$C_CYAN" "abricos help"            "$C_RESET" "show
 echo
 printf '  %sMangoWM keybinds%s %s(%s)%s:\n' "$C_BOLD" "$C_RESET" "$C_DIM" "$mango_abricos" "$C_RESET"
 printf '    Super (start menu) | Super+Tab (workspaces) | Super+D (launcher) | Super+A (quick settings)\n'
-printf '    Super+Ctrl+V (audio) | Super+V (clipboard) | Super+Escape (settings) | Super+P (power) | Super+Shift+S (screenshot)\n'
+printf '    Super+Ctrl+V (audio) | Super+V (clipboard) | Super+Escape (settings) | Super+P (power)\n'
+printf '    Super+Shift+S (screenshot) | Super+Shift+1..9 (dock apps)\n'
 echo
 printf '  %sNotes:%s\n' "$C_BOLD" "$C_RESET"
 printf '    %s Stop other bars or notification daemons (mako, dunst, waybar) first.\n' "$SYM_BULLET"

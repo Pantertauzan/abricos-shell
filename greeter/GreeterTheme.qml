@@ -39,6 +39,7 @@ Singleton {
     property real borderOpacity: 0.25
     property real windowOpacity: 1.0
     property string iconPack: "minimal"
+    property bool animEnabled: true
     property string dateLanguage: "en"
     property string defaultUser: ""
     property string defaultSession: ""
@@ -167,6 +168,8 @@ Singleton {
             root.windowOpacity = 0.6 + 0.4 * Math.max(0, Math.min(1, obj.windowOpacity));
         if (typeof obj.iconPack === "string" && obj.iconPack !== "")
             root.iconPack = obj.iconPack;
+        if (typeof obj.animationsEnabled === "boolean")
+            root.animEnabled = obj.animationsEnabled;
         if (typeof obj.dateLanguage === "string")
             root.dateLanguage = obj.dateLanguage.toLowerCase() === "ro" ? "ro" : "en";
         const du = String(obj.defaultUser ?? obj.greeterDefaultUser ?? "").trim();

@@ -19,6 +19,7 @@ Rectangle {
     color: root.selected ? Theme.surfaceHover : "transparent"
 
     Behavior on color {
+        enabled: Theme.animEnabled
         ColorAnimation { duration: Theme.durFast }
     }
 

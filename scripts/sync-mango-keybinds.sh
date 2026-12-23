@@ -137,25 +137,35 @@ for ln in old_lines:
         continue
     kept.append(ln)
 
-# Ensure required exec_once lines exist.
+# Ensure required exec_once, XWayland lazy mode, and Abricos layer rules exist.
 portal_line = "exec_once = dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP"
+xwayland_line = "xwayland_persistence=0"
+layer_rule_line = "layer_rule=no_animation:1,no_blur:1,layer_name:^(abricos|quickshell)-"
 shell_line = "exec_once = abricos"
-prefix = []
-if not any("dbus-update-activation-environment" in ln for ln in kept):
-    prefix.append(portal_line)
-if not any(re.match(r"^\s*exec_once\s*=.*abricos(?:\s|$)", ln) for ln in kept):
-    prefix.append(shell_line)
 
-out_lines = []
-out_lines.extend(prefix)
+# Deduplicate/normalize managed xwayland_persistence and Abricos layer_rule lines.
+xwayland_re = re.compile(r"^\s*xwayland_persistence\s*=")
+layer_rule_re = re.compile(r"^\s*layer_rule\s*=.*layer_name:\^\(abricos\|quickshell\)-")
+kept = [ln for ln in kept if not xwayland_re.match(ln) and not layer_rule_re.match(ln)]
+
 # Place non-source kept lines before the keybind block, and source lines after it.
 non_source = [ln for ln in kept if not re.match(r"^\s*source\s*=", ln)]
 source_lines = [ln for ln in kept if re.match(r"^\s*source\s*=", ln)]
 
+prefix = []
+if not any("dbus-update-activation-environment" in ln for ln in non_source):
+    prefix.append(portal_line)
+if not any(re.match(r"^\s*exec_once\s*=.*abricos(?:\s|$)", ln) for ln in non_source):
+    prefix.append(shell_line)
+
+out_lines = []
+out_lines.extend(prefix)
 # Trim duplicate blank lines around the block cleanly.
 while non_source and non_source[-1].strip() == "":
     non_source.pop()
 out_lines.extend(non_source)
+out_lines.append(xwayland_line)
+out_lines.append(layer_rule_line)
 out_lines.append("# BEGIN ABRICOS KEYBINDS (managed by Abricos Settings -> System)")
 out_lines.extend(bind_lines)
 out_lines.append("# END ABRICOS KEYBINDS")

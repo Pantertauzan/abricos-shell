@@ -73,7 +73,7 @@ Item {
                     color: armed ? GreeterTheme.urgent
                          : rowArea.containsMouse ? GreeterTheme.pillHoverBg : "transparent"
 
-                    Behavior on color { ColorAnimation { duration: 120 } }
+                    Behavior on color { enabled: GreeterTheme.animEnabled; ColorAnimation { duration: 120 } }
 
                     RowLayout {
                         anchors.fill: parent
@@ -123,8 +123,8 @@ Item {
                     : btnArea.containsMouse ? GreeterTheme.urgent : GreeterTheme.border
         scale: btnArea.pressed ? 0.92 : 1.0
 
-        Behavior on color { ColorAnimation { duration: 140 } }
-        Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+        Behavior on color { enabled: GreeterTheme.animEnabled; ColorAnimation { duration: 140 } }
+        Behavior on scale { enabled: GreeterTheme.animEnabled; NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
 
         GreeterIcon {
             anchors.centerIn: parent

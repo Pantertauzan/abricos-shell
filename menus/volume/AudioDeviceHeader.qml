@@ -46,6 +46,7 @@ ColumnLayout {
                  : pillMouse.containsMouse ? Theme.surfaceHover : Theme.surface
 
             Behavior on color {
+                enabled: Theme.animEnabled
                 ColorAnimation { duration: Theme.durFast }
             }
 
@@ -72,6 +73,7 @@ ColumnLayout {
                     rotation: root.expanded ? -90 : 90
 
                     Behavior on rotation {
+                        enabled: Theme.animEnabled
                         NumberAnimation { duration: Theme.durFast; easing.type: Theme.easing }
                     }
                 }

@@ -65,7 +65,7 @@ PanelWindow {
         anchors.fill: parent
         color: GreeterTheme.colorIslandBg
         opacity: GreeterAuth.authenticated ? 0.0 : 0.16
-        Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+        Behavior on opacity { enabled: GreeterTheme.animEnabled; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
     }
 
     // Clicking background moves login focus on multi-monitor setups and closes popovers
@@ -88,8 +88,8 @@ PanelWindow {
         opacity: GreeterAuth.authenticated ? 0.0 : 1.0
         scale: GreeterAuth.authenticated ? 1.02 : 1.0
 
-        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-        Behavior on scale   { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+        Behavior on opacity { enabled: GreeterTheme.animEnabled; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+        Behavior on scale   { enabled: GreeterTheme.animEnabled; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
 
         Keys.onEscapePressed: {
             if (powerMenu.expanded) powerMenu.close();
@@ -152,6 +152,7 @@ PanelWindow {
         opacity: GreeterAuth.exiting ? 1.0 : 0.0
 
         Behavior on opacity {
+            enabled: GreeterTheme.animEnabled
             NumberAnimation { duration: 130; easing.type: Easing.InCubic }
         }
     }

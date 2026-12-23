@@ -71,6 +71,7 @@ MenuCard {
                             NumberAnimation { duration: Theme.dur(70); easing.type: Easing.OutQuad }
                         }
                         Behavior on color {
+                            enabled: Theme.animEnabled
                             ColorAnimation { duration: Theme.durFast }
                         }
                     }

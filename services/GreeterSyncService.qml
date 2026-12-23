@@ -29,6 +29,7 @@ Singleton {
         o.colorAccent, o.colorBorder, o.colorText, o.colorUrgent,
         o.fontFamily, o.fontScale, o.islandRadius, o.badgeRadius,
         o.borderWidth, o.borderOpacity, o.windowOpacity, o.iconPack,
+        o.animationsEnabled,
         o.greeterMonitor, o.greeterAutoLogin, root._defaultUser, o.dateLanguage, root._resolvedWall
     ].join("|")
 
@@ -78,6 +79,7 @@ Singleton {
             borderOpacity: o.borderOpacity,
             windowOpacity: o.windowOpacity,
             iconPack: o.iconPack,
+            animationsEnabled: !!o.animationsEnabled,
             dateLanguage: o.dateLanguage === "ro" ? "ro" : "en",
             loginMonitor: String(o.greeterMonitor ?? "").trim(),
             autoLogin: !!o.greeterAutoLogin,

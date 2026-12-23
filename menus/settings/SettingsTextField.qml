@@ -45,6 +45,7 @@ ColumnLayout {
                     : Theme.border
 
         Behavior on border.color {
+            enabled: Theme.animEnabled
             ColorAnimation { duration: Theme.durFast }
         }
 

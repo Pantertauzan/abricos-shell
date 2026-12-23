@@ -74,7 +74,7 @@ ColumnLayout {
                     name: "chevron-right"; size: Math.round(Theme.menuIconSize * 0.72)
                     color: root.expanded || hdrMouse.containsMouse ? Theme.accent : Theme.textDim
                     rotation: root.expanded ? 90 : 0
-                    Behavior on rotation { NumberAnimation { duration: Theme.durFast; easing.type: Theme.easing } }
+                    Behavior on rotation { enabled: Theme.animEnabled; NumberAnimation { duration: Theme.durFast; easing.type: Theme.easing } }
                 }
             }
             MouseArea {

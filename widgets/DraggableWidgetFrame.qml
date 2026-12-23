@@ -55,7 +55,7 @@ Item {
     scale: dragging ? 1.02 : 1.0
     visible: widgetData !== null && contentLoader.status === Loader.Ready
 
-    Behavior on scale { NumberAnimation { duration: Theme.durFast; easing.type: Theme.easing } }
+    Behavior on scale { enabled: Theme.animEnabled; NumberAnimation { duration: Theme.durFast; easing.type: Theme.easing } }
 
     Timer {
         id: hideTimer
@@ -74,8 +74,8 @@ Item {
         border.width: frame.dragging || frame._toolsOpen ? Math.max(1, Theme.thinBorderWidth) : 0
         border.color: frame.dragging ? Theme.accent : Qt.alpha(Theme.badgeFill, 0.78)
 
-        Behavior on color { ColorAnimation { duration: Theme.durFast } }
-        Behavior on border.color { ColorAnimation { duration: Theme.durFast } }
+        Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }
+        Behavior on border.color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }
     }
 
     // Dynamic widget instance (loaded by type via WidgetRegistry).

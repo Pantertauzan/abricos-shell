@@ -3,7 +3,7 @@ import "../services"
 import "../components"
 
 // Single frameless dock app icon with crisp hover lift, running indicator dot/pill, and floating tooltip.
-// Click focuses an existing window (switching to its workspace); Shift+Click launches a new instance.
+// Click focuses an existing window (switching to its workspace); Ctrl+Click launches a new instance.
 Item {
     id: root
 
@@ -99,6 +99,6 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: mouse => DockService.activateOrLaunch(root.entry, (mouse.modifiers & Qt.ShiftModifier) !== 0)
+        onClicked: mouse => DockService.activateOrLaunch(root.entry, (mouse.modifiers & Qt.ControlModifier) !== 0)
     }
 }

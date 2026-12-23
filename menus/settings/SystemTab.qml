@@ -357,7 +357,7 @@ ColumnLayout {
 
         StyledText {
             Layout.fillWidth: true
-            text: "Export saves all settings, custom themes, and keybinds."
+            text: "Export saves settings, custom themes, and keybinds (pinned dock apps stay local)."
             dim: true
             font.pixelSize: Math.max(9, Theme.menuFontSizeSmall - 1)
             wrapMode: Text.WordWrap

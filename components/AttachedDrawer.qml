@@ -83,14 +83,14 @@ PanelWindow {
             popup._updateAnchor();
             closeAnim.stop();
             popup.visible = true;
-            if (Theme.durDrawerOpen > 0) openAnim.restart();
+            if (Theme.animEnabled && Theme.durDrawerOpen > 0) openAnim.restart();
             else { openAnim.stop(); drawerWrap.openProgress = 1; }
             drawerWrap.forceActiveFocus();
             focusTimer.restart();
         } else {
             focusTimer.stop();
             openAnim.stop();
-            if (Theme.durDrawerClose > 0 && popup.visible) closeAnim.restart();
+            if (Theme.animEnabled && Theme.durDrawerClose > 0 && popup.visible) closeAnim.restart();
             else { closeAnim.stop(); drawerWrap.openProgress = 0; popup.visible = false; popup.closed(); }
         }
     }
@@ -160,8 +160,8 @@ PanelWindow {
                 }
                 return Math.round((stage.width - width) / 2);
             }
-            y: -Math.min(height, Math.round(96 * Theme.scale)) * (1 - openProgress)
-            opacity: Math.min(1, openProgress * 3.0)
+            y: -height * (1 - openProgress)
+            opacity: 1
             focus: true
 
             Shortcut {

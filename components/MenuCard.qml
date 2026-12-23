@@ -21,6 +21,7 @@ Rectangle {
     border.color: root.borderColor
 
     Behavior on color {
+        enabled: Theme.animEnabled
         ColorAnimation { duration: Theme.durNormal }
     }
     Behavior on border.color {

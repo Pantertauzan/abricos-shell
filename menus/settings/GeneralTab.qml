@@ -48,6 +48,14 @@ ColumnLayout {
         }
 
         SliderRow {
+            label: "Box Padding"
+            from: 6; to: 28; stepSize: 1
+            formatter: v => Math.round(v) + " px"
+            value: ConfigService.options.windowPadding
+            onMoved: v => ConfigService.set("windowPadding", Math.round(v))
+        }
+
+        SliderRow {
             label: "Ear Fillet"
             from: 0; to: 28; stepSize: 1
             formatter: v => Math.round(v) + " px"

@@ -80,7 +80,7 @@ PanelWindow {
         anchors.bottom: parent.bottom
         width: win.pillW
         height: win.pillH
-        opacity: Math.min(1, win.openProgress * 2.0)
+        opacity: 1
         transform: Translate { y: (1 - win.openProgress) * win.slideOffset }
 
         // Left bottom concave ear (sits cleanly outside pill with zero alpha overlap)

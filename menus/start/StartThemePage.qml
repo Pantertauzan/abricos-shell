@@ -61,8 +61,8 @@ ColumnLayout {
                         border.width: selected ? 2 : Math.max(1, Theme.thinBorderWidth)
                         border.color: selected ? Theme.badgeFill : tileArea.containsMouse ? Theme.textDim : Theme.cardBorder
                         scale: tileArea.pressed ? 0.97 : tileArea.containsMouse ? 1.015 : 1.0
-                        Behavior on border.color { ColorAnimation { duration: Theme.durFast } }
-                        Behavior on scale { NumberAnimation { duration: Theme.durFast; easing.type: Theme.easing } }
+                        Behavior on border.color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }
+                        Behavior on scale { enabled: Theme.animEnabled; NumberAnimation { duration: Theme.durFast; easing.type: Theme.easing } }
 
                         ColumnLayout {
                             anchors.fill: parent
@@ -72,7 +72,7 @@ ColumnLayout {
                                 Layout.fillWidth: true
                                 implicitHeight: root.cardHdrH
                                 color: tile.selected ? Theme.badgeFill : tileArea.containsMouse ? Theme.surfaceHover : Theme.surface
-                                Behavior on color { ColorAnimation { duration: Theme.durFast } }
+                                Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }
 
                                 RowLayout {
                                     anchors.fill: parent
@@ -117,7 +117,7 @@ ColumnLayout {
                                     source: tile.wallUrl; sourceSize.width: 560; cache: false
                                     fillMode: Image.PreserveAspectCrop; asynchronous: true; smooth: true
                                     scale: tileArea.containsMouse ? 1.05 : 1.0
-                                    Behavior on scale { NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing } }
+                                    Behavior on scale { enabled: Theme.animEnabled; NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing } }
                                 }
                             }
                         }

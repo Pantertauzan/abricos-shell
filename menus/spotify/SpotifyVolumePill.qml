@@ -46,7 +46,7 @@ Rectangle {
             antialiasing: true
 
             Behavior on width {
-                enabled: !dragArea.pressed
+                enabled: !dragArea.pressed && Theme.animEnabled
                 NumberAnimation { duration: Theme.durFast; easing.type: Theme.easing }
             }
         }
