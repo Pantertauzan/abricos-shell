@@ -1377,15 +1377,15 @@ bind=SUPER,p,spawn,abricos ipc call bar togglePower
 bind=SUPER+SHIFT,s,spawn,abricos screenshot
 bind=SUPER,Tab,spawn,abricos ipc call bar nextWorkspace
 bind=SUPER+SHIFT,Tab,spawn,abricos ipc call bar prevWorkspace
-bind=SUPER+SHIFT,1,spawn,abricos ipc call bar launchDock 1
-bind=SUPER+SHIFT,2,spawn,abricos ipc call bar launchDock 2
-bind=SUPER+SHIFT,3,spawn,abricos ipc call bar launchDock 3
-bind=SUPER+SHIFT,4,spawn,abricos ipc call bar launchDock 4
-bind=SUPER+SHIFT,5,spawn,abricos ipc call bar launchDock 5
-bind=SUPER+SHIFT,6,spawn,abricos ipc call bar launchDock 6
-bind=SUPER+SHIFT,7,spawn,abricos ipc call bar launchDock 7
-bind=SUPER+SHIFT,8,spawn,abricos ipc call bar launchDock 8
-bind=SUPER+SHIFT,9,spawn,abricos ipc call bar launchDock 9
+bind=CTRL+SHIFT,1,spawn,abricos ipc call bar launchDock 1
+bind=CTRL+SHIFT,2,spawn,abricos ipc call bar launchDock 2
+bind=CTRL+SHIFT,3,spawn,abricos ipc call bar launchDock 3
+bind=CTRL+SHIFT,4,spawn,abricos ipc call bar launchDock 4
+bind=CTRL+SHIFT,5,spawn,abricos ipc call bar launchDock 5
+bind=CTRL+SHIFT,6,spawn,abricos ipc call bar launchDock 6
+bind=CTRL+SHIFT,7,spawn,abricos ipc call bar launchDock 7
+bind=CTRL+SHIFT,8,spawn,abricos ipc call bar launchDock 8
+bind=CTRL+SHIFT,9,spawn,abricos ipc call bar launchDock 9
 # END ABRICOS KEYBINDS
 MANGO_CONF
   if (( ! mango_has_cfg_glob )); then
@@ -1721,7 +1721,7 @@ echo
 printf '  %sMangoWM keybinds%s %s(%s)%s:\n' "$C_BOLD" "$C_RESET" "$C_DIM" "$mango_abricos" "$C_RESET"
 printf '    Super (start menu) | Super+Tab (workspaces) | Super+D (launcher) | Super+A (quick settings)\n'
 printf '    Super+Ctrl+V (audio) | Super+V (clipboard) | Super+Escape (settings) | Super+P (power)\n'
-printf '    Super+Shift+S (screenshot) | Super+Shift+1..9 (dock apps)\n'
+printf '    Super+Shift+S (screenshot) | Ctrl+Shift+1..9 (dock apps)\n'
 echo
 printf '  %sNotes:%s\n' "$C_BOLD" "$C_RESET"
 printf '    %s Stop other bars or notification daemons (mako, dunst, waybar) first.\n' "$SYM_BULLET"

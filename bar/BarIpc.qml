@@ -16,7 +16,7 @@ import "../services"
 //   bind=SUPER+SHIFT,s,spawn,abricos screenshot
 //   bind=SUPER,Tab,spawn,abricos ipc call bar nextWorkspace
 //   bind=SUPER+SHIFT,Tab,spawn,abricos ipc call bar prevWorkspace
-//   bind=SUPER+SHIFT,1..9,spawn,abricos ipc call bar launchDock 1..9
+//   bind=CTRL+SHIFT,1..9,spawn,abricos ipc call bar launchDock 1..9
 IpcHandler {
     target: "bar"
 

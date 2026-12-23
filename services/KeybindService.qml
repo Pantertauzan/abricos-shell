@@ -22,15 +22,15 @@ Singleton {
         { id: "screenshot",    label: "Region Screenshot",   cmd: "abricos screenshot",                            defaultBind: "SUPER+SHIFT+s" },
         { id: "nextWorkspace", label: "Next Workspace",      cmd: "abricos ipc call bar nextWorkspace",            defaultBind: "SUPER+Tab" },
         { id: "prevWorkspace", label: "Previous Workspace",  cmd: "abricos ipc call bar prevWorkspace",            defaultBind: "SUPER+SHIFT+Tab" },
-        { id: "dock1",         label: "Dock App 1",          cmd: "abricos ipc call bar launchDock 1",             defaultBind: "SUPER+SHIFT+1" },
-        { id: "dock2",         label: "Dock App 2",          cmd: "abricos ipc call bar launchDock 2",             defaultBind: "SUPER+SHIFT+2" },
-        { id: "dock3",         label: "Dock App 3",          cmd: "abricos ipc call bar launchDock 3",             defaultBind: "SUPER+SHIFT+3" },
-        { id: "dock4",         label: "Dock App 4",          cmd: "abricos ipc call bar launchDock 4",             defaultBind: "SUPER+SHIFT+4" },
-        { id: "dock5",         label: "Dock App 5",          cmd: "abricos ipc call bar launchDock 5",             defaultBind: "SUPER+SHIFT+5" },
-        { id: "dock6",         label: "Dock App 6",          cmd: "abricos ipc call bar launchDock 6",             defaultBind: "SUPER+SHIFT+6" },
-        { id: "dock7",         label: "Dock App 7",          cmd: "abricos ipc call bar launchDock 7",             defaultBind: "SUPER+SHIFT+7" },
-        { id: "dock8",         label: "Dock App 8",          cmd: "abricos ipc call bar launchDock 8",             defaultBind: "SUPER+SHIFT+8" },
-        { id: "dock9",         label: "Dock App 9",          cmd: "abricos ipc call bar launchDock 9",             defaultBind: "SUPER+SHIFT+9" }
+        { id: "dock1",         label: "Dock App 1",          cmd: "abricos ipc call bar launchDock 1",             defaultBind: "CTRL+SHIFT+1" },
+        { id: "dock2",         label: "Dock App 2",          cmd: "abricos ipc call bar launchDock 2",             defaultBind: "CTRL+SHIFT+2" },
+        { id: "dock3",         label: "Dock App 3",          cmd: "abricos ipc call bar launchDock 3",             defaultBind: "CTRL+SHIFT+3" },
+        { id: "dock4",         label: "Dock App 4",          cmd: "abricos ipc call bar launchDock 4",             defaultBind: "CTRL+SHIFT+4" },
+        { id: "dock5",         label: "Dock App 5",          cmd: "abricos ipc call bar launchDock 5",             defaultBind: "CTRL+SHIFT+5" },
+        { id: "dock6",         label: "Dock App 6",          cmd: "abricos ipc call bar launchDock 6",             defaultBind: "CTRL+SHIFT+6" },
+        { id: "dock7",         label: "Dock App 7",          cmd: "abricos ipc call bar launchDock 7",             defaultBind: "CTRL+SHIFT+7" },
+        { id: "dock8",         label: "Dock App 8",          cmd: "abricos ipc call bar launchDock 8",             defaultBind: "CTRL+SHIFT+8" },
+        { id: "dock9",         label: "Dock App 9",          cmd: "abricos ipc call bar launchDock 9",             defaultBind: "CTRL+SHIFT+9" }
     ]
 
     readonly property var o: ConfigService.options

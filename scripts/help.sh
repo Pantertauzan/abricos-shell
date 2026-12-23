@@ -166,7 +166,7 @@ printf '  %s%-18s%s %-24s  %s%-18s%s %s\n' \
   "$C_BOLD" "Super + A"     "$C_RESET" "Quick Settings"
 printf '  %s%-18s%s %-24s  %s%-18s%s %s\n' \
   "$C_BOLD" "Super+Ctrl+V"  "$C_RESET" "Audio Control" \
-  "$C_BOLD" "Super+Shift+1..9" "$C_RESET" "Dock App 1..9"
+  "$C_BOLD" "Ctrl+Shift+1..9" "$C_RESET" "Dock App 1..9"
 
 # ── Footer Tips ─────────────────────────────────────────────────
 echo

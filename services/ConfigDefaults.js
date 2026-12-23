@@ -121,15 +121,15 @@ var values = {
         screenshot: "SUPER+SHIFT+s",
         nextWorkspace: "SUPER+Tab",
         prevWorkspace: "SUPER+SHIFT+Tab",
-        dock1: "SUPER+SHIFT+1",
-        dock2: "SUPER+SHIFT+2",
-        dock3: "SUPER+SHIFT+3",
-        dock4: "SUPER+SHIFT+4",
-        dock5: "SUPER+SHIFT+5",
-        dock6: "SUPER+SHIFT+6",
-        dock7: "SUPER+SHIFT+7",
-        dock8: "SUPER+SHIFT+8",
-        dock9: "SUPER+SHIFT+9"
+        dock1: "CTRL+SHIFT+1",
+        dock2: "CTRL+SHIFT+2",
+        dock3: "CTRL+SHIFT+3",
+        dock4: "CTRL+SHIFT+4",
+        dock5: "CTRL+SHIFT+5",
+        dock6: "CTRL+SHIFT+6",
+        dock7: "CTRL+SHIFT+7",
+        dock8: "CTRL+SHIFT+8",
+        dock9: "CTRL+SHIFT+9"
     }
 };
 
