@@ -25,7 +25,9 @@ PanelWindow {
     property real openProgress: win.shown ? 1 : 0
 
     screen: win.targetScreen
-    anchors.bottom: true
+    anchors.top: Theme.barAtBottom
+    anchors.bottom: !Theme.barAtBottom
+    margins.top: 0
     margins.bottom: 0
     implicitWidth: {
         const raw = Math.max(80, win.pillW + win.sidePad * 2);
@@ -38,7 +40,7 @@ PanelWindow {
 
     mask: Region {
         x: win.shown ? Math.round((win.width - win.pillW) / 2) : 0
-        y: win.shown ? Math.max(0, win.height - win.pillH) : 0
+        y: win.shown ? (Theme.barAtBottom ? 0 : Math.max(0, win.height - win.pillH)) : 0
         width: win.shown ? win.pillW : 0
         height: win.shown ? win.pillH : 0
     }
@@ -77,37 +79,38 @@ PanelWindow {
     Item {
         id: dockWrap
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
+        anchors.top: Theme.barAtBottom ? parent.top : undefined
+        anchors.bottom: Theme.barAtBottom ? undefined : parent.bottom
         width: win.pillW
         height: win.pillH
         opacity: 1
-        transform: Translate { y: (1 - win.openProgress) * win.slideOffset }
+        transform: Translate { y: (1 - win.openProgress) * (Theme.barAtBottom ? -win.slideOffset : win.slideOffset) }
 
-        // Left bottom concave ear (sits cleanly outside pill with zero alpha overlap)
+        // Left concave ear (sits cleanly outside pill with zero alpha overlap)
         ConcaveCorner {
-            corner: "bottom-right"
+            corner: Theme.barAtBottom ? "top-right" : "bottom-right"
             radius: win.earR
             fillColor: pill.color
             x: -width
-            anchors.bottom: parent.bottom
+            y: Theme.barAtBottom ? 0 : (parent.height - height)
         }
 
-        // Right bottom concave ear (sits cleanly outside pill with zero alpha overlap)
+        // Right concave ear (sits cleanly outside pill with zero alpha overlap)
         ConcaveCorner {
-            corner: "bottom-left"
+            corner: Theme.barAtBottom ? "top-left" : "bottom-left"
             radius: win.earR
             fillColor: pill.color
             x: pill.width
-            anchors.bottom: parent.bottom
+            y: Theme.barAtBottom ? 0 : (parent.height - height)
         }
 
         Rectangle {
             id: pill
             anchors.fill: parent
-            topLeftRadius: win.dockRadius
-            topRightRadius: win.dockRadius
-            bottomLeftRadius: 0
-            bottomRightRadius: 0
+            topLeftRadius: Theme.barAtBottom ? 0 : win.dockRadius
+            topRightRadius: Theme.barAtBottom ? 0 : win.dockRadius
+            bottomLeftRadius: Theme.barAtBottom ? win.dockRadius : 0
+            bottomRightRadius: Theme.barAtBottom ? win.dockRadius : 0
             color: Theme.drawerBg
 
             Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durNormal } }

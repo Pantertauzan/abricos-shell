@@ -67,7 +67,7 @@ PanelWindow {
         item: popup.isOpen ? catcher : null
         Region {
             x: popup._dockCutout ? Math.round((popup.width - DockService.pillWidth) / 2) - 4 : 0
-            y: popup._dockCutout ? Math.max(0, Math.round(popup.height - DockService.pillHeight) - 4) : 0
+            y: popup._dockCutout ? (Theme.barAtBottom ? 0 : Math.max(0, Math.round(popup.height - DockService.pillHeight) - 4)) : 0
             width: popup._dockCutout ? DockService.pillWidth + 8 : 0
             height: popup._dockCutout ? DockService.pillHeight + 8 : 0
             intersection: Intersection.Subtract
@@ -126,7 +126,8 @@ PanelWindow {
     Rectangle {
         id: catcher
         anchors.fill: parent
-        anchors.topMargin: popup.barBottom
+        anchors.topMargin: Theme.barAtBottom ? 0 : popup.barBottom
+        anchors.bottomMargin: Theme.barAtBottom ? popup.barBottom : 0
         color: popup.dim ? Qt.alpha(Theme.backdropDim, Theme.backdropDim.a * drawerWrap.openProgress) : "transparent"
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: popup.close() }
     }
@@ -134,7 +135,8 @@ PanelWindow {
     Item {
         id: stage
         anchors.fill: parent
-        anchors.topMargin: popup.barBottom
+        anchors.topMargin: Theme.barAtBottom ? 0 : popup.barBottom
+        anchors.bottomMargin: Theme.barAtBottom ? popup.barBottom : 0
         clip: true
         onWidthChanged: if (popup.edge === "anchor" && (popup.isOpen || popup.visible)) popup._updateAnchor()
 
@@ -160,7 +162,7 @@ PanelWindow {
                 }
                 return Math.round((stage.width - width) / 2);
             }
-            y: -height * (1 - openProgress)
+            y: Theme.barAtBottom ? (stage.height - height * openProgress) : (-height * (1 - openProgress))
             opacity: 1
             focus: true
 
@@ -196,31 +198,31 @@ PanelWindow {
             // Left concave ear (sits cleanly outside bg with zero alpha overlap)
             ConcaveCorner {
                 visible: popup.edge !== "left" && Theme.earRadius > 0
-                corner: "top-right"
+                corner: Theme.barAtBottom ? "bottom-right" : "top-right"
                 radius: Theme.earRadius
                 fillColor: bg.color
                 x: -width
-                y: 0
+                y: Theme.barAtBottom ? (bg.height - height) : 0
             }
 
             // Right concave ear (sits cleanly outside bg with zero alpha overlap)
             ConcaveCorner {
                 visible: popup.edge !== "right" && Theme.earRadius > 0
-                corner: "top-left"
+                corner: Theme.barAtBottom ? "bottom-left" : "top-left"
                 radius: Theme.earRadius
                 fillColor: bg.color
                 x: bg.width
-                y: 0
+                y: Theme.barAtBottom ? (bg.height - height) : 0
             }
 
             Rectangle {
                 id: bg
                 anchors.fill: parent
                 color: Theme.drawerBg
-                topLeftRadius: 0
-                topRightRadius: 0
-                bottomLeftRadius: popup.edge === "left" ? 0 : Theme.drawerRadius
-                bottomRightRadius: popup.edge === "right" ? 0 : Theme.drawerRadius
+                topLeftRadius: Theme.barAtBottom ? (popup.edge === "left" ? 0 : Theme.drawerRadius) : 0
+                topRightRadius: Theme.barAtBottom ? (popup.edge === "right" ? 0 : Theme.drawerRadius) : 0
+                bottomLeftRadius: Theme.barAtBottom ? 0 : (popup.edge === "left" ? 0 : Theme.drawerRadius)
+                bottomRightRadius: Theme.barAtBottom ? 0 : (popup.edge === "right" ? 0 : Theme.drawerRadius)
                 clip: true
 
                 Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durNormal } }
@@ -231,7 +233,8 @@ PanelWindow {
                 Rectangle {
                     id: topHairline
                     visible: popup.showTopDivider
-                    anchors.top: parent.top
+                    anchors.top: Theme.barAtBottom ? undefined : parent.top
+                    anchors.bottom: Theme.barAtBottom ? parent.bottom : undefined
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.leftMargin: popup.bodyPad
@@ -246,7 +249,7 @@ PanelWindow {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.top: parent.top
-                    anchors.topMargin: popup.bodyPad + (popup.showTopDivider ? 1 : 0)
+                    anchors.topMargin: popup.bodyPad + (!Theme.barAtBottom && popup.showTopDivider ? 1 : 0)
                     anchors.leftMargin: popup.bodyPad
                     anchors.rightMargin: popup.bodyPad
                     spacing: Theme.menuSpacing

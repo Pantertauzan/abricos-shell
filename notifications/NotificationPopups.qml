@@ -63,8 +63,8 @@ PanelWindow {
     anchors.bottom: win.atBottom
     anchors.left: !win.atRight
     anchors.right: win.atRight
-    margins.top: win.atBottom ? 0 : Theme.barOuterHeight + Theme.menuGap
-    margins.bottom: win.atBottom ? Theme.menuGap : 0
+    margins.top: win.atBottom ? 0 : (Theme.barAtBottom ? Theme.menuGap : Theme.barOuterHeight + Theme.menuGap)
+    margins.bottom: win.atBottom ? (Theme.barAtBottom ? Theme.barOuterHeight + Theme.menuGap : Theme.menuGap) : 0
     margins.left: win.atRight ? 0 : Theme.menuGap
     margins.right: win.atRight ? Theme.menuGap : 0
     implicitWidth: Theme.notifWidth

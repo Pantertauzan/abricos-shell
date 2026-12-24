@@ -104,7 +104,8 @@ PanelWindow {
     Rectangle {
         id: catcher
         anchors.fill: parent
-        anchors.topMargin: popup.barBottom
+        anchors.topMargin: Theme.barAtBottom ? 0 : popup.barBottom
+        anchors.bottomMargin: Theme.barAtBottom ? popup.barBottom : 0
         color: popup.dim ? Qt.alpha(Theme.backdropDim, Theme.backdropDim.a * panel.openProgress) : "transparent"
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: popup.close() }
     }
@@ -114,15 +115,23 @@ PanelWindow {
         property real openProgress: 0
 
         readonly property real naturalHeight: column.implicitHeight + Theme.menuPadding * 2
-        readonly property real availH: popup.height > 0 ? Math.max(80, popup.height - y - Math.round(16 * Theme.scale)) : naturalHeight
+        readonly property real availH: popup.height > 0
+            ? Math.max(80, popup.height - popup.barBottom - popup.topOffset - Math.round(16 * Theme.scale))
+            : naturalHeight
+        readonly property real clampedH: Math.min(naturalHeight, availH)
         x: popup._panelX
-        y: popup.centered ? Math.round(Math.max(popup.barBottom + popup.topOffset, (popup.height - Math.min(naturalHeight, availH)) * 0.42))
-                          : popup.barBottom + popup.topOffset
+        y: popup.centered
+            ? Math.round(Math.max(
+                Theme.barAtBottom ? Math.round(16 * Theme.scale) : popup.barBottom + popup.topOffset,
+                (popup.height - clampedH) * 0.42))
+            : (Theme.barAtBottom
+                ? Math.round(Math.max(Math.round(16 * Theme.scale), popup.height - popup.barBottom - popup.topOffset - clampedH))
+                : popup.barBottom + popup.topOffset)
         width: popup._clampedWidth
-        height: Math.min(naturalHeight, availH)
+        height: clampedH
         opacity: openProgress
         scale: 0.96 + 0.04 * openProgress
-        transformOrigin: popup.centered ? Item.Center : Item.Top
+        transformOrigin: popup.centered ? Item.Center : (Theme.barAtBottom ? Item.Bottom : Item.Top)
         focus: true
 
         Shortcut {
