@@ -1230,7 +1230,8 @@ DISPATCHER_EOF
 
 _last_installed_cli=""
 install_cli_file() {
-  local src_tmp="$1" cli_name="$2" target="$BIN_DIR/$cli_name" fallback="$HOME/.local/bin/$cli_name"
+  local src_tmp="$1" cli_name="$2"
+  local target="$BIN_DIR/$cli_name" fallback="$HOME/.local/bin/$cli_name"
   local out_path=""
   local sudo_install=(sudo)
   [[ ! -t 0 ]] && sudo_install=(sudo -n)
