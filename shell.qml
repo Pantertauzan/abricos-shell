@@ -9,7 +9,7 @@ import "services/audio"
 import "services/network"
 import "components"
 import "modules"
-import "modules/tags"
+import "modules/taskbar"
 import "modules/tray"
 import "menus"
 import "menus/settings"
@@ -25,15 +25,14 @@ import "menus/network"
 import "osd"
 import "notifications"
 import "widgets"
-import "dock"
 
-// Entry point: Abricos Shell — full-width top bar + 3 curved attached drawers + bottom dock.
+// Entry point: Abricos Shell — full-width top bar with centered taskbar + 3 curved attached drawers.
 ShellRoot {
     id: shell
 
     Component.onCompleted: {
         void ClipboardService.available;
-        void MangoThemeService.enabled;
+        void WindowService.rev;
         void KeybindService.syncKey;
         void WallpaperService.currentWallpaper;
         void WeatherService.configured;
@@ -55,14 +54,6 @@ ShellRoot {
         onActiveChanged: if (!active) PopupService.scheduleGc()
 
         DesktopWidgetsLayer {}
-    }
-
-    // Bottom App Dock (WlrLayer.Top; Hidden / Smart / Always; unloaded when off or empty).
-    LazyLoader {
-        active: DockService.active
-        onActiveChanged: if (!active) PopupService.scheduleGc()
-
-        DockLayer {}
     }
 
     // Notification popups (loaded only while notifications are visible).

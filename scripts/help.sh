@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Informative TUI reference for Abricos Shell (`abricos help`).
-# Usage: abricos help [--no-color] [--dir <path>]
+# Informative TUI reference for Abricos Shell — Wayfire edition (`abricos-wayfire help`).
+# Usage: abricos-wayfire help [--no-color] [--dir <path>]
 
 set -euo pipefail
 
-INSTALL_DIR="${INSTALL_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/abricos}"
+INSTALL_DIR="${INSTALL_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/abricos-wayfire}"
 USE_COLOR=1
 
 while (( $# > 0 )); do
@@ -56,12 +56,14 @@ section() {
 }
 
 cmd_row() {
-  printf '  %s%-25s%s %s\n' "$C_CYAN" "$1" "$C_RESET" "$2"
+  printf '  %s%-31s%s %s\n' "$C_CYAN" "$1" "$C_RESET" "$2"
 }
 
 is_shell_running() {
-  local my_uid pid_dir comm cmd
+  local my_uid dir_norm pid_dir comm cmd
   my_uid="$(id -u)"
+  dir_norm="${INSTALL_DIR%/}"
+  [[ -n "$dir_norm" ]] || return 1
   for pid_dir in /proc/[0-9]*; do
     [[ -r "$pid_dir/comm" && -r "$pid_dir/cmdline" ]] || continue
     [[ "$(stat -c %u "$pid_dir" 2>/dev/null || true)" == "$my_uid" ]] || continue
@@ -69,17 +71,17 @@ is_shell_running() {
     [[ "$comm" == "qs" || "$comm" == "quickshell" ]] || continue
     cmd="$(tr '\0' ' ' <"$pid_dir/cmdline" 2>/dev/null || true)"
     [[ "$cmd" == *"greeter"* ]] && continue
-    if [[ "$cmd" == *"$INSTALL_DIR"* || "$cmd" == *" -c abricos"* ]]; then
-      return 0
-    fi
+    case " $cmd " in
+      *" $dir_norm "*|*" $dir_norm/"*|*"=$dir_norm "*|*"=$dir_norm/"*) return 0 ;;
+    esac
   done
   return 1
 }
 
 # ── Quick live status inspection (zero network, minimal forks) ──
-cfg_file="${ABRICOS_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/abricos/config.json}"
+cfg_file="${ABRICOS_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/abricos/wayfire/config.json}"
 [[ ! -f "$cfg_file" && -f "$INSTALL_DIR/config.json" ]] && cfg_file="$INSTALL_DIR/config.json"
-mango_abricos="${XDG_CONFIG_HOME:-$HOME/.config}/mango/cfg/abricos-quickshell.conf"
+wayfire_cfg="${XDG_CONFIG_HOME:-$HOME/.config}/wayfire/wayfire.ini"
 
 active_theme="Nord Frost (default)"
 if [[ -f "$cfg_file" ]]; then
@@ -101,8 +103,8 @@ fi
 rule="$(hr_line 70)"
 echo
 printf '%s%s%s%s%s\n' "$C_CYAN" "$BOX_TL" "$rule" "$BOX_TR" "$C_RESET"
-box_line "$C_CYAN" "$C_BOLD" "Abricos  -  Command Reference" 70
-box_line "$C_CYAN" "$C_DIM"  "Quickshell bar, Start Menu, Desktop Widgets & Greeter for MangoWM" 70
+box_line "$C_CYAN" "$C_BOLD" "Abricos (Wayfire)  -  Command Reference" 70
+box_line "$C_CYAN" "$C_DIM"  "Quickshell bar, top taskbar, Start Menu & Widgets for Wayfire" 70
 printf '%s%s%s%s%s\n' "$C_CYAN" "$BOX_BL" "$rule" "$BOX_BR" "$C_RESET"
 echo
 
@@ -111,67 +113,67 @@ printf '  %s%-14s%s %s\n'  "$C_DIM" "Active theme:" "$C_RESET" "$active_theme"
 printf '  %s%-14s%s %s\n'  "$C_DIM" "Login screen:" "$C_RESET" "$greeter_status"
 printf '  %s%-14s%s %s\n'  "$C_DIM" "Install dir:"  "$C_RESET" "$INSTALL_DIR"
 printf '  %s%-14s%s %s\n'  "$C_DIM" "Config file:"  "$C_RESET" "$cfg_file"
+printf '  %s%-14s%s %s\n'  "$C_DIM" "CLI wrapper:"  "$C_RESET" "abricos-wayfire  (or session-aware 'abricos' dispatcher)"
 
 # ── Section 1: CLI Commands ─────────────────────────────────────
 section "1" "CLI Commands"
-cmd_row "abricos"                 "Start Abricos in foreground (Ctrl+C stops it)"
-cmd_row "abricos -d"              "Start in background daemon mode"
-cmd_row "abricos kill"            "Stop the running Abricos instance"
-cmd_row "abricos log -f"          "Stream live Quickshell logs"
-cmd_row "abricos config"          "Print path to your single shareable config.json"
-cmd_row "abricos export [file]"   "Export clean shareable config (incl. custom themes)"
-cmd_row "abricos import <file>"   "Import a shared config.json & live-reload Abricos"
-cmd_row "abricos update"          "Pull latest updates from GitHub, install & restart"
-cmd_row "abricos screenshot"      "Screenshot tool (region | copy | full | all | window | edit)"
-cmd_row "abricos greeter"         "Set up Abricos Login Manager with greetd (--disable to turn off)"
-cmd_row "abricos greeter-preview" "Preview the login screen safely (Esc to close)"
-cmd_row "abricos uninstall"       "Completely remove Abricos (--keep-config, --keep-packages, -y)"
-cmd_row "abricos help"            "Display this command & shortcut reference"
+cmd_row "abricos-wayfire"                 "Start Abricos (Wayfire) in foreground (Ctrl+C stops it)"
+cmd_row "abricos-wayfire -d"              "Start in background daemon mode"
+cmd_row "abricos-wayfire kill"            "Stop the running Abricos (Wayfire) instance"
+cmd_row "abricos-wayfire log -f"          "Stream live Quickshell logs"
+cmd_row "abricos-wayfire config"          "Print path to your Wayfire config.json"
+cmd_row "abricos-wayfire export [file]"   "Export clean shareable config (incl. custom themes)"
+cmd_row "abricos-wayfire import <file>"   "Import a shared config.json & live-reload Abricos"
+cmd_row "abricos-wayfire update"          "Pull latest updates from wayfire branch & restart"
+cmd_row "abricos-wayfire screenshot"      "Screenshot tool (region|copy|full|all|window|edit)"
+cmd_row "abricos-wayfire greeter"         "Set up Abricos Login Manager (--disable to turn off)"
+cmd_row "abricos-wayfire greeter-preview" "Preview the login screen safely (Esc to close)"
+cmd_row "abricos-wayfire uninstall"       "Remove Abricos (Wayfire) (--keep-config, -y)"
+cmd_row "abricos-wayfire help"            "Display this command & shortcut reference"
+cmd_row "abricos"                         "Session-aware dispatcher (auto-selects active variant)"
 
 # ── Section 2: IPC Actions ──────────────────────────────────────
-section "2" "IPC Actions  (abricos ipc call bar <action>)"
+section "2" "IPC Actions  (abricos-wayfire ipc call bar <action>)"
 cmd_row "toggleMenu <name>"      "Toggle drawer: start, settings, quickSettings, launcher,"
-cmd_row ""                       "               clipboard, volume, network, bluetooth,"
-cmd_row ""                       "               battery, brightness, notifications"
+cmd_row ""                       "clipboard, volume, network, bluetooth, notifications"
 cmd_row "toggleAudio"            "Toggle Quick Settings with inline Audio Control expanded"
 cmd_row "togglePower"            "Toggle centered floating power overlay"
-cmd_row "nextWorkspace / prevWorkspace" "Cycle active MangoWM workspace forward / backward"
-cmd_row "launchDock <1..9>"      "Activate or launch pinned dock app #1..#9"
+cmd_row "launchApp <1..9>"       "Focus, cycle, or launch taskbar app slot #1..#9"
+cmd_row "launchAppNew <1..9>"    "Open a new instance of taskbar app slot #1..#9"
+cmd_row "launchDock <1..9>"      "Alias for launchApp <1..9>"
 cmd_row "toggleWidgets"          "Show or hide desktop background widgets"
 cmd_row "toggleWidgetsLock"      "Lock / unlock dragging desktop widgets"
 cmd_row "resetWidgets"           "Reset desktop widget positions & sizes to defaults"
 cmd_row "volumeUp / volumeDown"  "Adjust volume by ±5% with on-screen OSD"
 cmd_row "toggleMute"             "Mute / unmute audio output with OSD"
-cmd_row "brightnessUp / Down"    "Adjust laptop backlight by ±5% with OSD"
 cmd_row "applyPreset <name>"     "Switch active color theme preset immediately"
-cmd_row "setScale <0.5..2.0>"    "Set global UI scale factor (bar, menus, dock, widgets)"
+cmd_row "setScale <0.5..2.0>"    "Set global UI scale factor (bar, menus, taskbar, widgets)"
 cmd_row "clearNotifications"     "Clear notification history (also: clearClipboard)"
 
-# ── Section 3: Default MangoWM Keybinds ─────────────────────────
-section "3" "Default MangoWM Keybinds  (${mango_abricos})"
+# ── Section 3: Default Wayfire Keybinds ─────────────────────────
+section "3" "Default Wayfire Keybinds  (${wayfire_cfg})"
 printf '  %s%-18s%s %-24s  %s%-18s%s %s\n' \
-  "$C_BOLD" "Super (tap)"   "$C_RESET" "Start Menu" \
-  "$C_BOLD" "Super + Tab"   "$C_RESET" "Next Workspace"
+  "$C_BOLD" "Super (tap)"    "$C_RESET" "Start Menu" \
+  "$C_BOLD" "Super + A"      "$C_RESET" "Quick Settings"
 printf '  %s%-18s%s %-24s  %s%-18s%s %s\n' \
-  "$C_BOLD" "Super + D"     "$C_RESET" "App Launcher" \
-  "$C_BOLD" "Super + V"     "$C_RESET" "Clipboard History"
+  "$C_BOLD" "Super + D"      "$C_RESET" "App Launcher" \
+  "$C_BOLD" "Super + V"      "$C_RESET" "Clipboard History"
 printf '  %s%-18s%s %-24s  %s%-18s%s %s\n' \
-  "$C_BOLD" "Super + Esc"   "$C_RESET" "Bar Settings" \
-  "$C_BOLD" "Super + P"     "$C_RESET" "Power Overlay"
+  "$C_BOLD" "Super + Esc"    "$C_RESET" "Bar Settings" \
+  "$C_BOLD" "Super + P"      "$C_RESET" "Power Overlay"
 printf '  %s%-18s%s %-24s  %s%-18s%s %s\n' \
-  "$C_BOLD" "Super+Shift+S" "$C_RESET" "Region Screenshot" \
-  "$C_BOLD" "Super+Shift+Tab" "$C_RESET" "Previous Workspace"
+  "$C_BOLD" "Super + H"      "$C_RESET" "Notification History" \
+  "$C_BOLD" "Super+Ctrl+V"   "$C_RESET" "Audio Control"
 printf '  %s%-18s%s %-24s  %s%-18s%s %s\n' \
-  "$C_BOLD" "Super + H"     "$C_RESET" "Notification History" \
-  "$C_BOLD" "Super + A"     "$C_RESET" "Quick Settings"
-printf '  %s%-18s%s %-24s  %s%-18s%s %s\n' \
-  "$C_BOLD" "Super+Ctrl+V"  "$C_RESET" "Audio Control" \
-  "$C_BOLD" "Ctrl+Shift+1..9" "$C_RESET" "Dock App 1..9"
+  "$C_BOLD" "Super+Shift+S"  "$C_RESET" "Region Screenshot" \
+  "$C_BOLD" "Super + 1..9"   "$C_RESET" "Taskbar App 1..9"
+printf '  %s%-18s%s %-24s\n' \
+  "$C_BOLD" "Super+Shift+1..9" "$C_RESET" "New Instance 1..9"
 
 # ── Footer Tips ─────────────────────────────────────────────────
 echo
 printf '%s%s%s%s%s\n' "$C_DIM" "$BOX_TL" "$rule" "$BOX_TR" "$C_RESET"
 box_line "$C_DIM" "$C_RESET" "${SYM_BULLET} Desktop widgets live in Start Menu -> Theme (under Widgets)." 70
-box_line "$C_DIM" "$C_RESET" "${SYM_BULLET} All settings & custom themes live in 1 file: ~/.config/abricos/config.json" 70
+box_line "$C_DIM" "$C_RESET" "${SYM_BULLET} Settings & themes: ~/.config/abricos/wayfire/config.json" 70
 printf '%s%s%s%s%s\n' "$C_DIM" "$BOX_BL" "$rule" "$BOX_BR" "$C_RESET"
 echo

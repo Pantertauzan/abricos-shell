@@ -13,7 +13,7 @@ PanelWindow {
     readonly property bool atRight: win.position.endsWith("right")
     readonly property var targetScreen: {
         const screens = Array.from(Quickshell.screens);
-        return screens.find(s => s.name === MangoService.focusedMonitor) ?? screens[0] ?? null;
+        return screens.find(s => s.name === WindowService.focusedMonitor) ?? screens[0] ?? null;
     }
     readonly property var cards: win.atBottom ? NotificationService.popups.slice().reverse()
                                               : NotificationService.popups

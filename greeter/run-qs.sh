@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Runs the Abricos Quickshell greeter in the foreground and immediately quits MangoWM
-# once Quickshell exits after Greetd.launch(), so greetd starts the user's session cleanly.
+# Runs the Abricos Quickshell greeter in the foreground and immediately quits the greeter
+# compositor once Quickshell exits after Greetd.launch(), so greetd starts the user's session cleanly.
 
 set -u
 export PATH="/usr/local/bin:/usr/bin:/bin:${PATH:-}"
@@ -16,24 +16,29 @@ if (( rc != 0 && elapsed < 2 )); then
   sleep 1
 fi
 
-# Terminate THIS greeter MangoWM compositor cleanly right away (MangoWM traps SIGTERM -> quit()).
-mango_pid="${ABRICOS_GREETER_MANGO_PID:-${QUICKY_GREETER_MANGO_PID:-}}"
-if [[ -n "$mango_pid" ]]; then
-  kill -TERM "$mango_pid" 2>/dev/null || true
+# Terminate THIS greeter compositor cleanly right away.
+comp="${ABRICOS_GREETER_COMP:-mango}"
+comp_pid="${ABRICOS_GREETER_COMP_PID:-${ABRICOS_GREETER_MANGO_PID:-${QUICKY_GREETER_MANGO_PID:-}}}"
+if [[ -n "$comp_pid" ]]; then
+  kill -TERM "$comp_pid" 2>/dev/null || true
   for _ in 1 2 3 4 5 6 7 8 9 10; do
-    kill -0 "$mango_pid" 2>/dev/null || exit 0
+    kill -0 "$comp_pid" 2>/dev/null || exit 0
     sleep 0.02
   done
-  mmsg dispatch quit >/dev/null 2>&1 || mmsg -d quit >/dev/null 2>&1 || true
+  if [[ "$comp" == "mango" ]]; then
+    mmsg dispatch quit >/dev/null 2>&1 || mmsg -d quit >/dev/null 2>&1 || true
+  fi
   for _ in 1 2 3 4 5 6 7 8 9 10; do
-    kill -0 "$mango_pid" 2>/dev/null || exit 0
+    kill -0 "$comp_pid" 2>/dev/null || exit 0
     sleep 0.05
   done
-  kill -KILL "$mango_pid" 2>/dev/null || true
+  kill -KILL "$comp_pid" 2>/dev/null || true
 else
-  mmsg dispatch quit >/dev/null 2>&1 || mmsg -d quit >/dev/null 2>&1 || true
-  sleep 0.1
-  pkill -u "$(id -u)" -x mango >/dev/null 2>&1 || true
+  if [[ "$comp" == "mango" ]]; then
+    mmsg dispatch quit >/dev/null 2>&1 || mmsg -d quit >/dev/null 2>&1 || true
+    sleep 0.1
+  fi
+  pkill -u "$(id -u)" -x "$comp" >/dev/null 2>&1 || true
   sleep 0.2
-  pkill -KILL -u "$(id -u)" -x mango >/dev/null 2>&1 || true
+  pkill -KILL -u "$(id -u)" -x "$comp" >/dev/null 2>&1 || true
 fi

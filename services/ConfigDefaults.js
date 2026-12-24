@@ -17,7 +17,6 @@ var values = {
     drawerRadius: 22,
     earRadius: 18,
     windowPadding: 14,
-    tagRoundness: 100,
     fontScale: 1.0,
     fontFamily: "Noto Sans",
 
@@ -33,7 +32,6 @@ var values = {
     colorUrgent: "#F0646B",
     colorCapsule: "#152040",
     customThemes: [],
-    syncMangoBorders: true,
     themeWallpaper: "assets/wallpapers/blue.png",
     greeterMonitor: "",
     greeterAutoLogin: false,
@@ -54,13 +52,12 @@ var values = {
     iconPack: "minimal",
 
     // ── Bar content & behavior ─────────────────────────────────
-    layoutLeft: ["settings", "tags", "tray"],
-    layoutCenter: ["window"],
+    layoutLeft: ["settings", "tray", "window"],
+    layoutCenter: ["taskbar"],
     layoutRight: ["clock", "status"],
     monitorItems: ["cpu", "ram", "gpu"],
-    statusItems: ["clipboard", "bluetooth", "network", "volume", "battery"],
+    statusItems: ["clipboard", "bluetooth", "network", "volume"],
     connectIslandItems: false,
-    superTabWorkspaceScroll: true,
     statsInterval: 2000,
     terminal: "",
     notificationsEnabled: true,
@@ -70,7 +67,6 @@ var values = {
     notifRadius: 16,
     notifMaxVisible: 5,
     notifShowIcons: true,
-    tagCount: 8,
     clockFormat: "HH:mm dd/MM/yyyy",
     dateLanguage: "en",
     windowTitleMaxWidth: 360,
@@ -86,10 +82,8 @@ var values = {
         { id: "clock-1", type: "clock", screen: "", x: 0.5, y: 0.14, scale: 1.0, enabled: true }
     ],
 
-    // ── Bottom app dock ────────────────────────────────────────
-    dockMode: "start",
+    // ── Pinned top-taskbar apps ────────────────────────────────
     dockApps: [],
-    dockIconSize: 48,
     keyboardLayouts: [
         { label: "ENG", xkb: "English (US)" },
         { label: "RO", xkb: "Romanian" },
@@ -104,11 +98,11 @@ var values = {
     livePower: true,
     cmdLock: "loginctl lock-session",
     cmdSuspend: "systemctl suspend",
-    cmdLogout: "mmsg dispatch quit",
+    cmdLogout: "sh -c 'if [ -n \"${XDG_SESSION_ID:-}\" ]; then loginctl terminate-session \"$XDG_SESSION_ID\"; else pkill -TERM -u \"$(id -u)\" -x wayfire; fi'",
     cmdReboot: "systemctl reboot",
     cmdShutdown: "systemctl poweroff",
 
-    // ── Shell keybinds (synced to MangoWM & included in export) ─
+    // ── Shell keybinds (synced to Wayfire & included in export) ─
     keybinds: {
         start: "SUPER+Super_L",
         launcher: "SUPER+d",
@@ -119,17 +113,24 @@ var values = {
         notifications: "SUPER+h",
         power: "SUPER+p",
         screenshot: "SUPER+SHIFT+s",
-        nextWorkspace: "SUPER+Tab",
-        prevWorkspace: "SUPER+SHIFT+Tab",
-        dock1: "CTRL+SHIFT+1",
-        dock2: "CTRL+SHIFT+2",
-        dock3: "CTRL+SHIFT+3",
-        dock4: "CTRL+SHIFT+4",
-        dock5: "CTRL+SHIFT+5",
-        dock6: "CTRL+SHIFT+6",
-        dock7: "CTRL+SHIFT+7",
-        dock8: "CTRL+SHIFT+8",
-        dock9: "CTRL+SHIFT+9"
+        app1: "SUPER+1",
+        app2: "SUPER+2",
+        app3: "SUPER+3",
+        app4: "SUPER+4",
+        app5: "SUPER+5",
+        app6: "SUPER+6",
+        app7: "SUPER+7",
+        app8: "SUPER+8",
+        app9: "SUPER+9",
+        appNew1: "SUPER+SHIFT+1",
+        appNew2: "SUPER+SHIFT+2",
+        appNew3: "SUPER+SHIFT+3",
+        appNew4: "SUPER+SHIFT+4",
+        appNew5: "SUPER+SHIFT+5",
+        appNew6: "SUPER+SHIFT+6",
+        appNew7: "SUPER+SHIFT+7",
+        appNew8: "SUPER+SHIFT+8",
+        appNew9: "SUPER+SHIFT+9"
     }
 };
 
@@ -166,15 +167,8 @@ function snapshot(adapter) {
     return JSON.stringify(o);
 }
 
-function defaultStatusItems(hasBrightness, hasBattery) {
-    var out = values.statusItems.slice();
-    if (hasBrightness && out.indexOf("brightness") < 0)
-        out.splice(Math.max(0, out.indexOf("network")), 0, "brightness");
-    if (!hasBattery)
-        out = out.filter(function(id) { return id !== "battery"; });
-    else if (out.indexOf("battery") < 0)
-        out.push("battery");
-    return out;
+function defaultStatusItems() {
+    return values.statusItems.slice();
 }
 
 function hasIsland(adapter, id) {
@@ -202,10 +196,10 @@ function resolveConfigPath(envConfig, xdgConfigHome, home, fallbackShellConfig) 
         return explicit;
     var xdg = String(xdgConfigHome ?? "").trim().replace(/\/+$/, "");
     if (xdg !== "")
-        return xdg + "/abricos/config.json";
+        return xdg + "/abricos/wayfire/config.json";
     var h = String(home ?? "").trim().replace(/\/+$/, "");
     if (h !== "")
-        return h + "/.config/abricos/config.json";
+        return h + "/.config/abricos/wayfire/config.json";
     return String(fallbackShellConfig ?? "");
 }
 

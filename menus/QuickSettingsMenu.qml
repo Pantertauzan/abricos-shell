@@ -21,7 +21,7 @@ AttachedDrawer {
 
     readonly property real maxAudioHeight: {
         const scrH = root.barWindow?.screen?.height ?? 1080;
-        const avail = scrH - Theme.barHeight - DockService.reservedBottom - Math.round(410 * Theme.fontScale);
+        const avail = scrH - Theme.barHeight - Math.round(410 * Theme.fontScale);
         return Math.max(Math.round(140 * Theme.fontScale), Math.min(Math.round(340 * Theme.fontScale), avail));
     }
 
@@ -81,7 +81,6 @@ AttachedDrawer {
 
     Component.onCompleted: {
         if (root.isOpen) {
-            BrightnessService.refresh();
             root._syncHolds();
         }
     }
@@ -97,7 +96,6 @@ AttachedDrawer {
             if (pageLoader.item && pageLoader.item.resetAnimReady)
                 pageLoader.item.resetAnimReady();
             root.audioExpanded = (nextSub === "") && PopupService.quickAudioOpen;
-            BrightnessService.refresh();
         } else {
             if (!PopupService.activeId.startsWith("quickSettings@"))
                 PopupService.quickAudioOpen = false;
@@ -265,18 +263,11 @@ AttachedDrawer {
                 }
 
                 QuickToggleTile {
-                    icon: PowerProfileService.available ? "bolt" : "paintbrush"
-                    title: PowerProfileService.available ? "Power Mode" : "Animations"
-                    subtitle: PowerProfileService.available
-                        ? (PowerProfileService.shortLabels[PowerProfileService.profile] ?? PowerProfileService.profile)
-                        : (ConfigService.options.animationsEnabled ? "On" : "Off")
-                    active: PowerProfileService.available
-                        ? PowerProfileService.profile === "performance"
-                        : ConfigService.options.animationsEnabled
-                    onToggled: {
-                        if (PowerProfileService.available) PowerProfileService.cycle();
-                        else ConfigService.set("animationsEnabled", !ConfigService.options.animationsEnabled);
-                    }
+                    icon: "paintbrush"
+                    title: "Animations"
+                    subtitle: ConfigService.options.animationsEnabled ? "On" : "Off"
+                    active: ConfigService.options.animationsEnabled
+                    onToggled: ConfigService.set("animationsEnabled", !ConfigService.options.animationsEnabled)
                 }
 
                 QuickToggleTile {
@@ -298,29 +289,10 @@ AttachedDrawer {
                 }
             }
 
-            // Brightness + Volume sliders card (with inline expandable audio dropdown)
+            // Volume slider card (with inline expandable audio dropdown)
             MenuCard {
                 pad: Math.round(Theme.menuPadding * 0.85)
                 spacing: Math.round(10 * Theme.fontScale)
-
-                RowLayout {
-                    visible: BrightnessService.available
-                    Layout.fillWidth: true
-                    spacing: Math.round(8 * Theme.fontScale)
-                    ThemedIcon { name: "brightness"; size: Theme.menuIconSize; color: Theme.accent }
-                    ThemedSlider {
-                        Layout.fillWidth: true
-                        from: 1; to: 100; stepSize: 1; wheelEnabled: true
-                        value: Math.round(BrightnessService.brightness * 100)
-                        onMoved: v => BrightnessService.setBrightness(v / 100)
-                    }
-                    StyledText {
-                        Layout.preferredWidth: Math.round(34 * Theme.fontScale)
-                        horizontalAlignment: Text.AlignRight
-                        font.pixelSize: Theme.menuFontSizeSmall
-                        text: Math.round(BrightnessService.brightness * 100) + "%"
-                    }
-                }
 
                 ColumnLayout {
                     Layout.fillWidth: true
@@ -505,25 +477,13 @@ AttachedDrawer {
                 }
             }
 
-            // Footer strip: Battery / Layout / USB + quick navigation icons
+            // Footer strip: Layout / USB + quick navigation icons
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Math.round(6 * Theme.fontScale)
 
                 Rectangle {
-                    visible: BatteryService.available
-                    implicitHeight: Math.round(28 * Theme.fontScale)
-                    implicitWidth: batRow.implicitWidth + Math.round(14 * Theme.fontScale)
-                    radius: Math.round(implicitHeight / 2)
-                    color: Theme.surface
-                    RowLayout {
-                        id: batRow; anchors.centerIn: parent; spacing: Math.round(4 * Theme.fontScale)
-                        ThemedIcon { name: BatteryService.icon; size: Math.round(14 * Theme.fontScale); color: BatteryService.low ? Theme.urgent : Theme.accent }
-                        StyledText { text: Math.round(BatteryService.percent) + "%"; font.pixelSize: Theme.menuFontSizeSmall }
-                    }
-                }
-
-                Rectangle {
+                    visible: LayoutService.available
                     implicitHeight: Math.round(28 * Theme.fontScale)
                     implicitWidth: layLbl.implicitWidth + Math.round(14 * Theme.fontScale)
                     radius: Math.round(implicitHeight / 2)

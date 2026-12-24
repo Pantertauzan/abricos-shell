@@ -5,7 +5,7 @@ import Quickshell.Wayland
 import "../services"
 import "../components"
 
-// Click-through overlay meter for volume / brightness.
+// Click-through overlay meter for volume.
 PanelWindow {
     id: osd
 
@@ -15,10 +15,9 @@ PanelWindow {
 
     readonly property bool wanted: OsdService.active && OsdService.screenName === osd.screenName
     readonly property string kind: OsdService.kind !== "" ? OsdService.kind : _lastKind
-    readonly property real level: kind === "brightness" ? BrightnessService.brightness : AudioService.volume
-    readonly property bool muted: kind === "volume" && AudioService.muted
-    readonly property string glyph: kind === "brightness" ? "brightness"
-                                  : muted || level <= 0 ? "speaker-mute"
+    readonly property real level: AudioService.volume
+    readonly property bool muted: AudioService.muted
+    readonly property string glyph: muted || level <= 0 ? "speaker-mute"
                                   : level < 0.35 ? "speaker-low" : "speaker"
     property string _lastKind: "volume"
     property real _anchorCenter: 0

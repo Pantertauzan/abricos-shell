@@ -69,19 +69,12 @@ ColumnLayout {
     }
 
     MenuCard {
-        SectionHeader { text: "Icons & Borders" }
+        SectionHeader { text: "Icons" }
 
         TabStrip {
             model: ["Minimal", "Default"]
             currentIndex: ConfigService.options.iconPack === "default" ? 1 : 0
             onSelected: idx => ConfigService.set("iconPack", idx === 1 ? "default" : "minimal")
-        }
-
-        SwitchRow {
-            label: "Sync MangoWM Borders"
-            description: "Match window borders to active theme"
-            checked: ConfigService.options.syncMangoBorders
-            onToggled: c => ConfigService.set("syncMangoBorders", c)
         }
     }
 }

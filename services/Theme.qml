@@ -31,7 +31,6 @@ Singleton {
     readonly property int islandRadius: Math.max(0, Math.min(Math.round(o.islandRadius * scale), 30))
     readonly property int drawerRadius: Math.round(Math.max(8, Math.min(34, o.drawerRadius)) * scale)
     readonly property int earRadius: Math.round(Math.max(0, Math.min(28, o.earRadius)) * scale)
-    readonly property real tagRoundness: Math.max(0, Math.min(100, o.tagRoundness)) / 100
     readonly property int badgeSpacing: Math.max(3, Math.round(barHeight * 0.14))
     readonly property int badgePadding: Math.max(4, Math.round(badgeHeight * 0.32))
     readonly property int iconSize: Math.round(badgeHeight * 0.68)
@@ -111,7 +110,6 @@ Singleton {
     readonly property color barPillHoverBg: compositeOver(barPillBg, Qt.alpha(o.colorText, 0.10))
     readonly property color badgeFill: o.colorBadgeFill
     readonly property color badgeFg: o.colorForeground
-    readonly property color workspaceActive: o.colorBadgeFill
     readonly property color accent: o.colorAccent
     readonly property color urgent: o.colorUrgent
     readonly property color capsule: o.colorCapsule
@@ -134,8 +132,6 @@ Singleton {
     readonly property color badgeHover: Qt.lighter(o.colorBadgeFill, 1.12)
     readonly property color badgePressed: Qt.darker(o.colorBadgeFill, 1.15)
     readonly property color backdropDim: Qt.alpha("#000000", 0.35)
-    readonly property color tagOccupied: occupiedShade(o.colorBadgeFill)
-    readonly property color tagEmpty: Qt.alpha(o.colorText, 0.38)
 
     // ── Animations ──────────────────────────────────────────────
     readonly property bool animEnabled: o.animationsEnabled && o.animationSpeed > 0
@@ -168,23 +164,13 @@ Singleton {
         return luminance > 0.55 ? "#1A1A1A" : "#FFFFFF";
     }
 
-    function occupiedShade(base) {
-        const c = Qt.alpha(base, 1.0);
-        const h = c.hslHue < 0 ? 0 : c.hslHue;
-        const s = Math.min(1, c.hslSaturation * 1.15);
-        const l = c.hslLightness < 0.35 ? Math.min(0.62, c.hslLightness + 0.16)
-                                        : Math.max(0.28, Math.min(0.58, c.hslLightness - 0.18));
-        return Qt.hsla(h, s, l, 0.85);
-    }
-
     // ── Icons ───────────────────────────────────────────────────
     readonly property var iconPacks: ["default", "minimal"]
     readonly property var iconNames: [
         "arch", "bolt", "camera", "dnd",
         "settings", "apps", "search", "spotify", "prev", "play", "pause", "next",
-        "speaker", "speaker-low", "speaker-mute", "mic", "mic-mute", "brightness",
+        "speaker", "speaker-low", "speaker-mute", "mic", "mic-mute",
         "wifi", "wifi-low", "wifi-off", "ethernet", "bluetooth", "bluetooth-off",
-        "battery-full", "battery-half", "battery-low", "battery-charging",
         "cpu", "ram", "gpu", "clipboard", "keyboard", "calendar", "power", "lock", "reboot", "logout", "suspend",
         "chevron-left", "chevron-right", "check", "refresh", "close", "bell", "dashboard", "dock", "monitor", "paintbrush", "cursor", "usb",
         "weather-sun", "weather-moon", "weather-partly", "weather-cloud",

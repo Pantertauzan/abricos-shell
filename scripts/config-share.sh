@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Single-file user settings helper for Abricos (~/.config/abricos/config.json).
+# Single-file user settings helper for Abricos - Wayfire (~/.config/abricos/wayfire/config.json).
 # Manages one-time legacy migration, portable export for sharing, and safe import.
 #
 # Usage:
@@ -17,7 +17,7 @@ default_config_path() {
   if [[ -n "${ABRICOS_CONFIG:-}" ]]; then
     printf '%s\n' "$ABRICOS_CONFIG"
   else
-    printf '%s/abricos/config.json\n' "${XDG_CONFIG_HOME:-$HOME/.config}"
+    printf '%s/abricos/wayfire/config.json\n' "${XDG_CONFIG_HOME:-$HOME/.config}"
   fi
 }
 

@@ -5,16 +5,11 @@ import Quickshell
 import Quickshell.Wayland
 import "ConfigDefaults.js" as Defaults
 
-// Persisted bottom App Dock state: pinned desktop entries, visibility mode (off | start | always), flush geometry,
-// and smart ToplevelManager matching (focus existing window/workspace on click, new instance with Ctrl).
+// Pinned top-taskbar apps and smart ToplevelManager grouping/activation for Wayfire.
 Singleton {
     id: root
 
-    readonly property string mode: {
-        const m = String(ConfigService.options.dockMode ?? "start").trim().toLowerCase();
-        return (m === "off" || m === "always" || m === "start") ? m : "start";
-    }
-    readonly property int iconSize: Math.max(36, Math.min(64, Math.round(Number(ConfigService.options.dockIconSize) || 48)))
+    property int _winRev: 0
 
     readonly property var appIds: {
         const raw = Defaults.toPlain(ConfigService.options.dockApps || []);
@@ -49,16 +44,76 @@ Singleton {
     }
 
     readonly property bool hasApps: entries.length > 0
-    readonly property bool active: mode !== "off" && hasApps
 
-    readonly property int tileSize: Math.round(iconSize * Theme.fontScale)
-    readonly property int pillPad: Math.round(10 * Theme.fontScale)
-    readonly property int tileGap: Math.round(10 * Theme.fontScale)
-    readonly property int bottomMargin: 0
-    readonly property int pillWidth: hasApps
-        ? entries.length * tileSize + Math.max(0, entries.length - 1) * tileGap + pillPad * 2 : 0
-    readonly property int pillHeight: hasApps ? tileSize + pillPad * 2 : 0
-    readonly property int reservedBottom: active ? pillHeight + Math.round(6 * Theme.fontScale) : 0
+    // Pinned entries first in exact order, followed by open unpinned windows grouped by app.
+    readonly property var taskbarItems: {
+        void root._winRev;
+        const active = ToplevelManager.activeToplevel;
+        const pinned = root.entries;
+        const items = [];
+        const claimed = [];
+
+        for (let i = 0; i < pinned.length; i++) {
+            const entry = pinned[i];
+            const key = root.entryKey(entry);
+            const matches = root.matchingToplevels(entry);
+            for (let m = 0; m < matches.length; m++) {
+                if (claimed.indexOf(matches[m]) < 0)
+                    claimed.push(matches[m]);
+            }
+            const first = matches.length > 0 ? matches[0] : null;
+            const focused = matches.some(t => t && (t.activated || t === active));
+            items.push({
+                key: key,
+                entry: entry,
+                appId: String(first?.appId ?? entry.id ?? ""),
+                title: String(entry.name || first?.title || first?.appId || ""),
+                iconSource: AppService.iconSource(entry),
+                pinned: true,
+                runningCount: matches.length,
+                isFocused: focused,
+                toplevels: matches
+            });
+        }
+
+        const tops = ToplevelManager.toplevels?.values ?? [];
+        const groups = [];
+        const groupIdx = Object.create(null);
+        for (let j = 0; j < tops.length; j++) {
+            const top = tops[j];
+            if (!top || claimed.indexOf(top) >= 0) continue;
+            const resolved = root._resolveEntryForToplevel(top);
+            const rawAppId = String(top.appId ?? "").trim();
+            const gKey = resolved
+                ? ("entry:" + root.entryKey(resolved))
+                : (rawAppId !== "" ? ("id:" + root.normalizeId(rawAppId)) : ("win:" + j));
+            let g;
+            if (groupIdx[gKey] !== undefined) {
+                g = groups[groupIdx[gKey]];
+            } else {
+                const icon = resolved ? AppService.iconSource(resolved) : root._fallbackIconForAppId(rawAppId);
+                g = {
+                    key: resolved ? root.entryKey(resolved) : (root.normalizeId(rawAppId) || gKey),
+                    entry: resolved,
+                    appId: rawAppId,
+                    title: resolved ? String(resolved.name || top.title || rawAppId) : String(top.title || rawAppId || "Window"),
+                    iconSource: icon,
+                    pinned: false,
+                    runningCount: 0,
+                    isFocused: false,
+                    toplevels: []
+                };
+                groupIdx[gKey] = groups.length;
+                groups.push(g);
+            }
+            g.toplevels.push(top);
+            g.runningCount = g.toplevels.length;
+            if (top.activated || top === active)
+                g.isFocused = true;
+        }
+
+        return items.concat(groups);
+    }
 
     function normalizeId(raw) {
         return String(raw ?? "").trim().replace(/\.desktop$/i, "").toLowerCase();
@@ -70,27 +125,9 @@ Singleton {
         return id !== "" ? id : root.normalizeId(entry.name);
     }
 
-    function shownOnScreen(screenName) {
-        if (!root.active || !screenName) return false;
-        if (root.mode === "always") return true;
-        if (PopupService.isOpen(PopupService.makeId("start", screenName))) return true;
-        return !MangoService.hasWindowsOnMonitor(screenName);
-    }
-
     function isPinned(entry) {
         const k = root.entryKey(entry);
         return k !== "" && root.appIds.indexOf(k) >= 0;
-    }
-
-    function setMode(m) {
-        const clean = (m === "off" || m === "always" || m === "start") ? m : "start";
-        ConfigService.set("dockMode", clean);
-        ConfigService.saveNow();
-    }
-
-    function setIconSize(sz) {
-        const clamped = Math.max(36, Math.min(64, Math.round(Number(sz) || 48)));
-        ConfigService.set("dockIconSize", clamped);
     }
 
     function _commitIds(next) {
@@ -178,7 +215,83 @@ Singleton {
         return { id, idShort, idShortClean, wmClass, exec, execStem, flatpakId, nameClean };
     }
 
+    function _matchTier(tok, key, top) {
+        const appId = String(top?.appId ?? "").trim().toLowerCase();
+        if (appId === "") return 0;
+        const dot = appId.lastIndexOf(".");
+        const appShort = dot >= 0 ? appId.slice(dot + 1) : appId;
+        const appClean = root._cleanAlnum(appShort);
+
+        if ((tok.id !== "" && appId === tok.id)
+            || (tok.wmClass !== "" && appId === tok.wmClass)
+            || (tok.exec !== "" && appId === tok.exec)
+            || (tok.flatpakId !== "" && appId === tok.flatpakId)) {
+            return 1;
+        }
+        if (typeof DesktopEntries.heuristicLookup === "function") {
+            try {
+                const found = DesktopEntries.heuristicLookup(top.appId);
+                if (found && root.entryKey(found) === key)
+                    return 1;
+            } catch (e) {}
+        }
+        if ((tok.id !== "" && appShort === tok.id)
+            || (tok.idShort !== "" && appShort === tok.idShort)
+            || (tok.wmClass !== "" && appShort === tok.wmClass)
+            || (tok.exec !== "" && (appShort === tok.exec || appShort === tok.execStem))
+            || (tok.execStem !== "" && appShort === tok.execStem)
+            || (tok.id !== "" && tok.id.endsWith("." + appId))
+            || (tok.nameClean.length >= 3 && appClean === tok.nameClean)
+            || (tok.idShortClean.length >= 3 && appClean === tok.idShortClean)) {
+            return 2;
+        }
+        if (appId.length >= 3
+            && ((tok.exec !== "" && appId.startsWith(tok.exec + "-"))
+                || (tok.idShort !== "" && appId.startsWith(tok.idShort + "-")))) {
+            return 3;
+        }
+        return 0;
+    }
+
+    function _resolveEntryForToplevel(top) {
+        if (!top) return null;
+        const raw = String(top.appId ?? "").trim();
+        if (raw === "") return null;
+        if (typeof DesktopEntries.heuristicLookup === "function") {
+            try {
+                const found = DesktopEntries.heuristicLookup(raw);
+                if (found && root.entryKey(found) !== "")
+                    return found;
+            } catch (e) {}
+        }
+        const apps = AppService.apps;
+        let tier2 = null;
+        let tier3 = null;
+        for (let i = 0; i < apps.length; i++) {
+            const e = apps[i];
+            const tier = root._matchTier(root._entryTokens(e), root.entryKey(e), top);
+            if (tier === 1) return e;
+            if (tier === 2 && !tier2) tier2 = e;
+            else if (tier === 3 && !tier3) tier3 = e;
+        }
+        return tier2 || tier3;
+    }
+
+    function _fallbackIconForAppId(rawAppId) {
+        const s = String(rawAppId ?? "").trim();
+        if (s === "") return "";
+        const direct = Quickshell.iconPath(s, true);
+        if (direct !== "") return direct;
+        const lower = s.toLowerCase();
+        if (lower !== s) {
+            const low = Quickshell.iconPath(lower, true);
+            if (low !== "") return low;
+        }
+        return "";
+    }
+
     function matchingToplevels(entry) {
+        void root._winRev;
         if (!entry) return [];
         const model = ToplevelManager.toplevels;
         const tops = model ? (model.values ?? []) : [];
@@ -190,44 +303,10 @@ Singleton {
         for (let i = 0; i < tops.length; i++) {
             const top = tops[i];
             if (!top) continue;
-            const appId = String(top.appId ?? "").trim().toLowerCase();
-            if (appId === "") continue;
-            const dot = appId.lastIndexOf(".");
-            const appShort = dot >= 0 ? appId.slice(dot + 1) : appId;
-            const appClean = root._cleanAlnum(appShort);
-
-            let exact = false;
-            if ((tok.id !== "" && appId === tok.id)
-                || (tok.wmClass !== "" && appId === tok.wmClass)
-                || (tok.exec !== "" && appId === tok.exec)
-                || (tok.flatpakId !== "" && appId === tok.flatpakId)) {
-                exact = true;
-            } else if (typeof DesktopEntries.heuristicLookup === "function") {
-                try {
-                    const found = DesktopEntries.heuristicLookup(top.appId);
-                    if (found && root.entryKey(found) === key) exact = true;
-                } catch (e) {}
-            }
-            if (exact) { t1.push(top); continue; }
-
-            let near = false;
-            if ((tok.id !== "" && appShort === tok.id)
-                || (tok.idShort !== "" && appShort === tok.idShort)
-                || (tok.wmClass !== "" && appShort === tok.wmClass)
-                || (tok.exec !== "" && (appShort === tok.exec || appShort === tok.execStem))
-                || (tok.execStem !== "" && appShort === tok.execStem)
-                || (tok.id !== "" && tok.id.endsWith("." + appId))
-                || (tok.nameClean.length >= 3 && appClean === tok.nameClean)
-                || (tok.idShortClean.length >= 3 && appClean === tok.idShortClean)) {
-                near = true;
-            }
-            if (near) { t2.push(top); continue; }
-
-            if (appId.length >= 3
-                && ((tok.exec !== "" && appId.startsWith(tok.exec + "-"))
-                    || (tok.idShort !== "" && appId.startsWith(tok.idShort + "-")))) {
-                t3.push(top);
-            }
+            const tier = root._matchTier(tok, key, top);
+            if (tier === 1) t1.push(top);
+            else if (tier === 2) t2.push(top);
+            else if (tier === 3) t3.push(top);
         }
         return t1.length > 0 ? t1 : (t2.length > 0 ? t2 : t3);
     }
@@ -237,38 +316,54 @@ Singleton {
     }
 
     function isFocused(entry) {
+        void root._winRev;
         const active = ToplevelManager.activeToplevel;
         if (!active || !entry) return false;
         const matches = root.matchingToplevels(entry);
         return matches.indexOf(active) >= 0;
     }
 
-    function activateOrLaunch(entry, forceNew) {
-        if (!entry) return;
-        if (!forceNew) {
-            const matches = root.matchingToplevels(entry);
-            if (matches.length > 0) {
-                const active = ToplevelManager.activeToplevel;
-                const curIdx = matches.findIndex(t => t.activated || t === active);
-                const target = (curIdx >= 0 && matches.length > 1)
-                    ? matches[(curIdx + 1) % matches.length]
-                    : matches[0];
-                if (target && typeof target.activate === "function") {
-                    target.activate();
-                    PopupService.close();
-                    return;
-                }
-            }
+    function activateOrLaunch(itemOrEntry, forceNew, allowMinimize) {
+        if (!itemOrEntry) return;
+        const isItem = (typeof itemOrEntry === "object" && Array.isArray(itemOrEntry.toplevels));
+        const entry = isItem ? (itemOrEntry.entry ?? null) : itemOrEntry;
+        if (forceNew) {
+            if (entry) AppService.launch(entry);
+            PopupService.close();
+            return;
         }
-        AppService.launch(entry);
-        PopupService.close();
+        const matches = isItem
+            ? itemOrEntry.toplevels.filter(t => !!t)
+            : root.matchingToplevels(entry);
+        if (matches.length > 0) {
+            const active = ToplevelManager.activeToplevel;
+            const curIdx = matches.findIndex(t => t && (t.activated || t === active));
+            if (matches.length === 1 && curIdx === 0 && !matches[0].minimized && allowMinimize) {
+                matches[0].minimized = true;
+                return;
+            }
+            const target = (curIdx >= 0 && matches.length > 1)
+                ? matches[(curIdx + 1) % matches.length]
+                : matches[0];
+            if (target.minimized)
+                target.minimized = false;
+            if (typeof target.activate === "function")
+                target.activate();
+            PopupService.close();
+            return;
+        }
+        if (entry) {
+            AppService.launch(entry);
+            PopupService.close();
+        }
     }
 
-    function activateSlot(slot) {
+    function activateSlot(slot, forceNew) {
         const idx = Math.floor(Number(slot)) - 1;
-        if (!isFinite(idx) || idx < 0 || idx >= root.entries.length)
+        const items = root.taskbarItems;
+        if (!isFinite(idx) || idx < 0 || idx >= items.length)
             return false;
-        root.activateOrLaunch(root.entries[idx], false);
+        root.activateOrLaunch(items[idx], !!forceNew, false);
         return true;
     }
 
@@ -276,5 +371,30 @@ Singleton {
         if (!entry) return;
         AppService.launch(entry);
         PopupService.close();
+    }
+
+    Connections {
+        target: ToplevelManager
+        function onActiveToplevelChanged() { root._winRev++; }
+    }
+
+    Connections {
+        target: ToplevelManager.toplevels
+        function onValuesChanged() { root._winRev++; }
+    }
+
+    Instantiator {
+        model: ToplevelManager.toplevels
+        onObjectAdded: root._winRev++
+        onObjectRemoved: root._winRev++
+        delegate: Connections {
+            required property var modelData
+            target: modelData ?? null
+            function onAppIdChanged() { root._winRev++; }
+            function onTitleChanged() { root._winRev++; }
+            function onActivatedChanged() { root._winRev++; }
+            function onMinimizedChanged() { root._winRev++; }
+            function onClosed() { root._winRev++; }
+        }
     }
 }

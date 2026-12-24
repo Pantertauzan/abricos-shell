@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import "../../services"
 import "../../components"
 
-// Start Menu Dock page: visibility mode (Hidden / Smart / Always), icon size, pinned strip, and app search.
+// Start Menu Apps page: pinned apps strip and searchable program list for pinning to the top taskbar.
 Flickable {
     id: root
 
@@ -11,10 +11,6 @@ Flickable {
     property string query: ""
     property int selected: 0
 
-    readonly property var modeIds: ["off", "start", "always"]
-    readonly property var modeLabels: ["Hidden", "Smart", "Always"]
-    readonly property string modeBadge: DockService.mode === "off" ? "Hidden"
-                                      : DockService.mode === "always" ? "Always" : "Smart"
     readonly property var searchResults: root.active ? AppService.search(root.query, 60) : []
     readonly property int rowH: Math.round(38 * Theme.fontScale)
 
@@ -40,35 +36,12 @@ Flickable {
         width: root.width
         spacing: Theme.menuSpacing
 
-        SectionBar { title: "App Dock"; badge: root.modeBadge }
-
-        MenuCard {
-            RowLayout {
-                Layout.fillWidth: true
-                StyledText { text: "Dock visibility"; Layout.fillWidth: true }
-                StyledText {
-                    dim: true; font.pixelSize: Theme.menuFontSizeSmall
-                    text: DockService.mode === "off" ? "Always hidden"
-                        : DockService.mode === "always" ? "Always visible" : "Empty desktop / Start Menu"
-                }
-            }
-
-            TabStrip {
-                model: root.modeLabels
-                currentIndex: Math.max(0, root.modeIds.indexOf(DockService.mode))
-                onSelected: idx => DockService.setMode(root.modeIds[idx])
-            }
-
-            SliderRow {
-                label: "Icon size"
-                from: 36; to: 64; stepSize: 2
-                formatter: v => Math.round(v) + " px"
-                value: DockService.iconSize
-                onMoved: v => DockService.setIconSize(v)
-            }
+        SectionBar {
+            title: "Pinned Apps"
+            badge: DockService.entries.length + " pinned"
         }
 
-        DockPinnedStrip {}
+        PinnedAppsStrip {}
 
         MenuCard {
             SearchField {

@@ -12,15 +12,53 @@ Singleton {
 
     readonly property string stateDir: Quickshell.env("ABRICOS_GREETER_STATE") || "/var/lib/abricos-greeter"
     readonly property string sharedConfigPath: stateDir + "/theme.json"
-    readonly property string previewConfigPath: {
-        const explicit = String(Quickshell.env("ABRICOS_CONFIG") || "").trim();
-        if (explicit !== "") return explicit;
+    readonly property string _xdgConfigBase: {
         const xdg = String(Quickshell.env("XDG_CONFIG_HOME") || "").trim().replace(/\/+$/, "");
-        if (xdg !== "") return xdg + "/abricos/config.json";
+        if (xdg !== "") return xdg;
         const home = String(Quickshell.env("HOME") || "").trim().replace(/\/+$/, "");
-        if (home !== "") return home + "/.config/abricos/config.json";
-        return Quickshell.shellPath("../config.json");
+        if (home !== "") return home + "/.config";
+        return "";
     }
+    readonly property var _previewConfigCandidates: {
+        const list = [];
+        const pushUnique = p => {
+            const s = String(p || "").trim();
+            if (s !== "" && list.indexOf(s) < 0)
+                list.push(s);
+        };
+
+        pushUnique(Quickshell.env("ABRICOS_CONFIG"));
+
+        const xdg = root._xdgConfigBase;
+        const envVariant = String(Quickshell.env("ABRICOS_VARIANT") || "").trim().toLowerCase();
+        if (xdg !== "" && /^[a-z0-9_-]+$/.test(envVariant))
+            pushUnique(xdg + "/abricos/" + envVariant + "/config.json");
+
+        // Normalize . and .. segments so unnormalized shellPath("..") still yields the shell dir name.
+        const rawShell = String(Quickshell.shellPath("..") || "").replace(/^file:\/\//, "");
+        const normParts = [];
+        for (const seg of rawShell.split("/")) {
+            if (seg === "" || seg === ".") continue;
+            if (seg === "..") normParts.pop();
+            else normParts.push(seg);
+        }
+        const dirName = normParts.length > 0 ? normParts[normParts.length - 1].toLowerCase() : "";
+        const dirVariant = dirName === "abricos-wayfire" ? "wayfire"
+            : (dirName === "abricos-mango" ? "mango" : "");
+        if (xdg !== "" && dirVariant !== "")
+            pushUnique(xdg + "/abricos/" + dirVariant + "/config.json");
+
+        if (xdg !== "") {
+            pushUnique(xdg + "/abricos/wayfire/config.json");
+            pushUnique(xdg + "/abricos/mango/config.json");
+            pushUnique(xdg + "/abricos/config.json");
+        }
+        pushUnique(Quickshell.shellPath("../config.json"));
+        return list;
+    }
+    readonly property string previewConfigPath: (root._previewIndex >= 0 && root._previewIndex < root._previewConfigCandidates.length)
+        ? root._previewConfigCandidates[root._previewIndex]
+        : (root._previewConfigCandidates.length > 0 ? root._previewConfigCandidates[0] : "")
 
     // Raw parsed theme values (safe defaults = Nord Frost)
     property string themePreset: "Nord Frost"
@@ -219,6 +257,8 @@ Singleton {
     }
 
     property bool _usePreview: false
+    property int _previewIndex: 0
+    property bool _previewExhausted: false
 
     FileView {
         id: sharedFile
@@ -232,8 +272,16 @@ Singleton {
     // Fallback for local preview (`abricos greeter-preview`) when /var/lib/abricos-greeter isn't set up.
     FileView {
         id: previewFile
-        path: root._usePreview ? root.previewConfigPath : ""
+        path: (root._usePreview && !root._previewExhausted) ? root.previewConfigPath : ""
         printErrors: false
         onLoaded: root._parse(previewFile.text(), Quickshell.shellPath(".."))
+        onLoadFailed: {
+            if (!root._usePreview || root._previewExhausted)
+                return;
+            if (root._previewIndex + 1 < root._previewConfigCandidates.length)
+                root._previewIndex += 1;
+            else
+                root._previewExhausted = true;
+        }
     }
 }

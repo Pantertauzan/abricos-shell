@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import "../../services"
 import "../../components"
 
-// Horizontal pinned-programs strip inside StartDockPage with left/right reorder and unpin buttons.
+// Horizontal pinned-programs strip inside StartAppsPage with slot numbers (1..9), reorder, and unpin buttons.
 MenuCard {
     id: root
 
@@ -47,7 +47,7 @@ MenuCard {
         dim: true
         wrapMode: Text.WordWrap
         font.pixelSize: Theme.menuFontSizeSmall
-        text: "No apps pinned yet. Select programs below to add them to the bottom dock."
+        text: "No apps pinned yet. Select programs below to pin them to the top bar (Super+1..9 to open/focus, Super+Shift+1..9 for a new window)."
     }
 
     ListView {
@@ -100,6 +100,15 @@ MenuCard {
                 id: chipRow
                 anchors.centerIn: parent
                 spacing: Math.round(4 * Theme.fontScale)
+
+                StyledText {
+                    visible: chip.index < 9
+                    text: String(chip.index + 1)
+                    color: Theme.textFaint
+                    font.pixelSize: Math.max(9, Theme.menuFontSizeSmall - 2)
+                    font.weight: Font.DemiBold
+                    Layout.alignment: Qt.AlignVCenter
+                }
 
                 Item {
                     id: chipIconBox

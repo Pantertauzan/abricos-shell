@@ -17,7 +17,7 @@ Singleton {
     property string _userHost: ""
     property string _os: "Linux"
     property string _kernel: ""
-    property string _wm: "MangoWM"
+    property string _wm: "Wayfire"
     property string _packages: ""
     property string _uptime: ""
     property bool _staticLoaded: false
@@ -76,10 +76,11 @@ Singleton {
             "os=\"$(. /etc/os-release 2>/dev/null && printf '%s' \"${PRETTY_NAME:-$NAME}\")\"; " +
             "printf 'OS=%s\\n' \"${os:-Linux}\"; " +
             "printf 'KERNEL=%s\\n' \"$(uname -r 2>/dev/null || true)\"; " +
-            "wm='MangoWM'; " +
-            "if command -v mmsg >/dev/null 2>&1; then " +
-            "  v=\"$(run_to 1 mmsg get version 2>/dev/null | sed -n 's/.*\"version\"[[:space:]]*:[[:space:]]*\"\\([^\"]*\\)\".*/\\1/p' | head -n1)\"; " +
-            "  [ -n \"$v\" ] && wm=\"MangoWM $v\"; " +
+            "wm=\"${XDG_CURRENT_DESKTOP:-Wayfire}\"; " +
+            "case \"$wm\" in *[Ww][Aa][Yy][Ff][Ii][Rr][Ee]*|'') wm='Wayfire';; esac; " +
+            "if command -v wayfire >/dev/null 2>&1; then " +
+            "  v=\"$(run_to 1 wayfire --version 2>/dev/null | head -n1 | grep -oE '[0-9]+\\.[0-9]+(\\.[0-9]+)?' | head -n1)\"; " +
+            "  [ -n \"$v\" ] && wm=\"Wayfire $v\"; " +
             "fi; " +
             "printf 'WM=%s\\n' \"$wm\"; " +
             "pkgs=''; " +

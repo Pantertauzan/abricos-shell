@@ -5,38 +5,44 @@ import Quickshell
 import Quickshell.Io
 import "ConfigDefaults.js" as Defaults
 
-// Customizable MangoWM shell keybinds synced to ~/.config/mango/cfg/abricos-quickshell.conf
-// and persisted in config.json (automatically included in `abricos export` / `abricos import`).
+// Customizable Wayfire shell keybinds synced to ~/.config/wayfire/wayfire.ini
+// and persisted in config.json (automatically included in `abricos-wayfire export` / `import`).
 Singleton {
     id: root
 
     readonly property var actions: [
-        { id: "start",         label: "Start Menu",          cmd: "abricos ipc call bar toggleMenu start",         defaultBind: "SUPER+Super_L" },
-        { id: "launcher",      label: "App Launcher",        cmd: "abricos ipc call bar toggleMenu launcher",      defaultBind: "SUPER+d" },
-        { id: "quickSettings", label: "Quick Settings",      cmd: "abricos ipc call bar toggleMenu quickSettings", defaultBind: "SUPER+a" },
-        { id: "audioControl",  label: "Audio Control",       cmd: "abricos ipc call bar toggleAudio",              defaultBind: "SUPER+CTRL+v" },
-        { id: "settings",      label: "Bar Settings",        cmd: "abricos ipc call bar toggleMenu settings",      defaultBind: "SUPER+Escape" },
-        { id: "clipboard",     label: "Clipboard History",   cmd: "abricos ipc call bar toggleMenu clipboard",     defaultBind: "SUPER+v" },
-        { id: "notifications", label: "Notifications",       cmd: "abricos ipc call bar toggleMenu notifications", defaultBind: "SUPER+h" },
-        { id: "power",         label: "Power Overlay",       cmd: "abricos ipc call bar togglePower",              defaultBind: "SUPER+p" },
-        { id: "screenshot",    label: "Region Screenshot",   cmd: "abricos screenshot",                            defaultBind: "SUPER+SHIFT+s" },
-        { id: "nextWorkspace", label: "Next Workspace",      cmd: "abricos ipc call bar nextWorkspace",            defaultBind: "SUPER+Tab" },
-        { id: "prevWorkspace", label: "Previous Workspace",  cmd: "abricos ipc call bar prevWorkspace",            defaultBind: "SUPER+SHIFT+Tab" },
-        { id: "dock1",         label: "Dock App 1",          cmd: "abricos ipc call bar launchDock 1",             defaultBind: "CTRL+SHIFT+1" },
-        { id: "dock2",         label: "Dock App 2",          cmd: "abricos ipc call bar launchDock 2",             defaultBind: "CTRL+SHIFT+2" },
-        { id: "dock3",         label: "Dock App 3",          cmd: "abricos ipc call bar launchDock 3",             defaultBind: "CTRL+SHIFT+3" },
-        { id: "dock4",         label: "Dock App 4",          cmd: "abricos ipc call bar launchDock 4",             defaultBind: "CTRL+SHIFT+4" },
-        { id: "dock5",         label: "Dock App 5",          cmd: "abricos ipc call bar launchDock 5",             defaultBind: "CTRL+SHIFT+5" },
-        { id: "dock6",         label: "Dock App 6",          cmd: "abricos ipc call bar launchDock 6",             defaultBind: "CTRL+SHIFT+6" },
-        { id: "dock7",         label: "Dock App 7",          cmd: "abricos ipc call bar launchDock 7",             defaultBind: "CTRL+SHIFT+7" },
-        { id: "dock8",         label: "Dock App 8",          cmd: "abricos ipc call bar launchDock 8",             defaultBind: "CTRL+SHIFT+8" },
-        { id: "dock9",         label: "Dock App 9",          cmd: "abricos ipc call bar launchDock 9",             defaultBind: "CTRL+SHIFT+9" }
+        { id: "start",         label: "Start Menu",          cmd: "abricos-wayfire ipc call bar toggleMenu start",         defaultBind: "SUPER+Super_L" },
+        { id: "launcher",      label: "App Launcher",        cmd: "abricos-wayfire ipc call bar toggleMenu launcher",      defaultBind: "SUPER+d" },
+        { id: "quickSettings", label: "Quick Settings",      cmd: "abricos-wayfire ipc call bar toggleMenu quickSettings", defaultBind: "SUPER+a" },
+        { id: "audioControl",  label: "Audio Control",       cmd: "abricos-wayfire ipc call bar toggleAudio",              defaultBind: "SUPER+CTRL+v" },
+        { id: "settings",      label: "Bar Settings",        cmd: "abricos-wayfire ipc call bar toggleMenu settings",      defaultBind: "SUPER+Escape" },
+        { id: "clipboard",     label: "Clipboard History",   cmd: "abricos-wayfire ipc call bar toggleMenu clipboard",     defaultBind: "SUPER+v" },
+        { id: "notifications", label: "Notifications",       cmd: "abricos-wayfire ipc call bar toggleMenu notifications", defaultBind: "SUPER+h" },
+        { id: "power",         label: "Power Overlay",       cmd: "abricos-wayfire ipc call bar togglePower",              defaultBind: "SUPER+p" },
+        { id: "screenshot",    label: "Region Screenshot",   cmd: "abricos-wayfire screenshot",                            defaultBind: "SUPER+SHIFT+s" },
+        { id: "app1",          label: "App 1",               cmd: "abricos-wayfire ipc call bar launchApp 1",              defaultBind: "SUPER+1" },
+        { id: "app2",          label: "App 2",               cmd: "abricos-wayfire ipc call bar launchApp 2",              defaultBind: "SUPER+2" },
+        { id: "app3",          label: "App 3",               cmd: "abricos-wayfire ipc call bar launchApp 3",              defaultBind: "SUPER+3" },
+        { id: "app4",          label: "App 4",               cmd: "abricos-wayfire ipc call bar launchApp 4",              defaultBind: "SUPER+4" },
+        { id: "app5",          label: "App 5",               cmd: "abricos-wayfire ipc call bar launchApp 5",              defaultBind: "SUPER+5" },
+        { id: "app6",          label: "App 6",               cmd: "abricos-wayfire ipc call bar launchApp 6",              defaultBind: "SUPER+6" },
+        { id: "app7",          label: "App 7",               cmd: "abricos-wayfire ipc call bar launchApp 7",              defaultBind: "SUPER+7" },
+        { id: "app8",          label: "App 8",               cmd: "abricos-wayfire ipc call bar launchApp 8",              defaultBind: "SUPER+8" },
+        { id: "app9",          label: "App 9",               cmd: "abricos-wayfire ipc call bar launchApp 9",              defaultBind: "SUPER+9" },
+        { id: "appNew1",       label: "App 1 (New Window)",  cmd: "abricos-wayfire ipc call bar launchAppNew 1",           defaultBind: "SUPER+SHIFT+1" },
+        { id: "appNew2",       label: "App 2 (New Window)",  cmd: "abricos-wayfire ipc call bar launchAppNew 2",           defaultBind: "SUPER+SHIFT+2" },
+        { id: "appNew3",       label: "App 3 (New Window)",  cmd: "abricos-wayfire ipc call bar launchAppNew 3",           defaultBind: "SUPER+SHIFT+3" },
+        { id: "appNew4",       label: "App 4 (New Window)",  cmd: "abricos-wayfire ipc call bar launchAppNew 4",           defaultBind: "SUPER+SHIFT+4" },
+        { id: "appNew5",       label: "App 5 (New Window)",  cmd: "abricos-wayfire ipc call bar launchAppNew 5",           defaultBind: "SUPER+SHIFT+5" },
+        { id: "appNew6",       label: "App 6 (New Window)",  cmd: "abricos-wayfire ipc call bar launchAppNew 6",           defaultBind: "SUPER+SHIFT+6" },
+        { id: "appNew7",       label: "App 7 (New Window)",  cmd: "abricos-wayfire ipc call bar launchAppNew 7",           defaultBind: "SUPER+SHIFT+7" },
+        { id: "appNew8",       label: "App 8 (New Window)",  cmd: "abricos-wayfire ipc call bar launchAppNew 8",           defaultBind: "SUPER+SHIFT+8" },
+        { id: "appNew9",       label: "App 9 (New Window)",  cmd: "abricos-wayfire ipc call bar launchAppNew 9",           defaultBind: "SUPER+SHIFT+9" }
     ]
 
     readonly property var o: ConfigService.options
-    readonly property string scriptPath: Quickshell.shellPath("scripts/sync-mango-keybinds.sh")
+    readonly property string scriptPath: Quickshell.shellPath("scripts/sync-wayfire-keybinds.sh")
     readonly property var _bindsRef: o.keybinds
-    readonly property bool _superTabOn: !!o.superTabWorkspaceScroll
     readonly property string syncKey: JSON.stringify(root._buildEntries())
     readonly property bool hasCustom: {
         void root._bindsRef;
@@ -125,7 +131,7 @@ Singleton {
                 } else if (up === "SUPER" || up === "META" || up === "WIN") {
                     key = "Super_L";
                     mods.SUPER = true;
-                } else if (/^(?:[A-Za-z0-9_]+|code:[0-9]+)$/.test(tok)) {
+                } else if (/^(?:[A-Za-z0-9_]+|KEY_[A-Z0-9_]+)$/.test(tok)) {
                     key = tok;
                 } else {
                     return null;
@@ -278,8 +284,6 @@ Singleton {
         const out = [];
         for (let i = 0; i < root.actions.length; i++) {
             const a = root.actions[i];
-            if (!root._superTabOn && (a.id === "nextWorkspace" || a.id === "prevWorkspace"))
-                continue;
             const norm = root.normalizeCombo(root.currentBind(a.id));
             if (!norm) continue;
             const parts = norm.split("+");
@@ -288,6 +292,7 @@ Singleton {
             const isModTap = (parts.length === 1 && root._modKeys[key] === parts[0])
                           || (parts.length === 0 && !!root._modKeys[key]);
             out.push({
+                id: a.id,
                 mode: isModTap ? "bindr" : "bind",
                 mods: mods,
                 key: key,
@@ -327,7 +332,7 @@ Singleton {
         onExited: exitCode => {
             syncProc.command = [];
             if (exitCode === 0) root._lastApplied = root._pendingKey;
-            else console.warn("[KeybindService] sync-mango-keybinds.sh exited with code", exitCode);
+            else console.warn("[KeybindService] sync-wayfire-keybinds.sh exited with code", exitCode);
             if (root._rerun) { root._rerun = false; debounce.restart(); }
         }
     }

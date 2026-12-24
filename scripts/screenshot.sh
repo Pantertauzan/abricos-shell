@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Built-in Wayland screenshot helper for abricos-shell (MangoWM / wlroots).
+# Built-in Wayland screenshot helper for abricos-shell (Wayfire / wlroots).
 #
 # Dependencies (all in Arch official `extra` repo — no AUR required):
 #   grim         capture screen pixels
@@ -16,7 +16,7 @@
 #   copy    freeze screen, select area, copy to clipboard only (saves nothing to disk)
 #   full    capture the focused monitor, copy to clipboard + save
 #   all     capture all monitors, copy to clipboard + save
-#   window  capture the focused MangoWM window, copy to clipboard + save
+#   window  capture the focused Wayfire window, copy to clipboard + save
 #   edit    freeze screen, select area, open in satty/swappy if installed (else save + copy)
 #
 # Environment:
@@ -36,7 +36,7 @@ Modes:
   copy    Freeze screen, select area, copy to clipboard only (no file saved)
   full    Capture focused monitor, copy to clipboard + save PNG
   all     Capture all monitors, copy to clipboard + save PNG
-  window  Capture focused MangoWM window, copy to clipboard + save PNG
+  window  Capture focused Wayfire window, copy to clipboard + save PNG
   edit    Freeze screen, select area, annotate with satty/swappy (if installed)
 
 Pressing the screenshot hotkey again while selecting cancels cleanly.
@@ -214,23 +214,9 @@ start_freeze() {
     hyprpicker -r -z >/dev/null 2>&1 &
     freeze_pid=$!
     printf '%s\n' "$freeze_pid" >"$FREEZE_PID_FILE"
-    # Wait for hyprpicker's overlay layer to register before starting slurp so slurp
+    # Give hyprpicker's overlay layer a moment to register before starting slurp so slurp
     # maps on top and receives pointer drag + Escape first.
-    local layers="" i=0
-    if command -v mmsg >/dev/null 2>&1 && layers="$(mmsg get all-layers 2>/dev/null)"; then
-      while (( i < 24 )); do
-        kill -0 "$freeze_pid" 2>/dev/null || break
-        if grep -qi "hyprpicker" <<<"$layers"; then
-          sleep 0.04
-          break
-        fi
-        sleep 0.025
-        layers="$(mmsg get all-layers 2>/dev/null || true)"
-        i=$((i + 1))
-      done
-    else
-      sleep 0.2
-    fi
+    sleep 0.12
   elif command -v wayfreeze >/dev/null 2>&1; then
     local fifo_path="" q_fifo=""
     fifo_dir="$(mktemp -d "$RUNTIME_DIR/abricos-wayfreeze.XXXXXX")"
@@ -278,43 +264,61 @@ capture_region() {
   return 0
 }
 
-focused_output() {
-  command -v mmsg >/dev/null 2>&1 || return 0
-  local json=""
-  json="$(mmsg get all-monitors 2>/dev/null || true)"
-  [[ -n "$json" ]] || return 0
-  if command -v jq >/dev/null 2>&1; then
-    jq -r '.monitors[]? | select(.active == true) | .name // empty' <<<"$json" 2>/dev/null | head -n1 || true
-  elif command -v python3 >/dev/null 2>&1; then
-    python3 -c 'import json,sys
+wf_ipc_query() {
+  local method="$1"
+  [[ -n "${WAYFIRE_SOCKET:-}" && -S "${WAYFIRE_SOCKET:-}" ]] || return 0
+  command -v python3 >/dev/null 2>&1 || return 0
+  python3 - "$WAYFIRE_SOCKET" "$method" <<'PY' 2>/dev/null || true
+import json, socket, struct, sys
+
+sock_path, method = sys.argv[1], sys.argv[2]
 try:
-    d = json.load(sys.stdin)
-    for m in d.get("monitors", []):
-        if m.get("active") and m.get("name"):
-            print(m["name"])
-            break
+    payload = json.dumps({"method": method, "data": {}}).encode("utf-8")
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+        s.settimeout(1.0)
+        s.connect(sock_path)
+        s.sendall(struct.pack("<I", len(payload)) + payload)
+        def recv_exact(n):
+            buf = bytearray()
+            while len(buf) < n:
+                chunk = s.recv(n - len(buf))
+                if not chunk:
+                    return None
+                buf.extend(chunk)
+            return bytes(buf)
+        hdr = recv_exact(4)
+        if not hdr:
+            sys.exit(0)
+        (size,) = struct.unpack("<I", hdr)
+        if size <= 0 or size > 4 * 1024 * 1024:
+            sys.exit(0)
+        body = recv_exact(size)
+        if not body:
+            sys.exit(0)
+        resp = json.loads(body.decode("utf-8", errors="replace"))
+    if not isinstance(resp, dict):
+        sys.exit(0)
+    info = resp.get("info") if isinstance(resp.get("info"), dict) else resp
+    if method == "window-rules/get-focused-output":
+        name = info.get("name", "")
+        if isinstance(name, str) and name.strip():
+            print(name.strip())
+    elif method == "window-rules/get-focused-view":
+        geom = info.get("geometry") if isinstance(info.get("geometry"), dict) else info
+        x, y, w, h = geom.get("x"), geom.get("y"), geom.get("width"), geom.get("height")
+        if None not in (x, y, w, h) and int(w) > 0 and int(h) > 0:
+            print(f"{int(x)},{int(y)} {int(w)}x{int(h)}")
 except Exception:
-    pass' <<<"$json" 2>/dev/null || true
-  fi
+    pass
+PY
+}
+
+focused_output() {
+  wf_ipc_query "window-rules/get-focused-output"
 }
 
 focused_window_geometry() {
-  command -v mmsg >/dev/null 2>&1 || return 0
-  local json=""
-  json="$(mmsg get focusing-client 2>/dev/null || true)"
-  [[ -n "$json" ]] || return 0
-  if command -v jq >/dev/null 2>&1; then
-    jq -r 'select(.width != null and .height != null and .width > 0 and .height > 0) | "\(.x),\(.y) \(.width)x\(.height)"' <<<"$json" 2>/dev/null | head -n1 || true
-  elif command -v python3 >/dev/null 2>&1; then
-    python3 -c 'import json,sys
-try:
-    c = json.load(sys.stdin)
-    x, y, w, h = c.get("x"), c.get("y"), c.get("width"), c.get("height")
-    if None not in (x, y, w, h) and int(w) > 0 and int(h) > 0:
-        print(f"{int(x)},{int(y)} {int(w)}x{int(h)}")
-except Exception:
-    pass' <<<"$json" 2>/dev/null || true
-  fi
+  wf_ipc_query "window-rules/get-focused-view"
 }
 
 finish_saved() {
@@ -365,7 +369,7 @@ case "$mode" in
   window)
     require_cmd grim grim
     geom="$(focused_window_geometry || true)"
-    [[ -n "$geom" ]] || fail "No focused window found via mmsg."
+    [[ -n "$geom" ]] || fail "No focused window found via Wayfire IPC."
     file="$(next_save_path)"
     grim -g "$geom" "$file" || fail "grim failed to capture focused window."
     finish_saved "$file"

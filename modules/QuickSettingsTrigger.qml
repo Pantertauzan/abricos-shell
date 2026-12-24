@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import "../services"
 import "../components"
 
-// Windows-style right status icons cluster (USB, Clipboard, Bluetooth, Network, Volume, Battery).
+// Windows-style right status icons cluster (USB, Clipboard, Bluetooth, Network, Volume).
 // Clicking drops down the Quick Settings drawer; scrolling adjusts volume with OSD.
 Rectangle {
     id: root
@@ -66,13 +66,6 @@ Rectangle {
             name: root.volIcon
             size: Math.round(Theme.iconSize * 0.88)
             color: AudioService.muted ? Theme.urgent : (root.active ? Theme.accent : Theme.text)
-        }
-        ThemedIcon {
-            visible: BatteryService.available
-            name: BatteryService.icon
-            size: Math.round(Theme.iconSize * 0.92)
-            color: BatteryService.low && !BatteryService.charging ? Theme.urgent
-                 : BatteryService.charging ? Theme.badgeFill : Theme.text
         }
         Rectangle {
             visible: root.showNotifDot

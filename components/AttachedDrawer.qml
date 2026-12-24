@@ -27,13 +27,11 @@ PanelWindow {
     readonly property string menuId: menuName !== "" ? PopupService.makeId(menuName, screenName) : ""
     readonly property bool isOpen: PopupService.isOpen(menuId)
     readonly property real barBottom: Theme.barHeight
-    readonly property bool _dockCutout: popup.isOpen && !popup.dim && popup.screenName !== ""
-                                        && DockService.shownOnScreen(popup.screenName)
     readonly property real _ear: Theme.earRadius
     readonly property real _clampedWidth: stage.width > 0
         ? Math.min(popup.panelWidth, Math.max(220, stage.width - ((popup.edge === "center" || popup.edge === "anchor") ? Math.max(_ear * 2 + 12, 16) : _ear + 8)))
         : popup.panelWidth
-    readonly property real _bottomReserve: popup._dockCutout ? DockService.reservedBottom + 8 : Math.round(16 * Theme.scale)
+    readonly property real _bottomReserve: Math.round(16 * Theme.scale)
     readonly property real _availHeight: stage.height > 0 ? Math.max(120, stage.height - popup._bottomReserve) : 800
     readonly property real _targetMaxH: popup.maxHeight > 0 ? Math.min(popup.maxHeight, popup._availHeight) : popup._availHeight
 
@@ -65,13 +63,6 @@ PanelWindow {
 
     mask: Region {
         item: popup.isOpen ? catcher : null
-        Region {
-            x: popup._dockCutout ? Math.round((popup.width - DockService.pillWidth) / 2) - 4 : 0
-            y: popup._dockCutout ? Math.max(0, Math.round(popup.height - DockService.pillHeight) - 4) : 0
-            width: popup._dockCutout ? DockService.pillWidth + 8 : 0
-            height: popup._dockCutout ? DockService.pillHeight + 8 : 0
-            intersection: Intersection.Subtract
-        }
     }
 
     WlrLayershell.layer: WlrLayer.Overlay

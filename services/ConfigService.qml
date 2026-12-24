@@ -6,7 +6,7 @@ import Quickshell.Io
 import "config"
 import "ConfigDefaults.js" as Defaults
 
-// Single-file user settings in ~/.config/abricos/config.json (FileView + JsonAdapter).
+// Single-file user settings in ~/.config/abricos/wayfire/config.json (FileView + JsonAdapter).
 Singleton {
     id: root
 
@@ -45,7 +45,7 @@ Singleton {
     function statusBadgeShown(id) { return root.hasStatusIsland && Defaults.toPlain(adapter.statusItems ?? []).indexOf(id) >= 0; }
     function resetDefaults() {
         for (const key of Object.keys(Defaults.values)) adapter[key] = Defaults.clone(Defaults.values[key]);
-        adapter.statusItems = Defaults.defaultStatusItems(BrightnessService.available || BatteryService.available, BatteryService.available);
+        adapter.statusItems = Defaults.defaultStatusItems();
         saveTimer.restart();
     }
     function exportConfig(outPath, includePrivate) { root.saveNow(); share.exportShareable(outPath || "", !!includePrivate); }
@@ -95,7 +95,6 @@ Singleton {
             property int drawerRadius: Defaults.values.drawerRadius
             property int earRadius: Defaults.values.earRadius
             property int windowPadding: Defaults.values.windowPadding
-            property int tagRoundness: Defaults.values.tagRoundness
             property real fontScale: Defaults.values.fontScale
             property string fontFamily: Defaults.values.fontFamily
             property string themePreset: Defaults.values.themePreset
@@ -109,7 +108,6 @@ Singleton {
             property string colorUrgent: Defaults.values.colorUrgent
             property string colorCapsule: Defaults.values.colorCapsule
             property var customThemes: Defaults.clone(Defaults.values.customThemes)
-            property bool syncMangoBorders: Defaults.values.syncMangoBorders
             property string themeWallpaper: Defaults.values.themeWallpaper
             property string greeterMonitor: Defaults.values.greeterMonitor
             property bool greeterAutoLogin: Defaults.values.greeterAutoLogin
@@ -128,7 +126,6 @@ Singleton {
             property var monitorItems: Defaults.clone(Defaults.values.monitorItems)
             property var statusItems: Defaults.clone(Defaults.values.statusItems)
             property bool connectIslandItems: Defaults.values.connectIslandItems
-            property bool superTabWorkspaceScroll: Defaults.values.superTabWorkspaceScroll
             property int statsInterval: Defaults.values.statsInterval
             property string terminal: Defaults.values.terminal
             property bool notificationsEnabled: Defaults.values.notificationsEnabled
@@ -138,7 +135,6 @@ Singleton {
             property int notifRadius: Defaults.values.notifRadius
             property int notifMaxVisible: Defaults.values.notifMaxVisible
             property bool notifShowIcons: Defaults.values.notifShowIcons
-            property int tagCount: Defaults.values.tagCount
             property string clockFormat: Defaults.values.clockFormat
             property string dateLanguage: Defaults.values.dateLanguage
             property int windowTitleMaxWidth: Defaults.values.windowTitleMaxWidth
@@ -149,9 +145,7 @@ Singleton {
             property bool desktopWidgetsEnabled: Defaults.values.desktopWidgetsEnabled
             property bool desktopWidgetsLocked: Defaults.values.desktopWidgetsLocked
             property var desktopWidgets: Defaults.clone(Defaults.values.desktopWidgets)
-            property string dockMode: Defaults.values.dockMode
             property var dockApps: Defaults.clone(Defaults.values.dockApps)
-            property int dockIconSize: Defaults.values.dockIconSize
             property var keyboardLayouts: Defaults.clone(Defaults.values.keyboardLayouts)
             property bool liveAudio: Defaults.values.liveAudio
             property string audioBackend: Defaults.values.audioBackend

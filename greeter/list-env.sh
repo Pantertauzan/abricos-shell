@@ -17,8 +17,13 @@ json_escape() {
 }
 
 # Parse .desktop session files in /usr/share/wayland-sessions and /usr/local/share/wayland-sessions.
+declare -a wayfire_json=()
+declare -a mango_json=()
+declare -a other_json=()
 declare -a sess_json=()
 declare -A seen_sess=()
+has_wayfire=0
+has_mango=0
 
 scan_dir() {
   local dir="$1" stype="$2"
@@ -75,11 +80,16 @@ scan_dir() {
       "$(json_escape "$stype")" \
       "$(json_escape "$dname")" \
       "$(json_escape "$dnames")"
-    # Put MangoWM sessions at the front so Mango is the default choice.
-    if [[ "${id,,}" == *mango* || "${name,,}" == *mango* ]]; then
-      sess_json=("$item" "${sess_json[@]+"${sess_json[@]}"}")
+    # Keep Wayfire and MangoWM sessions ordered cleanly at the front.
+    local low_id="${id,,}" low_name="${name,,}" low_exec="${exec_cmd,,}"
+    if [[ "$low_id" == *wayfire* || "$low_name" == *wayfire* || "$low_exec" == *wayfire* ]]; then
+      has_wayfire=1
+      wayfire_json+=("$item")
+    elif [[ "$low_id" == *mango* || "$low_name" == *mango* || "$low_exec" == *mango* ]]; then
+      has_mango=1
+      mango_json+=("$item")
     else
-      sess_json+=("$item")
+      other_json+=("$item")
     fi
   done
 }
@@ -87,9 +97,25 @@ scan_dir() {
 scan_dir "/usr/share/wayland-sessions" "wayland"
 scan_dir "/usr/local/share/wayland-sessions" "wayland"
 
-# Ensure MangoWM is always selectable even if a distro didn't install mango.desktop.
+# Synthesize fallback entries when Wayfire or MangoWM is installed without a .desktop file.
+if (( ! has_wayfire )) && command -v wayfire >/dev/null 2>&1; then
+  wayfire_json+=('{"id":"wayfire","name":"Wayfire","exec":"wayfire","type":"wayland","desktop":"wayfire","desktopNames":"wayfire:wlroots"}')
+  has_wayfire=1
+fi
+if (( ! has_mango )) && command -v mango >/dev/null 2>&1; then
+  mango_json+=('{"id":"mango","name":"MangoWM","exec":"mango","type":"wayland","desktop":"mango","desktopNames":"mango:wlroots"}')
+  has_mango=1
+fi
+
+sess_json=(
+  "${wayfire_json[@]+"${wayfire_json[@]}"}"
+  "${mango_json[@]+"${mango_json[@]}"}"
+  "${other_json[@]+"${other_json[@]}"}"
+)
+
+# Keep a safe fallback entry if no sessions or compositors were discovered.
 if [[ ${#sess_json[@]} -eq 0 ]]; then
-  sess_json+=('{"id":"mango","name":"MangoWM","exec":"mango","type":"wayland","desktop":"mango","desktopNames":"mango:wlroots"}')
+  sess_json+=('{"id":"wayfire","name":"Wayfire","exec":"wayfire","type":"wayland","desktop":"wayfire","desktopNames":"wayfire:wlroots"}')
 fi
 
 # Discover human login accounts (UID 1000..65533 with an interactive login shell).

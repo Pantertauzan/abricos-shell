@@ -49,20 +49,25 @@ PanelWindow {
             onPressed: PopupService.close()
         }
 
-        // Left: Arch button (Bar Settings) + Workspace dots + System Tray
+        // Left: Arch button (Bar Settings) + System Tray + Active window title (Start Menu trigger)
         RowLayout {
+            id: leftRow
             anchors.left: parent.left
             anchors.leftMargin: Math.round(10 * Theme.scale)
             anchors.verticalCenter: parent.verticalCenter
             spacing: Math.round(8 * Theme.scale)
 
-            ArchButton { screenName: bar.screenName }
-            WorkspaceDots { screenName: bar.screenName }
-            TrayStrip { screenName: bar.screenName; barWindow: bar }
+            ArchButton { id: archBtn; screenName: bar.screenName }
+            TrayStrip { id: trayStrip; screenName: bar.screenName; barWindow: bar }
+            WindowTrigger {
+                screenName: bar.screenName
+                maxWidthOverride: Math.max(80, Math.round(taskbar.x - (archBtn.width + (trayStrip.visible ? trayStrip.width + leftRow.spacing : 0) + leftRow.anchors.leftMargin + leftRow.spacing + Math.round(16 * Theme.scale))))
+            }
         }
 
-        // Center: Active window title / Desktop (Start Menu trigger)
-        WindowTrigger {
+        // Center: Frameless Windows-style app taskbar (pinned + running apps)
+        TaskbarStrip {
+            id: taskbar
             anchors.centerIn: parent
             screenName: bar.screenName
         }

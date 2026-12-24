@@ -257,7 +257,7 @@ ColumnLayout {
                             }
                         }
 
-                        // Manual entry row (for shortcuts already grabbed by MangoWM)
+                        // Manual entry row (for shortcuts already grabbed by Wayfire)
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: Math.round(5 * Theme.fontScale)
@@ -357,7 +357,7 @@ ColumnLayout {
 
         StyledText {
             Layout.fillWidth: true
-            text: "Export saves settings, custom themes, and keybinds (pinned dock apps stay local)."
+            text: "Export saves settings, custom themes, and keybinds (pinned apps stay local)."
             dim: true
             font.pixelSize: Math.max(9, Theme.menuFontSizeSmall - 1)
             wrapMode: Text.WordWrap

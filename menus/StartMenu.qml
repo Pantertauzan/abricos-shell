@@ -6,11 +6,11 @@ import "start"
 
 // Centered Start Menu attached drawer.
 // Uses the Image-4 top horizontal icon+label tab bar with the exact mirrored legacy tab order:
-//   Dashboard | Wi-Fi | Sound | Bluetooth | Notifications | Display | Theme | Dock   [Power]
+//   Dashboard | Wi-Fi | Sound | Bluetooth | Notifications | Display | Theme | Apps   [Power]
 AttachedDrawer {
     id: root
 
-    readonly property var tabOrder: ["home", "wifi", "sound", "bluetooth", "notifications", "display", "theme", "dock"]
+    readonly property var tabOrder: ["home", "wifi", "sound", "bluetooth", "notifications", "display", "theme", "apps"]
     readonly property var navItems: [
         { id: "home",          label: "Dashboard",     icon: "dashboard" },
         { id: "wifi",          label: "Wi-Fi",         icon: "wifi" },
@@ -19,7 +19,7 @@ AttachedDrawer {
         { id: "notifications", label: "Notifications", icon: "bell", badgeDot: NotificationService.history.length > 0 },
         { id: "display",       label: "Display",       icon: "monitor" },
         { id: "theme",         label: "Theme",         icon: "paintbrush" },
-        { id: "dock",          label: "Dock",          icon: "dock" }
+        { id: "apps",          label: "Apps",          icon: "apps" }
     ]
 
     property string activeTab: PopupService.startTab || "home"
@@ -39,12 +39,13 @@ AttachedDrawer {
     bodyPad: Math.round(Theme.menuPadding * 0.9)
 
     function switchTab(tabId) {
-        if (tabId === root.activeTab) return;
+        const nextId = tabId === "dock" ? "apps" : tabId;
+        if (nextId === root.activeTab) return;
         const fromIdx = root.tabOrder.indexOf(root.activeTab);
-        const toIdx = root.tabOrder.indexOf(tabId);
+        const toIdx = root.tabOrder.indexOf(nextId);
         root._slideDir = (fromIdx >= 0 && toIdx >= 0) ? (toIdx > fromIdx ? 1 : -1) : 0;
-        root.activeTab = tabId;
-        PopupService.startTab = tabId;
+        root.activeTab = nextId;
+        PopupService.startTab = nextId;
     }
 
     function cycleTab(delta) {
@@ -72,7 +73,7 @@ AttachedDrawer {
     function _componentFor(tabId) {
         const map = {
             wifi: netComp, sound: audioComp, bluetooth: btComp, notifications: notifComp,
-            display: displayComp, theme: themeComp, dock: dockComp
+            display: displayComp, theme: themeComp, apps: appsComp, dock: appsComp
         };
         return map[tabId] ?? homeComp;
     }
@@ -105,7 +106,8 @@ AttachedDrawer {
         root._holding = on;
         if (on) {
             root._slideDir = 0; root._morphReady = false;
-            root.activeTab = root.tabOrder.indexOf(PopupService.startTab) >= 0 ? PopupService.startTab : "home";
+            const requested = PopupService.startTab === "dock" ? "apps" : PopupService.startTab;
+            root.activeTab = root.tabOrder.indexOf(requested) >= 0 ? requested : "home";
             SystemInfoService.refresh();
             root._syncTabHolds(true);
             Qt.callLater(() => { if (root && root.isOpen) root._morphReady = true; });
@@ -192,5 +194,5 @@ AttachedDrawer {
     Component { id: notifComp;   StartNotificationsPage {} }
     Component { id: displayComp; StartDisplayPage { currentScreenName: root.screenName } }
     Component { id: themeComp;   StartThemePage { active: root.isOpen || root.visible } }
-    Component { id: dockComp;    StartDockPage { active: root.isOpen || root.visible } }
+    Component { id: appsComp;    StartAppsPage { active: root.isOpen || root.visible } }
 }

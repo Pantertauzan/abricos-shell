@@ -3,26 +3,25 @@ import Quickshell
 import Quickshell.Io
 import "../services"
 
-// `abricos ipc call bar <function> [args]`
-// Default MangoWM binds:
-//   bindr=SUPER,Super_L,spawn,abricos ipc call bar toggleMenu start
-//   bind=SUPER,a,spawn,abricos ipc call bar toggleMenu quickSettings
-//   bind=SUPER+CTRL,v,spawn,abricos ipc call bar toggleAudio
-//   bind=SUPER,Escape,spawn,abricos ipc call bar toggleMenu settings
-//   bind=SUPER,d,spawn,abricos ipc call bar toggleMenu launcher
-//   bind=SUPER,v,spawn,abricos ipc call bar toggleMenu clipboard
-//   bind=SUPER,h,spawn,abricos ipc call bar toggleMenu notifications
-//   bind=SUPER,p,spawn,abricos ipc call bar togglePower
-//   bind=SUPER+SHIFT,s,spawn,abricos screenshot
-//   bind=SUPER,Tab,spawn,abricos ipc call bar nextWorkspace
-//   bind=SUPER+SHIFT,Tab,spawn,abricos ipc call bar prevWorkspace
-//   bind=CTRL+SHIFT,1..9,spawn,abricos ipc call bar launchDock 1..9
+// `abricos-wayfire ipc call bar <function> [args]`
+// Default Wayfire binds (synced to ~/.config/wayfire/wayfire.ini):
+//   <super>                    abricos-wayfire ipc call bar toggleMenu start
+//   <super> KEY_A              abricos-wayfire ipc call bar toggleMenu quickSettings
+//   <super> <ctrl> KEY_V       abricos-wayfire ipc call bar toggleAudio
+//   <super> KEY_ESC            abricos-wayfire ipc call bar toggleMenu settings
+//   <super> KEY_D              abricos-wayfire ipc call bar toggleMenu launcher
+//   <super> KEY_V              abricos-wayfire ipc call bar toggleMenu clipboard
+//   <super> KEY_H              abricos-wayfire ipc call bar toggleMenu notifications
+//   <super> KEY_P              abricos-wayfire ipc call bar togglePower
+//   <super> <shift> KEY_S      abricos-wayfire screenshot
+//   <super> KEY_1..KEY_9       abricos-wayfire ipc call bar launchApp 1..9
+//   <super> <shift> KEY_1..9   abricos-wayfire ipc call bar launchAppNew 1..9
 IpcHandler {
     target: "bar"
 
     function focusedScreen(): string {
         const screens = Array.from(Quickshell.screens ?? []);
-        const want = String(MangoService.focusedMonitor ?? "").trim();
+        const want = String(WindowService.focusedMonitor ?? "").trim();
         if (want !== "") {
             const exact = screens.find(s => s && s.name === want);
             if (exact) return exact.name;
@@ -52,10 +51,6 @@ IpcHandler {
             PopupService.quickSubview = "";
             PopupService.quickAudioOpen = true;
             PopupService.open(PopupService.makeId("quickSettings", scr));
-        } else if (key === "battery" || key === "brightness") {
-            PopupService.quickSubview = "";
-            PopupService.quickAudioOpen = false;
-            PopupService.toggle(PopupService.makeId("quickSettings", scr));
         } else if (key === "notifications") {
             PopupService.startTab = "notifications";
             PopupService.toggle(PopupService.makeId("start", scr));
@@ -88,19 +83,18 @@ IpcHandler {
         PopupService.toggle(PopupService.makeId("powerOverlay", focusedScreen()));
     }
 
-    function nextWorkspace(): void {
-        if (ConfigService.options.superTabWorkspaceScroll)
-            MangoService.cycleTag(focusedScreen(), 1);
+    function launchApp(slot: int): void {
+        if (DockService.activateSlot(slot, false))
+            PopupService.close();
     }
 
-    function prevWorkspace(): void {
-        if (ConfigService.options.superTabWorkspaceScroll)
-            MangoService.cycleTag(focusedScreen(), -1);
+    function launchAppNew(slot: int): void {
+        if (DockService.activateSlot(slot, true))
+            PopupService.close();
     }
 
     function launchDock(slot: int): void {
-        if (DockService.activateSlot(slot))
-            PopupService.close();
+        launchApp(slot);
     }
 
     function screenshot(mode: string): void {
@@ -121,8 +115,6 @@ IpcHandler {
         ConfigService.set("uiScale", Math.round(Math.max(0.5, Math.min(2.0, s)) * 100) / 100);
     }
 
-    function setPowerProfile(name: string): void { PowerProfileService.set(name); }
-    function cyclePowerProfile(): void { PowerProfileService.cycle(); }
     function toggleBluetooth(): void { BluetoothService.toggle(); }
 
     function volumeUp(): void {
@@ -136,14 +128,6 @@ IpcHandler {
     function toggleMute(): void {
         AudioService.toggleMute();
         OsdService.show("volume", focusedScreen());
-    }
-    function brightnessUp(): void {
-        BrightnessService.changeBrightness(0.05);
-        OsdService.show("brightness", focusedScreen());
-    }
-    function brightnessDown(): void {
-        BrightnessService.changeBrightness(-0.05);
-        OsdService.show("brightness", focusedScreen());
     }
 
     function clearNotifications(): void { NotificationService.clearAll(); }
