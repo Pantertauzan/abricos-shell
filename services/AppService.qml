@@ -74,8 +74,10 @@ Singleton {
         if (entry.runInTerminal && (entry.command?.length ?? 0) > 0) {
             const cfg = String(ConfigService.options.terminal ?? "").trim();
             Quickshell.execDetached(["sh", "-c", root._termLauncher, "_", cfg].concat(Array.from(entry.command)));
-        } else {
+        } else if (typeof entry.execute === "function") {
             entry.execute();
+        } else if ((entry.command?.length ?? 0) > 0) {
+            Quickshell.execDetached(Array.from(entry.command));
         }
     }
 

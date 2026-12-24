@@ -8,6 +8,7 @@ Item {
     id: root
 
     required property var modelData
+    required property int index
 
     readonly property string ico: String(root.modelData?.iconSource ?? "")
     readonly property int runningCount: Number(root.modelData?.runningCount ?? 0)
@@ -74,14 +75,11 @@ Item {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: mouse => {
-            if (!root.modelData) return;
             const forceNew = mouse.button === Qt.MiddleButton
                           || (mouse.modifiers & Qt.ControlModifier) !== 0
                           || (mouse.modifiers & Qt.ShiftModifier) !== 0;
-            if (forceNew)
-                DockService.activateOrLaunch(root.modelData, true, false);
-            else
-                DockService.activateOrLaunch(root.modelData, false, true);
+            if (!DockService.activateTaskbarIndex(root.index, forceNew, !forceNew) && root.modelData)
+                DockService.activateOrLaunch(root.modelData, forceNew, !forceNew);
         }
     }
 }

@@ -37,12 +37,13 @@ var values = {
     greeterAutoLogin: false,
     greeterDefaultUser: "",
 
-    // ── Borders ────────────────────────────────────────────────
+    // ── Borders & window titlebars ─────────────────────────────
     islandOpacity: 1.0,
     windowOpacity: 1.0,
     borderOpacity: 0.25,
     borderWidth: 1,
     compositorBlur: false,
+    syncWayfireTitlebars: true,
 
     // ── Animations ─────────────────────────────────────────────
     animationsEnabled: true,
@@ -64,7 +65,7 @@ var values = {
     notificationTimeout: 6000,
     notifPosition: "top-right",
     notifWidth: 380,
-    notifRadius: 16,
+    notifRadius: 12,
     notifMaxVisible: 5,
     notifShowIcons: true,
     clockFormat: "HH:mm dd/MM/yyyy",

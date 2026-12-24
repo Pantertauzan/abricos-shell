@@ -68,14 +68,13 @@ AttachedDrawer {
 
     function _playPageEnter() {
         pageEnterAnim.stop();
+        pageLoader.opacity = 1;
         if (!Theme.animEnabled || root._slideDir === 0) {
             pageLoader.slideX = 0;
-            pageLoader.opacity = 1;
             return;
         }
         const dist = Math.round(28 * Theme.fontScale);
         pageLoader.slideX = root._slideDir * dist;
-        pageLoader.opacity = 0;
         pageEnterAnim.restart();
     }
 
@@ -150,10 +149,10 @@ AttachedDrawer {
         onTriggered: root._subviewMorph = false
     }
 
-    ParallelAnimation {
+    NumberAnimation {
         id: pageEnterAnim
-        NumberAnimation { target: pageLoader; property: "slideX"; to: 0; duration: Theme.durNormal; easing.type: Theme.easing }
-        NumberAnimation { target: pageLoader; property: "opacity"; to: 1; duration: Theme.durNormal; easing.type: Theme.easing }
+        target: pageLoader; property: "slideX"; to: 0
+        duration: Theme.durNormal; easing.type: Theme.easing
     }
 
     Item {
@@ -221,151 +220,158 @@ AttachedDrawer {
                 }
             }
 
-            // 2×3 quick toggle grid
-            GridLayout {
+            // Joined 2×3 quick toggle grid + Volume slider card (square where boxes meet)
+            ColumnLayout {
                 Layout.fillWidth: true
-                columns: 2
-                columnSpacing: Math.round(8 * Theme.fontScale)
-                rowSpacing: Math.round(8 * Theme.fontScale)
+                spacing: Theme.joinedGap
 
-                QuickToggleTile {
-                    icon: NetworkService.wiredConnected ? "ethernet" : (NetworkService.wifiEnabled ? "wifi" : "wifi-off")
-                    title: "Wi-Fi"
-                    subtitle: NetworkService.wiredConnected ? "Ethernet"
-                            : !NetworkService.wifiEnabled ? "Off"
-                            : NetworkService.connected ? NetworkService.ssid : "On"
-                    active: NetworkService.wifiEnabled || NetworkService.wiredConnected
-                    hasChevron: true
-                    onToggled: NetworkService.toggleWifi()
-                    onMoreClicked: root.openSubview("wifi")
-                }
-
-                QuickToggleTile {
-                    icon: BluetoothService.enabled ? "bluetooth" : "bluetooth-off"
-                    title: "Bluetooth"
-                    subtitle: BluetoothService.blocked ? "Blocked"
-                            : !BluetoothService.available ? "Unavailable"
-                            : !BluetoothService.enabled ? "Off"
-                            : BluetoothService.connected ? BluetoothService.connectedName : "On"
-                    active: BluetoothService.enabled
-                    hasChevron: true
-                    tileEnabled: BluetoothService.available || BluetoothService.blocked
-                    onToggled: BluetoothService.toggle()
-                    onMoreClicked: root.openSubview("bluetooth")
-                }
-
-                QuickToggleTile {
-                    icon: "dnd"
-                    title: "Do Not Disturb"
-                    subtitle: NotificationService.dnd ? "On" : "Off"
-                    active: NotificationService.dnd
-                    onToggled: NotificationService.dnd = !NotificationService.dnd
-                }
-
-                QuickToggleTile {
-                    icon: "paintbrush"
-                    title: "Animations"
-                    subtitle: ConfigService.options.animationsEnabled ? "On" : "Off"
-                    active: ConfigService.options.animationsEnabled
-                    onToggled: ConfigService.set("animationsEnabled", !ConfigService.options.animationsEnabled)
-                }
-
-                QuickToggleTile {
-                    icon: "clipboard"
-                    title: "Clipboard"
-                    subtitle: ClipboardService.count > 0 ? (ClipboardService.count + " items") : "Empty"
-                    active: ClipboardService.count > 0
-                    hasChevron: true
-                    onToggled: root.openSubview("clipboard")
-                    onMoreClicked: root.openSubview("clipboard")
-                }
-
-                QuickToggleTile {
-                    icon: "camera"
-                    title: "Screenshot"
-                    subtitle: "Region"
-                    active: false
-                    onToggled: { root.close(); shotTimer.restart(); }
-                }
-            }
-
-            // Volume slider card (with inline expandable audio dropdown)
-            MenuCard {
-                pad: Math.round(Theme.menuPadding * 0.85)
-                spacing: Math.round(10 * Theme.fontScale)
-
-                ColumnLayout {
+                GridLayout {
                     Layout.fillWidth: true
-                    spacing: 0
+                    columns: 2
+                    columnSpacing: Theme.joinedGap
+                    rowSpacing: Theme.joinedGap
 
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: Math.round(8 * Theme.fontScale)
-                        ThemedIcon {
-                            name: AudioService.muted ? "speaker-mute" : (AudioService.volume < 0.34 ? "speaker-low" : "speaker")
-                            size: Theme.menuIconSize
-                            color: AudioService.muted ? Theme.urgent : Theme.accent
-                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: AudioService.toggleMute() }
-                        }
-                        ThemedSlider {
-                            Layout.fillWidth: true
-                            from: 0; to: 100; stepSize: 1; wheelEnabled: true
-                            value: Math.round(AudioService.volume * 100)
-                            onMoved: v => AudioService.setVolume(v / 100)
-                        }
-                        StyledText {
-                            Layout.preferredWidth: Math.round(34 * Theme.fontScale)
-                            horizontalAlignment: Text.AlignRight
-                            font.pixelSize: Theme.menuFontSizeSmall
-                            text: AudioService.muted ? "Mute" : (Math.round(AudioService.volume * 100) + "%")
-                        }
-                        CircleIconButton {
-                            icon: "chevron-right"
-                            size: Math.round(24 * Theme.fontScale)
-                            active: root.audioExpanded
-                            rotation: root.audioExpanded ? 90 : 0
-                            Behavior on rotation {
-                                enabled: Theme.animEnabled
-                                NumberAnimation { duration: Theme.durFast; easing.type: Theme.easing }
-                            }
-                            onClicked: root.toggleAudioDropdown()
-                        }
+                    QuickToggleTile {
+                        roundTopLeft: true; roundTopRight: false; roundBottomLeft: false; roundBottomRight: false
+                        icon: NetworkService.wiredConnected ? "ethernet" : (NetworkService.wifiEnabled ? "wifi" : "wifi-off")
+                        title: "Wi-Fi"
+                        subtitle: NetworkService.wiredConnected ? "Ethernet"
+                                : !NetworkService.wifiEnabled ? "Off"
+                                : NetworkService.connected ? NetworkService.ssid : "On"
+                        active: NetworkService.wifiEnabled || NetworkService.wiredConnected
+                        hasChevron: true
+                        onToggled: NetworkService.toggleWifi()
+                        onMoreClicked: root.openSubview("wifi")
                     }
 
-                    // Inline expandable Audio Control dropdown directly under the volume slider
-                    Item {
-                        id: audioDrop
-                        readonly property real topGap: Math.round(10 * Theme.fontScale)
-                        readonly property real innerGap: Math.round(8 * Theme.fontScale)
-                        readonly property real flickH: Math.min(audioContent.implicitHeight, root.maxAudioHeight)
-                        readonly property real targetH: topGap + 1 + innerGap + flickH
+                    QuickToggleTile {
+                        roundTopLeft: false; roundTopRight: true; roundBottomLeft: false; roundBottomRight: false
+                        icon: BluetoothService.enabled ? "bluetooth" : "bluetooth-off"
+                        title: "Bluetooth"
+                        subtitle: BluetoothService.blocked ? "Blocked"
+                                : !BluetoothService.available ? "Unavailable"
+                                : !BluetoothService.enabled ? "Off"
+                                : BluetoothService.connected ? BluetoothService.connectedName : "On"
+                        active: BluetoothService.enabled
+                        hasChevron: true
+                        tileEnabled: BluetoothService.available || BluetoothService.blocked
+                        onToggled: BluetoothService.toggle()
+                        onMoreClicked: root.openSubview("bluetooth")
+                    }
 
+                    QuickToggleTile {
+                        roundTopLeft: false; roundTopRight: false; roundBottomLeft: false; roundBottomRight: false
+                        icon: "dnd"
+                        title: "Do Not Disturb"
+                        subtitle: NotificationService.dnd ? "On" : "Off"
+                        active: NotificationService.dnd
+                        onToggled: NotificationService.dnd = !NotificationService.dnd
+                    }
+
+                    QuickToggleTile {
+                        roundTopLeft: false; roundTopRight: false; roundBottomLeft: false; roundBottomRight: false
+                        icon: "paintbrush"
+                        title: "Animations"
+                        subtitle: ConfigService.options.animationsEnabled ? "On" : "Off"
+                        active: ConfigService.options.animationsEnabled
+                        onToggled: ConfigService.set("animationsEnabled", !ConfigService.options.animationsEnabled)
+                    }
+
+                    QuickToggleTile {
+                        roundTopLeft: false; roundTopRight: false; roundBottomLeft: false; roundBottomRight: false
+                        icon: "clipboard"
+                        title: "Clipboard"
+                        subtitle: ClipboardService.count > 0 ? (ClipboardService.count + " items") : "Empty"
+                        active: ClipboardService.count > 0
+                        hasChevron: true
+                        onToggled: root.openSubview("clipboard")
+                        onMoreClicked: root.openSubview("clipboard")
+                    }
+
+                    QuickToggleTile {
+                        roundTopLeft: false; roundTopRight: false; roundBottomLeft: false; roundBottomRight: false
+                        icon: "camera"
+                        title: "Screenshot"
+                        subtitle: "Region"
+                        active: false
+                        onToggled: { root.close(); shotTimer.restart(); }
+                    }
+                }
+
+                // Volume slider card (with inline expandable audio dropdown)
+                MenuCard {
+                    groupPos: "bottom"
+                    pad: Math.round(Theme.menuPadding * 0.85)
+                    spacing: Math.round(10 * Theme.fontScale)
+
+                    ColumnLayout {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: implicitHeight
-                        implicitHeight: root.audioExpanded ? targetH : 0
-                        clip: true
-                        opacity: root.audioExpanded ? 1.0 : 0.0
-                        enabled: root.audioExpanded
+                        spacing: 0
 
-                        Behavior on implicitHeight {
-                            enabled: mainView._ready && Theme.animEnabled
-                            NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing }
-                        }
-                        Behavior on opacity {
-                            enabled: mainView._ready && Theme.animEnabled
-                            NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: Math.round(8 * Theme.fontScale)
+                            ThemedIcon {
+                                name: AudioService.muted ? "speaker-mute" : (AudioService.volume < 0.34 ? "speaker-low" : "speaker")
+                                size: Theme.menuIconSize
+                                color: AudioService.muted ? Theme.urgent : Theme.accent
+                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: AudioService.toggleMute() }
+                            }
+                            ThemedSlider {
+                                Layout.fillWidth: true
+                                from: 0; to: 100; stepSize: 1; wheelEnabled: true
+                                value: Math.round(AudioService.volume * 100)
+                                onMoved: v => AudioService.setVolume(v / 100)
+                            }
+                            StyledText {
+                                Layout.preferredWidth: Math.round(34 * Theme.fontScale)
+                                horizontalAlignment: Text.AlignRight
+                                font.pixelSize: Theme.menuFontSizeSmall
+                                text: AudioService.muted ? "Mute" : (Math.round(AudioService.volume * 100) + "%")
+                            }
+                            CircleIconButton {
+                                icon: "chevron-right"
+                                size: Math.round(24 * Theme.fontScale)
+                                active: root.audioExpanded
+                                rotation: root.audioExpanded ? 90 : 0
+                                Behavior on rotation {
+                                    enabled: Theme.animEnabled
+                                    NumberAnimation { duration: Theme.durFast; easing.type: Theme.easing }
+                                }
+                                onClicked: root.toggleAudioDropdown()
+                            }
                         }
 
+                        // Inline expandable Audio Control dropdown directly under the volume slider
                         Item {
-                            id: audioSlideWrap
-                            width: audioDrop.width
-                            height: audioDrop.targetH
-                            y: root.audioExpanded ? 0 : -Math.round(10 * Theme.fontScale)
+                            id: audioDrop
+                            readonly property real topGap: Math.round(10 * Theme.fontScale)
+                            readonly property real innerGap: Math.round(8 * Theme.fontScale)
+                            readonly property real flickH: Math.min(audioContent.implicitHeight, root.maxAudioHeight)
+                            readonly property real targetH: topGap + 1 + innerGap + flickH
 
-                            Behavior on y {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: implicitHeight
+                            implicitHeight: root.audioExpanded ? targetH : 0
+                            visible: implicitHeight > 0.5
+                            clip: true
+                            enabled: root.audioExpanded
+
+                            Behavior on implicitHeight {
                                 enabled: mainView._ready && Theme.animEnabled
                                 NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing }
                             }
+
+                            Item {
+                                id: audioSlideWrap
+                                width: audioDrop.width
+                                height: audioDrop.targetH
+                                y: root.audioExpanded ? 0 : -Math.round(10 * Theme.fontScale)
+
+                                Behavior on y {
+                                    enabled: mainView._ready && Theme.animEnabled
+                                    NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing }
+                                }
 
                             Rectangle {
                                 id: audioDivider
@@ -475,6 +481,7 @@ AttachedDrawer {
                         }
                     }
                 }
+            }
             }
 
             // Footer strip: Layout / USB + quick navigation icons

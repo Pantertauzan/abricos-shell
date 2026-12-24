@@ -117,6 +117,7 @@ Singleton {
             property real borderOpacity: Defaults.values.borderOpacity
             property int borderWidth: Defaults.values.borderWidth
             property bool compositorBlur: Defaults.values.compositorBlur
+            property bool syncWayfireTitlebars: Defaults.values.syncWayfireTitlebars
             property bool animationsEnabled: Defaults.values.animationsEnabled
             property real animationSpeed: Defaults.values.animationSpeed
             property string iconPack: Defaults.values.iconPack

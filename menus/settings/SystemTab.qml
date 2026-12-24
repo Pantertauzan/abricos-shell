@@ -11,7 +11,7 @@ ColumnLayout {
     property string editingId: ""
     property bool _superDown: false
     property bool _comboUsed: false
-    spacing: Theme.menuSpacing
+    spacing: Theme.joinedGap
 
     function _stopEditing() {
         root.editingId = "";
@@ -47,6 +47,7 @@ ColumnLayout {
 
     // ── 1. Detected Daemons ─────────────────────────────────────
     MenuCard {
+        groupPos: "top"
         RowLayout {
             Layout.fillWidth: true
             SectionHeader { Layout.fillWidth: true; text: "Detected Daemons"; showLine: false }
@@ -89,6 +90,7 @@ ColumnLayout {
 
     // ── 2. Shell Keybinds (view, customize, capture or type) ────
     MenuCard {
+        groupPos: "middle"
         spacing: Math.round(Theme.menuSpacing * 0.6)
 
         RowLayout {
@@ -345,6 +347,7 @@ ColumnLayout {
 
     // ── 3. Configuration & Export ───────────────────────────────
     MenuCard {
+        groupPos: "middle"
         SectionHeader { text: "Configuration" }
 
         StyledText {
@@ -391,6 +394,7 @@ ColumnLayout {
 
     // ── 4. Reset to Defaults ────────────────────────────────────
     MenuCard {
+        groupPos: "bottom"
         MenuButton {
             Layout.fillWidth: true
             icon: "refresh"

@@ -6,9 +6,10 @@ import "../../components"
 // Template Bar Settings tab: core bar & drawer geometry controls + placeholder for future options.
 ColumnLayout {
     id: root
-    spacing: Theme.menuSpacing
+    spacing: Theme.joinedGap
 
     MenuCard {
+        groupPos: "top"
         SectionHeader { text: "Bar & Drawers" }
 
         SliderRow {
@@ -43,6 +44,7 @@ ColumnLayout {
             onMoved: v => {
                 const r = Math.round(v);
                 ConfigService.set("islandRadius", r);
+                ConfigService.set("notifRadius", r);
                 ConfigService.set("badgeRadius", Math.min(15, Math.round(r * 0.85)));
             }
         }
@@ -65,9 +67,10 @@ ColumnLayout {
     }
 
     MenuCard {
+        groupPos: "middle"
         SwitchRow {
             label: "Animations"
-            description: "Slide and fade transitions"
+            description: "Slide transitions"
             checked: ConfigService.options.animationsEnabled
             onToggled: c => ConfigService.set("animationsEnabled", c)
         }
@@ -84,6 +87,7 @@ ColumnLayout {
     }
 
     MenuCard {
+        groupPos: "bottom"
         StyledText {
             Layout.fillWidth: true
             text: "Template section — additional bar options can be added here."

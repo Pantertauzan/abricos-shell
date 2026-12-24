@@ -215,6 +215,92 @@ matches_install_dir() {
   return 1
 }
 
+has_pixdecor() {
+  local xdg_data="${XDG_DATA_HOME:-$HOME/.local/share}"
+  local c
+  for c in \
+    "/usr/lib/wayfire/libpixdecor.so" \
+    "/usr/lib64/wayfire/libpixdecor.so" \
+    "/usr/local/lib/wayfire/libpixdecor.so" \
+    "$xdg_data/wayfire/plugin-manager/lib/wayfire/libpixdecor.so" \
+    "$xdg_data/wayfire/plugin-manager/lib64/wayfire/libpixdecor.so"; do
+    [[ -f "$c" ]] && return 0
+  done
+  return 1
+}
+
+install_pixdecor() {
+  if has_pixdecor; then
+    ok_msg "Wayfire pixdecor plugin is already installed."
+    return 0
+  fi
+  if ! command -v wayfire >/dev/null 2>&1; then
+    warn "Wayfire is not installed yet — skipping pixdecor build."
+    return 1
+  fi
+
+  local build_deps=(git meson ninja glm gtk4 pkgconf)
+  local missing_build=()
+  local dep
+  for dep in "${build_deps[@]}"; do
+    have_pkg "$dep" || missing_build+=("$dep")
+  done
+
+  # Prefer AUR package when user is on wayfire-git and has yay/paru (no manual build needed).
+  if [[ "$PM_NAME" != "pacman" ]] && have_pkg wayfire-git; then
+    info "Installing pixdecor via $PM_NAME (wayfire-plugin-pixdecor-git)..."
+    if "${PM[@]}" wayfire-plugin-pixdecor-git; then
+      refresh_pkg_cache
+      if has_pixdecor; then
+        ok_msg "Installed Wayfire pixdecor plugin (wayfire-plugin-pixdecor-git)."
+        return 0
+      fi
+    fi
+  fi
+
+  if (( ${#missing_build[@]} > 0 )); then
+    info "Installing pixdecor build dependencies: ${missing_build[*]}"
+    if [[ "$PM_NAME" == "pacman" ]] && ! command -v sudo >/dev/null 2>&1; then
+      warn "sudo is unavailable; install ${missing_build[*]} manually to build pixdecor."
+      return 1
+    fi
+    "${PM[@]}" "${missing_build[@]}" || {
+      warn "Could not install pixdecor build dependencies (${missing_build[*]})."
+      return 1
+    }
+    refresh_pkg_cache
+  fi
+
+  # Wayfire 0.11+ official plugin manager (installs cleanly into $XDG_DATA_HOME/wayfire/plugin-manager).
+  if command -v wayfire-plugin >/dev/null 2>&1; then
+    info "Installing pixdecor via wayfire-plugin (https://github.com/soreau/pixdecor)..."
+    if wayfire-plugin install https://github.com/soreau/pixdecor; then
+      if has_pixdecor; then
+        ok_msg "Installed Wayfire pixdecor plugin via wayfire-plugin."
+        return 0
+      fi
+    fi
+    warn "wayfire-plugin install failed; trying direct meson/ninja build..."
+  fi
+
+  local tmp_pd=""
+  tmp_pd="$(mktemp -d "${TMPDIR:-/tmp}/abricos-pixdecor.XXXXXX")"
+  info "Cloning and building pixdecor from https://github.com/soreau/pixdecor ..."
+  if git clone --depth 1 https://github.com/soreau/pixdecor.git "$tmp_pd/pixdecor" \
+    && meson setup "$tmp_pd/build" "$tmp_pd/pixdecor" --prefix=/usr \
+    && ninja -C "$tmp_pd/build" \
+    && { [[ -w /usr/lib/wayfire ]] && ninja -C "$tmp_pd/build" install || sudo ninja -C "$tmp_pd/build" install; }; then
+    rm -rf "$tmp_pd"
+    if has_pixdecor; then
+      ok_msg "Built and installed Wayfire pixdecor plugin to /usr."
+      return 0
+    fi
+  fi
+  rm -rf "$tmp_pd"
+  warn "Could not build pixdecor automatically (requires Wayfire >= 0.11 headers). Abricos will still theme built-in [decoration] titlebars."
+  return 1
+}
+
 # ── Dependencies list ───────────────────────────────────────────
 # kind | command to look for | package | what it is used for
 # kind: req = required, pw = required when using PipeWire, opt = optional,
@@ -635,6 +721,14 @@ for entry in "${DEPS[@]}"; do
   printf '  %s%s%s%s%-17s %-23s %s%s\n' "$st_color" "$st_sym" "$C_RESET" "$SYM_GAP" "$cmd" "$pkg" "$desc" "$note"
 done
 
+PIXDECOR_INSTALLED=0
+if has_pixdecor; then
+  PIXDECOR_INSTALLED=1
+  printf '  %s%s%s%s%-17s %-23s %s\n' "$C_GREEN" "$SYM_OK" "$C_RESET" "$SYM_GAP" "libpixdecor.so" "pixdecor" "Wayfire themed window titlebars & rounded corners"
+else
+  printf '  %s%s%s%s%-17s %-23s %s %s[optional, Wayfire plugin]%s\n' "$C_YELLOW" "$SYM_OPT" "$C_RESET" "$SYM_GAP" "libpixdecor.so" "pixdecor" "Wayfire themed window titlebars & rounded corners" "$C_DIM" "$C_RESET"
+fi
+
 echo
 req_color="$C_GREEN"; (( ${#missing_req[@]} > 0 )) && req_color="$C_RED$C_BOLD"
 opt_color="$C_GREEN"; (( ${#missing_opt[@]} > 0 )) && opt_color="$C_YELLOW"
@@ -680,6 +774,12 @@ else
   printf '     %sCommand:%s %s %s\n' "$C_DIM" "$C_RESET" "${PM[*]}" "${cand_all[*]}"
 fi
 
+if (( ! PIXDECOR_INSTALLED && WITH_OPT )); then
+  printf '  %s%d. Wayfire pixdecor:%s Install pixdecor decorator plugin for matching window titlebar colors.\n' \
+    "$C_BOLD" "$step_n" "$C_RESET"
+  (( ++step_n ))
+fi
+
 if (( COPY_FILES )); then
   if [[ "$real_src" == "$real_dst" ]]; then
     printf '  %s%d. Shell files:%s Already running from %s (nothing to copy).\n' \
@@ -700,7 +800,7 @@ if (( COPY_FILES )); then
     "$C_BOLD" "$step_n" "$C_RESET" "$C_BOLD" "$CLI_NAME" "$C_RESET" "$C_BOLD" "$C_RESET" "$BIN_DIR"
   (( ++step_n ))
 
-  printf '  %s%d. Wayfire config:%s Configure %s (plugins, autostart, keybinds) and %s.\n' \
+  printf '  %s%d. Wayfire config:%s Configure %s (plugins, autostart, keybinds, titlebar theme) and %s.\n' \
     "$C_BOLD" "$step_n" "$C_RESET" "$wayfire_ini" "$portal_user_conf"
   (( ++step_n ))
 
@@ -863,6 +963,26 @@ if (( ${#chosen_pkgs[@]} > 0 )); then
     fi
   else
     ok_msg "Installed missing packages: ${chosen_pkgs[*]}"
+  fi
+fi
+
+# ── Wayfire pixdecor plugin (matching themed window titlebars) ──
+if (( ! PIXDECOR_INSTALLED && WITH_OPT )) && command -v wayfire >/dev/null 2>&1; then
+  want_pixdecor=0
+  if (( YES )); then
+    want_pixdecor=1
+  elif (( ! UPDATE_MODE )) && [[ -t 0 ]]; then
+    echo
+    if ask_yn "Install Wayfire pixdecor plugin for matching window titlebars?" "y"; then
+      want_pixdecor=1
+    else
+      info "Skipping pixdecor (Abricos will still theme built-in Wayfire [decoration] titlebars)."
+    fi
+  fi
+  if (( want_pixdecor )); then
+    if install_pixdecor; then
+      PIXDECOR_INSTALLED=1
+    fi
   fi
 fi
 
@@ -1406,6 +1526,47 @@ PY
   fi
 elif ! command -v python3 >/dev/null 2>&1; then
   warn "python3 not found — skipping automatic $wayfire_ini update."
+fi
+
+# Sync matching window titlebar colors into ~/.config/wayfire/wayfire.ini ([pixdecor] + fallback [decoration]).
+sync_wf_theme="$INSTALL_DIR/scripts/sync-wayfire-theme.sh"
+if [[ -f "$sync_wf_theme" ]] && command -v python3 >/dev/null 2>&1; then
+  wf_theme_args=()
+  while IFS= read -r line; do
+    wf_theme_args+=("$line")
+  done < <(python3 - "$cfg_file" <<'PY'
+import json, os, sys
+cfg_path = sys.argv[1]
+data = {}
+if os.path.isfile(cfg_path):
+    try:
+        with open(cfg_path, "r", encoding="utf-8") as f:
+            loaded = json.load(f)
+            if isinstance(loaded, dict):
+                data = loaded
+    except Exception:
+        data = {}
+if data.get("syncWayfireTitlebars") is False:
+    sys.exit(0)
+fg = str(data.get("colorIslandBg") or "#1E2B52").strip()
+bg = str(data.get("colorCardBg") or "#28396B").strip()
+txt = str(data.get("colorText") or "#F2F5FF").strip()
+acc = str(data.get("colorAccent") or "#A9C0FF").strip()
+try:
+    rad = max(0, min(20, int(round(float(data.get("islandRadius", 12))))))
+except Exception:
+    rad = 12
+for a in ("--fg", fg, "--bg", bg, "--fg-text", txt, "--bg-text", txt, "--button", txt, "--accent", acc, "--radius", str(rad)):
+    print(a)
+PY
+  )
+  if (( ${#wf_theme_args[@]} > 0 )); then
+    if bash "$sync_wf_theme" "${wf_theme_args[@]}"; then
+      ok_msg "Synced Wayfire window titlebar theme colors: $wayfire_ini"
+    else
+      warn "Could not sync Wayfire titlebar colors automatically; check scripts/sync-wayfire-theme.sh."
+    fi
+  fi
 fi
 
 # Weather location (opt-in IP geolocation or manual location; skipped with --yes / non-TTY).

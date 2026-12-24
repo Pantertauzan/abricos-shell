@@ -69,10 +69,11 @@ ColumnLayout {
         ColumnLayout {
             id: body
             width: parent.width
-            spacing: Theme.menuSpacing
+            spacing: Theme.joinedGap
 
             // ── Card 1: Login overview & manual sync ────────────
             MenuCard {
+                groupPos: "top"
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Math.round(Theme.menuPadding * 1.1)
@@ -114,6 +115,7 @@ ColumnLayout {
 
             // ── Card 2: Auto-Login & Default User ───────────────
             MenuCard {
+                groupPos: root.autoLogin ? "bottom" : "middle"
                 SectionHeader { text: "Login & User" }
 
                 SwitchRow {
@@ -152,6 +154,7 @@ ColumnLayout {
 
             // ── Card 3: Monitor selection list (hidden when auto-login skips the login screen)
             MenuCard {
+                groupPos: "bottom"
                 visible: !root.autoLogin
                 SectionHeader { text: "Login Screen Display" }
 

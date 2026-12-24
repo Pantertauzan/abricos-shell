@@ -2,13 +2,18 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 
-// Compositor-agnostic Wayland toplevel & focus tracking via wlr-foreign-toplevel-management.
+// Compositor-agnostic Wayland toplevel & focus tracking via wlr-foreign-toplevel-management,
+// augmented with Wayfire's ipc-rules `output-gain-focus` stream so empty monitors stay tracked.
 Singleton {
     id: root
 
     property int _rev: 0
+    property string _ipcMonitor: ""
+    property string _hoveredMonitor: ""
+    property int _ipcRetries: 0
 
     readonly property int rev: _rev
     readonly property var activeToplevel: {
@@ -16,9 +21,48 @@ Singleton {
         return ToplevelManager.activeToplevel ?? null;
     }
 
+    function noteHoveredMonitor(name) {
+        const s = String(name ?? "").trim();
+        if (s !== "" && s !== root._hoveredMonitor)
+            root._hoveredMonitor = s;
+    }
+
+    function _matchScreen(rawName, screens) {
+        const want = String(rawName ?? "").trim();
+        if (want === "") return "";
+        const exact = screens.find(s => s && s.name === want);
+        if (exact) return exact.name;
+        const lower = want.toLowerCase();
+        const ci = screens.find(s => s && String(s.name ?? "").toLowerCase() === lower);
+        return ci ? ci.name : "";
+    }
+
+    function _primaryFallback(screens) {
+        if (!screens || screens.length === 0) return "";
+        const pref = root._matchScreen(ConfigService.options.greeterMonitor, screens);
+        if (pref !== "") return pref;
+        const origin = screens.find(s => s && Number(s.x) === 0 && Number(s.y) === 0);
+        if (origin && origin.name) return String(origin.name);
+        let best = screens[0];
+        let bestArea = (Number(best?.width) || 0) * (Number(best?.height) || 0);
+        for (let i = 1; i < screens.length; i++) {
+            const s = screens[i];
+            if (!s) continue;
+            const area = (Number(s.width) || 0) * (Number(s.height) || 0);
+            if (area > bestArea) {
+                best = s;
+                bestArea = area;
+            }
+        }
+        return best && best.name ? String(best.name) : "";
+    }
+
     readonly property string focusedMonitor: {
         void root._rev;
         const screens = Array.from(Quickshell.screens ?? []);
+        const ipcMatched = root._matchScreen(root._ipcMonitor, screens);
+        if (ipcMatched !== "")
+            return ipcMatched;
         const active = ToplevelManager.activeToplevel;
         const matched = root._firstScreenName(active?.screens, screens);
         if (matched !== "")
@@ -31,21 +75,18 @@ Singleton {
             if (s !== "")
                 return s;
         }
-        return screens.length > 0 && screens[0] ? String(screens[0].name ?? "") : "";
+        const hovered = root._matchScreen(root._hoveredMonitor, screens);
+        if (hovered !== "")
+            return hovered;
+        return root._primaryFallback(screens);
     }
 
     function _firstScreenName(topScreens, allScreens) {
         if (!topScreens || topScreens.length === 0)
             return "";
         for (let i = 0; i < topScreens.length; i++) {
-            const ts = topScreens[i];
-            const raw = String(ts?.name ?? "").trim();
-            if (raw === "") continue;
-            const exact = allScreens.find(s => s && s.name === raw);
-            if (exact) return exact.name;
-            const lower = raw.toLowerCase();
-            const ci = allScreens.find(s => s && String(s.name ?? "").toLowerCase() === lower);
-            if (ci) return ci.name;
+            const m = root._matchScreen(topScreens[i]?.name, allScreens);
+            if (m !== "") return m;
         }
         return "";
     }
@@ -89,6 +130,34 @@ Singleton {
     Connections {
         target: ToplevelManager.toplevels
         function onValuesChanged() { root._rev++; }
+    }
+
+    Process {
+        id: ipcWatcher
+        running: true
+        command: ["python3", Quickshell.shellPath("scripts/wayfire-watch-output.py")]
+        stdout: SplitParser {
+            onRead: line => {
+                const name = String(line ?? "").trim();
+                if (name !== "") {
+                    root._ipcRetries = 0;
+                    if (root._ipcMonitor !== name)
+                        root._ipcMonitor = name;
+                }
+            }
+        }
+        onExited: {
+            if (root._ipcRetries < 3) {
+                root._ipcRetries++;
+                ipcRetryTimer.restart();
+            }
+        }
+    }
+
+    Timer {
+        id: ipcRetryTimer
+        interval: 2500
+        onTriggered: if (!ipcWatcher.running) ipcWatcher.running = true
     }
 
     Instantiator {

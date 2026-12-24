@@ -6,9 +6,10 @@ import "../../components"
 // Compact Theme tab inside BarSettingsMenu template.
 ColumnLayout {
     id: root
-    spacing: Theme.menuSpacing
+    spacing: Theme.joinedGap
 
     MenuCard {
+        groupPos: "top"
         SectionHeader { text: "Presets" }
 
         GridLayout {
@@ -69,6 +70,17 @@ ColumnLayout {
     }
 
     MenuCard {
+        groupPos: "middle"
+        SwitchRow {
+            label: "Match window titlebars"
+            description: "Sync active theme colors to Wayfire pixdecor titlebars"
+            checked: ConfigService.options.syncWayfireTitlebars
+            onToggled: c => ConfigService.set("syncWayfireTitlebars", c)
+        }
+    }
+
+    MenuCard {
+        groupPos: "bottom"
         SectionHeader { text: "Icons" }
 
         TabStrip {

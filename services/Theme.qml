@@ -78,6 +78,7 @@ Singleton {
     readonly property int windowPadding: Math.max(6, Math.min(28, o.windowPadding))
     readonly property int menuPadding: Math.round(windowPadding * fontScale)
     readonly property int menuSpacing: Math.round(Math.max(4, windowPadding * (10 / 14)) * fontScale)
+    readonly property int joinedGap: Math.max(2, Math.round(3 * scale))
     readonly property int menuRadius: Math.round(Math.max(0, Math.min(26, o.islandRadius)) * scale)
     readonly property int menuRowHeight: Math.round(34 * fontScale)
     readonly property int menuIconSize: Math.round(18 * fontScale)
@@ -86,7 +87,7 @@ Singleton {
 
     // ── Notifications ───────────────────────────────────────────
     readonly property int notifWidth: Math.round(Math.max(240, Math.min(640, o.notifWidth)) * fontScale)
-    readonly property int notifRadius: Math.round(Math.max(0, Math.min(30, o.notifRadius)) * scale)
+    readonly property int notifRadius: menuRadius
     readonly property int notifMinHeight: Math.round(72 * fontScale)
 
     // ── Colors (solid surfaces, no blur/opacity) ────────────────

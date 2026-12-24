@@ -10,7 +10,7 @@ ColumnLayout {
     id: root
 
     Layout.fillWidth: true
-    spacing: Theme.menuSpacing
+    spacing: Theme.joinedGap
 
     function screenTargetLabel(screen) {
         if (screen === "*")
@@ -29,6 +29,7 @@ ColumnLayout {
     }
 
     MenuCard {
+        groupPos: "top"
         SwitchRow {
             label: "Show desktop widgets"
             description: "Draws widgets on the desktop background layer. Off unloads them completely."
@@ -52,6 +53,7 @@ ColumnLayout {
     }
 
     MenuCard {
+        groupPos: "bottom"
         Repeater {
             model: WidgetRegistry.types
 

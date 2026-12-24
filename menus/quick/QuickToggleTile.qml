@@ -13,14 +13,23 @@ Rectangle {
     property bool active: false
     property bool hasChevron: false
     property bool tileEnabled: true
+    property bool roundTopLeft: true
+    property bool roundTopRight: true
+    property bool roundBottomLeft: true
+    property bool roundBottomRight: true
 
     signal toggled()
     signal moreClicked()
 
+    readonly property real _tileRadius: Theme.menuRadius
+
     Layout.fillWidth: true
     Layout.preferredWidth: 1
     implicitHeight: Math.round(56 * Theme.fontScale)
-    radius: Math.max(10, Theme.badgeRadius + 2)
+    topLeftRadius: root.roundTopLeft ? root._tileRadius : 0
+    topRightRadius: root.roundTopRight ? root._tileRadius : 0
+    bottomLeftRadius: root.roundBottomLeft ? root._tileRadius : 0
+    bottomRightRadius: root.roundBottomRight ? root._tileRadius : 0
     color: root.active ? Theme.badgeFill : Theme.cardBg
     border.width: 1
     border.color: root.active ? Qt.lighter(Theme.badgeFill, 1.12) : Theme.cardBorder
@@ -38,9 +47,9 @@ Rectangle {
 
             Rectangle {
                 anchors.fill: parent
-                topLeftRadius: root.radius; bottomLeftRadius: root.radius
-                topRightRadius: root.hasChevron ? 0 : root.radius
-                bottomRightRadius: root.hasChevron ? 0 : root.radius
+                topLeftRadius: root.topLeftRadius; bottomLeftRadius: root.bottomLeftRadius
+                topRightRadius: root.hasChevron ? 0 : root.topRightRadius
+                bottomRightRadius: root.hasChevron ? 0 : root.bottomRightRadius
                 color: mainArea.containsMouse ? Qt.alpha(Theme.text, root.active ? 0.12 : 0.08) : "transparent"
             }
 
@@ -102,7 +111,7 @@ Rectangle {
 
             Rectangle {
                 anchors.fill: parent
-                topRightRadius: root.radius; bottomRightRadius: root.radius
+                topRightRadius: root.topRightRadius; bottomRightRadius: root.bottomRightRadius
                 color: moreArea.containsMouse ? Qt.alpha(Theme.text, root.active ? 0.14 : 0.1) : "transparent"
             }
 

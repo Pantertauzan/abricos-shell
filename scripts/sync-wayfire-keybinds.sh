@@ -66,11 +66,11 @@ KEY_MAP = {
     "grave": "KEY_GRAVE",
     "backslash": "KEY_BACKSLASH",
 }
-REQUIRED_PLUGINS = ["autostart", "command", "foreign-toplevel"]
+REQUIRED_PLUGINS = ["autostart", "command", "foreign-toplevel", "ipc", "ipc-rules"]
 DEFAULT_PLUGINS = (
     "alpha animate autostart command decoration foreign-toplevel grid "
-    "gtk-shell move oswitch place resize session-lock shortcuts-inhibit "
-    "switcher window-rules"
+    "gtk-shell ipc ipc-rules move oswitch place resize session-lock "
+    "shortcuts-inhibit switcher window-rules"
 )
 
 SECTION_RE = re.compile(r"^\s*\[([^\[\]]+)\]\s*(?:#.*)?$")
@@ -390,6 +390,28 @@ def update_command(sec):
     sec["lines"] = out
 
 
+def update_animate(sec):
+    lines = list(sec["lines"])
+    target_val = 'type equals "overlay" & !(app_id contains "abricos")'
+    has_fade = False
+    out = []
+    for start, end, key in iter_entries(lines):
+        chunk = lines[start : end + 1]
+        if key == "fade_enabled_for":
+            has_fade = True
+            m0 = KV_RE.match(chunk[0])
+            val = m0.group(2).strip() if m0 else ""
+            if val in ('type equals "overlay"', "type equals 'overlay'", ""):
+                out.append(f"fade_enabled_for = {target_val}")
+            else:
+                out.extend(chunk)
+        else:
+            out.extend(chunk)
+    if not has_fade:
+        out = insert_before_trailing_blanks(out, [f"fade_enabled_for = {target_val}"])
+    sec["lines"] = out
+
+
 def render_ini(preamble, sections):
     out = list(preamble)
     for idx, sec in enumerate(sections):
@@ -439,6 +461,8 @@ else:
         "\n"
         "[autostart]\n"
         "\n"
+        "[animate]\n"
+        "\n"
         "[command]\n"
     )
 
@@ -455,7 +479,14 @@ auto_idx, auto_sec = find_section(sections, "autostart")
 if auto_sec is None:
     auto_sec = {"name": "autostart", "header": "[autostart]", "lines": []}
     sections.insert(core_idx + 1, auto_sec)
+    auto_idx = core_idx + 1
 update_autostart(auto_sec)
+
+anim_idx, anim_sec = find_section(sections, "animate")
+if anim_sec is None:
+    anim_sec = {"name": "animate", "header": "[animate]", "lines": []}
+    sections.insert(auto_idx + 1, anim_sec)
+update_animate(anim_sec)
 
 cmd_idx, cmd_sec = find_section(sections, "command")
 if cmd_sec is None:

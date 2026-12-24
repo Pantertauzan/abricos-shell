@@ -19,9 +19,10 @@ ColumnLayout {
         root.expandedPicker = root.expandedPicker === which ? "" : which;
     }
 
-    spacing: Theme.menuSpacing
+    spacing: Theme.joinedGap
 
     MenuCard {
+        groupPos: "top"
         AudioDeviceHeader {
             icon: root.speakerIcon
             title: "Output"
@@ -58,6 +59,7 @@ ColumnLayout {
     }
 
     MenuCard {
+        groupPos: "middle"
         AudioDeviceHeader {
             icon: AudioService.inputMuted ? "mic-mute" : "mic"
             title: "Input"
@@ -94,6 +96,7 @@ ColumnLayout {
     }
 
     MenuCard {
+        groupPos: "bottom"
         SectionHeader { text: "Audio backend" }
 
         TabStrip {

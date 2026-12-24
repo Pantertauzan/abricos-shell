@@ -8,9 +8,10 @@ import "../notifications"
 ColumnLayout {
     id: root
 
-    spacing: Theme.menuSpacing
+    spacing: Theme.joinedGap
 
     MenuCard {
+        groupPos: "top"
         RowLayout {
             Layout.fillWidth: true
             spacing: Math.round(Theme.menuSpacing * 0.7)
@@ -40,5 +41,5 @@ ColumnLayout {
         }
     }
 
-    NotificationHistoryList {}
+    NotificationHistoryList { groupPos: "bottom" }
 }

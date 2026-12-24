@@ -5,16 +5,17 @@ A Quickshell desktop shell for **Wayfire** with attached curved drawers, a frame
 ## Features
 
 - **Attached Full-Width Top Bar** with solid curved drop-down drawers fused into the bar edge via inverse concave corners (zero overlap, no roll-up fadeaway, full no-animation mode):
-  - **Left (Arch icon + Tray + Active Window title)** -> **Bar Settings** drawer (`General`, `Theme`, `Layout`, `System`), system tray icons with attached dropdown, and left-aligned active window trigger opening the **Start Menu** bento drawer (`Dashboard | Wi-Fi | Sound | Bluetooth | Notifications | Display | Theme | Apps` + trailing Power button).
-  - **Center (Frameless Taskbar)** -> Clean Windows-style icon-only pinned & running apps directly on the top bar (no background box or border) with running/focused underline indicators. Left-click focuses, unminimizes, minimizes, or cycles windows (`Super+1..9`); middle-click or `Ctrl`/`Shift`+click opens a new instance (`Super+Shift+1..9`).
+  - **Left (Arch icon + Tray)** -> **Bar Settings** drawer (`General`, `Theme`, `Layout`, `System`) and system tray icons with attached dropdown.
+  - **Center (Active Window + Frameless Taskbar)** -> Active window title sits immediately to the left of the centered Windows-style icon-only pinned & running apps (no background box or border) with running/focused underline indicators. Clicking the active window title opens the **Start Menu** bento drawer (`Dashboard | Wi-Fi | Sound | Bluetooth | Notifications | Display | Theme | Apps` + trailing Power button). Left-click on taskbar icons focuses, unminimizes, minimizes, or cycles windows (`Super+1..9`); middle-click or `Ctrl`/`Shift`+click opens a new instance (`Super+Shift+1..9`).
   - **Right (Clock & Status icons)** -> Clickable **Clock / Calendar** dropdown and **Quick Settings** panel with split toggle tiles, inline drill-down subviews (Wi-Fi, Bluetooth, Clipboard), expandable inline Audio Control under the volume slider, volume slider, Animations toggle, and screenshot trigger.
+- **Matching Wayfire Window Titlebars (`pixdecor`)** -> `install.sh` installs the Wayfire `pixdecor` decorator plugin and live-syncs active/inactive window titlebar colors, text, button colors, and rounded corners to `~/.config/wayfire/wayfire.ini` whenever you switch themes (toggleable in **Bar Settings → Theme**).
 - **Bento Dashboard** combining Weather, System Info (fastfetch-style card), Vertical Clock, Compact Monday-first Calendar, Vertical CPU/RAM/GPU meters, and a tall Media card with rotating circular artwork, progress ring, and Cava visualizer.
 - **Start Menu Apps Tab** to search installed programs, pin/unpin apps to the centered top taskbar, reorder pinned slots (`1`..`9`), and manage your pinned launcher strip (`dockApps` stays local across config export/import).
 - **Automatic Daemon Detection & Installation**:
   - Automatically detects and works with **NetworkManager** (`nmcli`), **iwd** (`iwctl`), **wpa_supplicant** (`wpa_cli`), and **ConnMan** (`connmanctl`).
   - Automatically detects **BlueZ** (`bluetoothd`, `bluetooth.service`, `bluetoothctl`) and handles `rfkill` unblocking + A2DP/HFP pairing agent (including Bluetooth headset battery status).
   - `install.sh` installs a missing Wi-Fi or Bluetooth daemon automatically if none is present (without replacing existing daemons).
-- **Included Subsystems & Helpers**: Screenshots (`grim` + `slurp` + `hyprpicker`), RAM-only Clipboard history (text + images via `wl-clipboard`), Desktop Notifications, Volume OSD, Draggable Desktop Widgets, Wayfire config & keybind sync (`~/.config/wayfire/wayfire.ini`), Wallpaper Switcher (`swaybg`), USB Auto-mount (`udisks2`), Single-file Config Export/Import, and standalone cross-shell `greetd` Login Manager (`abricos-wayfire greeter`).
+- **Included Subsystems & Helpers**: Screenshots (`grim` + `slurp` + `hyprpicker`), RAM-only Clipboard history (text + images via `wl-clipboard`), Desktop Notifications, Volume OSD, Draggable Desktop Widgets, Wayfire config, keybind & `pixdecor` titlebar theme sync (`~/.config/wayfire/wayfire.ini`), Wallpaper Switcher (`swaybg`), USB Auto-mount (`udisks2`), Single-file Config Export/Import, and standalone cross-shell `greetd` Login Manager (`abricos-wayfire greeter`).
 
 ## Install (Arch-based Linux)
 
@@ -23,7 +24,8 @@ git clone -b wayfire https://github.com/Pantertauzan/abricos-shell.git && cd abr
 ```
 
 On install, Abricos configures:
-- `~/.config/wayfire/wayfire.ini` — ensures required `[core]` plugins (`autostart`, `command`, `foreign-toplevel`) and `xwayland = lazy`, adds `[autostart]` entries (`autostart_wf_shell = false`, `0_abricos_env`, `abricos = abricos-wayfire`), and writes a managed `# BEGIN ABRICOS KEYBINDS ... # END ABRICOS KEYBINDS` block under `[command]` while preserving all of your existing Wayfire settings.
+- **Wayfire `pixdecor`** — installs `pixdecor` (via `wayfire-plugin`, `wayfire-plugin-pixdecor-git`, or Meson/Ninja) so window titlebars automatically match your active Abricos theme.
+- `~/.config/wayfire/wayfire.ini` — ensures required `[core]` plugins (`autostart`, `command`, `foreign-toplevel`, `ipc`, `ipc-rules`, plus `pixdecor` when installed) and `xwayland = lazy`, adds `[autostart]` entries (`autostart_wf_shell = false`, `0_abricos_env`, `abricos = abricos-wayfire`), excludes Abricos overlays from `[animate]` fading, syncs `[pixdecor]` titlebar colors, and writes a managed `# BEGIN ABRICOS KEYBINDS ... # END ABRICOS KEYBINDS` block under `[command]` while preserving all of your existing Wayfire settings.
 - `~/.config/xdg-desktop-portal/wayfire-portals.conf` — routes `ScreenCast` and `Screenshot` to `xdg-desktop-portal-wlr` for Discord, browser, and OBS screensharing.
 
 Useful installer flags:

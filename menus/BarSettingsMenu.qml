@@ -51,9 +51,9 @@ AttachedDrawer {
 
     function _playEnter() {
         enterAnim.stop();
-        if (!root.isOpen || root._slideDir === 0 || !Theme.animEnabled) { pageLoader.slideX = 0; pageLoader.opacity = 1; return; }
+        pageLoader.opacity = 1;
+        if (!root.isOpen || root._slideDir === 0 || !Theme.animEnabled) { pageLoader.slideX = 0; return; }
         pageLoader.slideX = root._slideDir * Math.round(22 * Theme.fontScale);
-        pageLoader.opacity = 0;
         enterAnim.restart();
     }
 
@@ -72,10 +72,10 @@ AttachedDrawer {
         }
     }
 
-    ParallelAnimation {
+    NumberAnimation {
         id: enterAnim
-        NumberAnimation { target: pageLoader; property: "slideX"; to: 0; duration: Theme.durNormal; easing.type: Theme.easing }
-        NumberAnimation { target: pageLoader; property: "opacity"; to: 1; duration: Theme.durNormal; easing.type: Theme.easing }
+        target: pageLoader; property: "slideX"; to: 0
+        duration: Theme.durNormal; easing.type: Theme.easing
     }
 
     DrawerTabBar {

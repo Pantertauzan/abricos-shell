@@ -120,7 +120,7 @@ PanelWindow {
                           : popup.barBottom + popup.topOffset
         width: popup._clampedWidth
         height: Math.min(naturalHeight, availH)
-        opacity: openProgress
+        opacity: 1
         scale: 0.96 + 0.04 * openProgress
         transformOrigin: popup.centered ? Item.Center : Item.Top
         focus: true

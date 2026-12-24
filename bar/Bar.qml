@@ -49,7 +49,11 @@ PanelWindow {
             onPressed: PopupService.close()
         }
 
-        // Left: Arch button (Bar Settings) + System Tray + Active window title (Start Menu trigger)
+        HoverHandler {
+            onHoveredChanged: if (hovered) WindowService.noteHoveredMonitor(bar.screenName)
+        }
+
+        // Left: Arch button (Bar Settings) + System Tray
         RowLayout {
             id: leftRow
             anchors.left: parent.left
@@ -59,10 +63,17 @@ PanelWindow {
 
             ArchButton { id: archBtn; screenName: bar.screenName }
             TrayStrip { id: trayStrip; screenName: bar.screenName; barWindow: bar }
-            WindowTrigger {
-                screenName: bar.screenName
-                maxWidthOverride: Math.max(80, Math.round(taskbar.x - (archBtn.width + (trayStrip.visible ? trayStrip.width + leftRow.spacing : 0) + leftRow.anchors.leftMargin + leftRow.spacing + Math.round(16 * Theme.scale))))
-            }
+        }
+
+        // Active window title sits immediately to the left of the centered taskbar apps.
+        WindowTrigger {
+            id: windowTrigger
+            anchors.right: taskbar.left
+            anchors.rightMargin: Math.round(10 * Theme.scale)
+            anchors.verticalCenter: parent.verticalCenter
+            screenName: bar.screenName
+            maxWidthOverride: Math.max(0, Math.round(taskbar.x - (leftRow.x + leftRow.width + Math.round(22 * Theme.scale))))
+            visible: maxWidthOverride >= Math.round(52 * Theme.scale)
         }
 
         // Center: Frameless Windows-style app taskbar (pinned + running apps)

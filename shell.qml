@@ -35,6 +35,7 @@ ShellRoot {
         void WindowService.rev;
         void KeybindService.syncKey;
         void WallpaperService.currentWallpaper;
+        void WayfireThemeService.syncKey;
         void WeatherService.configured;
         void GreeterSyncService.syncKey;
         void UsbService.hasUsb;

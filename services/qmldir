@@ -22,6 +22,7 @@ singleton WeatherService 1.0 WeatherService.qml
 singleton CavaService 1.0 CavaService.qml
 singleton SystemInfoService 1.0 SystemInfoService.qml
 singleton WallpaperService 1.0 WallpaperService.qml
+singleton WayfireThemeService 1.0 WayfireThemeService.qml
 singleton GreeterSyncService 1.0 GreeterSyncService.qml
 singleton WidgetRegistry 1.0 WidgetRegistry.qml
 singleton WidgetService 1.0 WidgetService.qml

@@ -323,18 +323,45 @@ Singleton {
         return matches.indexOf(active) >= 0;
     }
 
+    function _findEntryByKey(key) {
+        const k = root.normalizeId(key);
+        if (k === "") return null;
+        const pinned = root.entries;
+        for (let i = 0; i < pinned.length; i++) {
+            if (root.entryKey(pinned[i]) === k) return pinned[i];
+        }
+        const apps = AppService.apps;
+        for (let j = 0; j < apps.length; j++) {
+            if (root.entryKey(apps[j]) === k) return apps[j];
+        }
+        return null;
+    }
+
     function activateOrLaunch(itemOrEntry, forceNew, allowMinimize) {
         if (!itemOrEntry) return;
-        const isItem = (typeof itemOrEntry === "object" && Array.isArray(itemOrEntry.toplevels));
-        const entry = isItem ? (itemOrEntry.entry ?? null) : itemOrEntry;
+        // Repeater wraps JS objects into QVariantMap/QVariantList where Array.isArray() is false.
+        const isItem = (typeof itemOrEntry === "object"
+            && typeof itemOrEntry.execute !== "function"
+            && ("toplevels" in itemOrEntry || "pinned" in itemOrEntry || "entry" in itemOrEntry));
+        let entry = isItem ? (itemOrEntry.entry ?? null) : itemOrEntry;
+        if (isItem && (!entry || typeof entry.execute !== "function") && itemOrEntry.key) {
+            entry = root._findEntryByKey(itemOrEntry.key) ?? entry;
+        }
         if (forceNew) {
             if (entry) AppService.launch(entry);
             PopupService.close();
             return;
         }
-        const matches = isItem
-            ? itemOrEntry.toplevels.filter(t => !!t)
-            : root.matchingToplevels(entry);
+        let matches = [];
+        if (isItem && itemOrEntry.toplevels && typeof itemOrEntry.toplevels.length === "number") {
+            for (let i = 0; i < itemOrEntry.toplevels.length; i++) {
+                const t = itemOrEntry.toplevels[i];
+                if (t) matches.push(t);
+            }
+        }
+        if (matches.length === 0 && entry) {
+            matches = root.matchingToplevels(entry);
+        }
         if (matches.length > 0) {
             const active = ToplevelManager.activeToplevel;
             const curIdx = matches.findIndex(t => t && (t.activated || t === active));
@@ -358,13 +385,17 @@ Singleton {
         }
     }
 
-    function activateSlot(slot, forceNew) {
-        const idx = Math.floor(Number(slot)) - 1;
+    function activateTaskbarIndex(index, forceNew, allowMinimize) {
+        const idx = Math.floor(Number(index));
         const items = root.taskbarItems;
         if (!isFinite(idx) || idx < 0 || idx >= items.length)
             return false;
-        root.activateOrLaunch(items[idx], !!forceNew, false);
+        root.activateOrLaunch(items[idx], !!forceNew, !!allowMinimize);
         return true;
+    }
+
+    function activateSlot(slot, forceNew) {
+        return root.activateTaskbarIndex(Math.floor(Number(slot)) - 1, !!forceNew, false);
     }
 
     function launch(entry) {
