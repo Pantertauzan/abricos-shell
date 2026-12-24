@@ -60,7 +60,7 @@ Rectangle {
     }
 
     implicitHeight: Math.max(Theme.notifMinHeight, layout.implicitHeight + card.border.width * 2)
-    radius: Math.max(8, Theme.notifRadius)
+    radius: Theme.notifRadius
     color: Theme.cardBg
     border.width: Math.max(1, Theme.borderWidth)
     border.color: card.critical ? Theme.urgent : Theme.cardBorder
@@ -238,7 +238,7 @@ Rectangle {
     }
 
     Rectangle {
-        readonly property real inset: Math.max(Math.round(card.radius * 0.75), 8)
+        readonly property real inset: Math.max(Math.round(card.radius * 0.75), 2)
         visible: card.timeout > 0
         anchors {
             left: parent.left; bottom: parent.bottom

@@ -67,7 +67,7 @@ var values = {
     notificationTimeout: 6000,
     notifPosition: "top-right",
     notifWidth: 380,
-    notifRadius: 16,
+    notifRadius: 12,
     notifMaxVisible: 5,
     notifShowIcons: true,
     tagCount: 8,

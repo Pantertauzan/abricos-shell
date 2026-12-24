@@ -20,9 +20,10 @@ ColumnLayout {
              + (BluetoothService.connectedBatteryText !== "" ? " · " + BluetoothService.connectedBatteryText : ""))
         : "Not connected"
 
-    spacing: Theme.menuSpacing
+    spacing: Theme.joinedGap
 
     MenuCard {
+        groupPos: "top"
         RowLayout {
             Layout.fillWidth: true
             spacing: Theme.menuSpacing
@@ -66,6 +67,7 @@ ColumnLayout {
     }
 
     MenuCard {
+        groupPos: "bottom"
         RowLayout {
             Layout.fillWidth: true
             SectionHeader { Layout.fillWidth: true; text: "Devices"; showLine: false }

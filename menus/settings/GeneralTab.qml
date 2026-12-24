@@ -6,9 +6,10 @@ import "../../components"
 // Template Bar Settings tab: core bar & drawer geometry controls + placeholder for future options.
 ColumnLayout {
     id: root
-    spacing: Theme.menuSpacing
+    spacing: Theme.joinedGap
 
     MenuCard {
+        groupPos: "top"
         SectionHeader { text: "Bar & Drawers" }
 
         SliderRow {
@@ -28,6 +29,14 @@ ColumnLayout {
         }
 
         SliderRow {
+            label: "Bar Box Radius"
+            from: 0; to: 15; stepSize: 1
+            formatter: v => Math.round(v) + " px"
+            value: ConfigService.options.barItemRadius
+            onMoved: v => ConfigService.set("barItemRadius", Math.round(v))
+        }
+
+        SliderRow {
             label: "Drawer Radius"
             from: 8; to: 34; stepSize: 1
             formatter: v => Math.round(v) + " px"
@@ -43,6 +52,7 @@ ColumnLayout {
             onMoved: v => {
                 const r = Math.round(v);
                 ConfigService.set("islandRadius", r);
+                ConfigService.set("notifRadius", r);
                 ConfigService.set("badgeRadius", Math.min(15, Math.round(r * 0.85)));
             }
         }
@@ -65,6 +75,7 @@ ColumnLayout {
     }
 
     MenuCard {
+        groupPos: "middle"
         SwitchRow {
             label: "Animations"
             description: "Slide and fade transitions"
@@ -84,6 +95,7 @@ ColumnLayout {
     }
 
     MenuCard {
+        groupPos: "bottom"
         StyledText {
             Layout.fillWidth: true
             text: "Template section — additional bar options can be added here."

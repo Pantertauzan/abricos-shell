@@ -12,9 +12,10 @@ ColumnLayout {
     readonly property var shownNetworks: root.active ? (NetworkService.networks ?? []).slice(0, 10) : []
 
     onActiveChanged: if (!active) NetworkService.closePrompt()
-    spacing: Theme.menuSpacing
+    spacing: Theme.joinedGap
 
     MenuCard {
+        groupPos: "top"
         RowLayout {
             Layout.fillWidth: true
             spacing: Theme.menuSpacing
@@ -65,6 +66,7 @@ ColumnLayout {
     }
 
     MenuCard {
+        groupPos: "bottom"
         RowLayout {
             Layout.fillWidth: true
             SectionHeader { Layout.fillWidth: true; text: "Networks"; showLine: false }

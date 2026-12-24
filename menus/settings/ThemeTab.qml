@@ -6,9 +6,10 @@ import "../../components"
 // Compact Theme tab inside BarSettingsMenu template.
 ColumnLayout {
     id: root
-    spacing: Theme.menuSpacing
+    spacing: Theme.joinedGap
 
     MenuCard {
+        groupPos: "top"
         SectionHeader { text: "Presets" }
 
         GridLayout {
@@ -69,6 +70,7 @@ ColumnLayout {
     }
 
     MenuCard {
+        groupPos: "bottom"
         SectionHeader { text: "Icons & Borders" }
 
         TabStrip {

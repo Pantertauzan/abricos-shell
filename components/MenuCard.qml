@@ -8,14 +8,30 @@ Rectangle {
 
     property real pad: Theme.menuPadding
     property real spacing: Theme.menuSpacing
+    property real cardRadius: Theme.menuRadius
+    // Stacked box grouping: "" (standalone/all rounded), "top", "middle", or "bottom".
+    // Where boxes meet, adjacent corners become square (0px) while outer corners stay rounded.
+    property string groupPos: ""
+    property bool roundTopLeft: true
+    property bool roundTopRight: true
+    property bool roundBottomLeft: true
+    property bool roundBottomRight: true
     property color fill: Theme.cardBg
     property color borderColor: Theme.cardBorder
     property bool showBorder: true
     default property alias content: body.data
 
+    readonly property bool _tl: (root.groupPos === "middle" || root.groupPos === "bottom") ? false : root.roundTopLeft
+    readonly property bool _tr: (root.groupPos === "middle" || root.groupPos === "bottom") ? false : root.roundTopRight
+    readonly property bool _bl: (root.groupPos === "top" || root.groupPos === "middle") ? false : root.roundBottomLeft
+    readonly property bool _br: (root.groupPos === "top" || root.groupPos === "middle") ? false : root.roundBottomRight
+
     Layout.fillWidth: true
     implicitHeight: body.implicitHeight + root.pad * 2
-    radius: Theme.menuRadius
+    topLeftRadius: root._tl ? root.cardRadius : 0
+    topRightRadius: root._tr ? root.cardRadius : 0
+    bottomLeftRadius: root._bl ? root.cardRadius : 0
+    bottomRightRadius: root._br ? root.cardRadius : 0
     color: root.fill
     border.width: root.showBorder ? Math.max(1, Theme.thinBorderWidth) : 0
     border.color: root.borderColor

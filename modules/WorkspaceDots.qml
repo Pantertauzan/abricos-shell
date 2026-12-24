@@ -50,7 +50,7 @@ Rectangle {
 
     implicitWidth: dotRow.implicitWidth + hPad * 2
     implicitHeight: Theme.badgeHeight
-    radius: Math.round(implicitHeight / 2)
+    radius: Theme.barItemRadius
     color: Theme.barPillBg
     border.width: 1
     border.color: Theme.border

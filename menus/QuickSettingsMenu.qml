@@ -223,85 +223,96 @@ AttachedDrawer {
                 }
             }
 
-            // 2×3 quick toggle grid
-            GridLayout {
+            // Joined 2×3 quick toggle grid + Brightness/Volume sliders card (square where boxes meet)
+            ColumnLayout {
                 Layout.fillWidth: true
-                columns: 2
-                columnSpacing: Math.round(8 * Theme.fontScale)
-                rowSpacing: Math.round(8 * Theme.fontScale)
+                spacing: Theme.joinedGap
 
-                QuickToggleTile {
-                    icon: NetworkService.wiredConnected ? "ethernet" : (NetworkService.wifiEnabled ? "wifi" : "wifi-off")
-                    title: "Wi-Fi"
-                    subtitle: NetworkService.wiredConnected ? "Ethernet"
-                            : !NetworkService.wifiEnabled ? "Off"
-                            : NetworkService.connected ? NetworkService.ssid : "On"
-                    active: NetworkService.wifiEnabled || NetworkService.wiredConnected
-                    hasChevron: true
-                    onToggled: NetworkService.toggleWifi()
-                    onMoreClicked: root.openSubview("wifi")
-                }
+                GridLayout {
+                    Layout.fillWidth: true
+                    columns: 2
+                    columnSpacing: Theme.joinedGap
+                    rowSpacing: Theme.joinedGap
 
-                QuickToggleTile {
-                    icon: BluetoothService.enabled ? "bluetooth" : "bluetooth-off"
-                    title: "Bluetooth"
-                    subtitle: BluetoothService.blocked ? "Blocked"
-                            : !BluetoothService.available ? "Unavailable"
-                            : !BluetoothService.enabled ? "Off"
-                            : BluetoothService.connected ? BluetoothService.connectedName : "On"
-                    active: BluetoothService.enabled
-                    hasChevron: true
-                    tileEnabled: BluetoothService.available || BluetoothService.blocked
-                    onToggled: BluetoothService.toggle()
-                    onMoreClicked: root.openSubview("bluetooth")
-                }
+                    QuickToggleTile {
+                        roundTopLeft: true; roundTopRight: false; roundBottomLeft: false; roundBottomRight: false
+                        icon: NetworkService.wiredConnected ? "ethernet" : (NetworkService.wifiEnabled ? "wifi" : "wifi-off")
+                        title: "Wi-Fi"
+                        subtitle: NetworkService.wiredConnected ? "Ethernet"
+                                : !NetworkService.wifiEnabled ? "Off"
+                                : NetworkService.connected ? NetworkService.ssid : "On"
+                        active: NetworkService.wifiEnabled || NetworkService.wiredConnected
+                        hasChevron: true
+                        onToggled: NetworkService.toggleWifi()
+                        onMoreClicked: root.openSubview("wifi")
+                    }
 
-                QuickToggleTile {
-                    icon: "dnd"
-                    title: "Do Not Disturb"
-                    subtitle: NotificationService.dnd ? "On" : "Off"
-                    active: NotificationService.dnd
-                    onToggled: NotificationService.dnd = !NotificationService.dnd
-                }
+                    QuickToggleTile {
+                        roundTopLeft: false; roundTopRight: true; roundBottomLeft: false; roundBottomRight: false
+                        icon: BluetoothService.enabled ? "bluetooth" : "bluetooth-off"
+                        title: "Bluetooth"
+                        subtitle: BluetoothService.blocked ? "Blocked"
+                                : !BluetoothService.available ? "Unavailable"
+                                : !BluetoothService.enabled ? "Off"
+                                : BluetoothService.connected ? BluetoothService.connectedName : "On"
+                        active: BluetoothService.enabled
+                        hasChevron: true
+                        tileEnabled: BluetoothService.available || BluetoothService.blocked
+                        onToggled: BluetoothService.toggle()
+                        onMoreClicked: root.openSubview("bluetooth")
+                    }
 
-                QuickToggleTile {
-                    icon: PowerProfileService.available ? "bolt" : "paintbrush"
-                    title: PowerProfileService.available ? "Power Mode" : "Animations"
-                    subtitle: PowerProfileService.available
-                        ? (PowerProfileService.shortLabels[PowerProfileService.profile] ?? PowerProfileService.profile)
-                        : (ConfigService.options.animationsEnabled ? "On" : "Off")
-                    active: PowerProfileService.available
-                        ? PowerProfileService.profile === "performance"
-                        : ConfigService.options.animationsEnabled
-                    onToggled: {
-                        if (PowerProfileService.available) PowerProfileService.cycle();
-                        else ConfigService.set("animationsEnabled", !ConfigService.options.animationsEnabled);
+                    QuickToggleTile {
+                        roundTopLeft: false; roundTopRight: false; roundBottomLeft: false; roundBottomRight: false
+                        icon: "dnd"
+                        title: "Do Not Disturb"
+                        subtitle: NotificationService.dnd ? "On" : "Off"
+                        active: NotificationService.dnd
+                        onToggled: NotificationService.dnd = !NotificationService.dnd
+                    }
+
+                    QuickToggleTile {
+                        roundTopLeft: false; roundTopRight: false; roundBottomLeft: false; roundBottomRight: false
+                        icon: PowerProfileService.available ? "bolt" : "paintbrush"
+                        title: PowerProfileService.available ? "Power Mode" : "Animations"
+                        subtitle: PowerProfileService.available
+                            ? (PowerProfileService.shortLabels[PowerProfileService.profile] ?? PowerProfileService.profile)
+                            : (ConfigService.options.animationsEnabled ? "On" : "Off")
+                        active: PowerProfileService.available
+                            ? PowerProfileService.profile === "performance"
+                            : ConfigService.options.animationsEnabled
+                        onToggled: {
+                            if (PowerProfileService.available) PowerProfileService.cycle();
+                            else ConfigService.set("animationsEnabled", !ConfigService.options.animationsEnabled);
+                        }
+                    }
+
+                    QuickToggleTile {
+                        roundTopLeft: false; roundTopRight: false; roundBottomLeft: false; roundBottomRight: false
+                        icon: "clipboard"
+                        title: "Clipboard"
+                        subtitle: ClipboardService.count > 0 ? (ClipboardService.count + " items") : "Empty"
+                        active: ClipboardService.count > 0
+                        hasChevron: true
+                        onToggled: root.openSubview("clipboard")
+                        onMoreClicked: root.openSubview("clipboard")
+                    }
+
+                    QuickToggleTile {
+                        roundTopLeft: false; roundTopRight: false; roundBottomLeft: false; roundBottomRight: false
+                        icon: "camera"
+                        title: "Screenshot"
+                        subtitle: "Region"
+                        active: false
+                        onToggled: { root.close(); shotTimer.restart(); }
                     }
                 }
 
-                QuickToggleTile {
-                    icon: "clipboard"
-                    title: "Clipboard"
-                    subtitle: ClipboardService.count > 0 ? (ClipboardService.count + " items") : "Empty"
-                    active: ClipboardService.count > 0
-                    hasChevron: true
-                    onToggled: root.openSubview("clipboard")
-                    onMoreClicked: root.openSubview("clipboard")
-                }
-
-                QuickToggleTile {
-                    icon: "camera"
-                    title: "Screenshot"
-                    subtitle: "Region"
-                    active: false
-                    onToggled: { root.close(); shotTimer.restart(); }
-                }
-            }
-
-            // Brightness + Volume sliders card (with inline expandable audio dropdown)
-            MenuCard {
-                pad: Math.round(Theme.menuPadding * 0.85)
-                spacing: Math.round(10 * Theme.fontScale)
+                // Brightness + Volume sliders card (with inline expandable audio dropdown)
+                MenuCard {
+                    groupPos: "bottom"
+                    pad: Math.round(Theme.menuPadding * 0.85)
+                    spacing: Math.round(10 * Theme.fontScale)
 
                 RowLayout {
                     visible: BrightnessService.available
@@ -503,6 +514,7 @@ AttachedDrawer {
                         }
                     }
                 }
+            }
             }
 
             // Footer strip: Battery / Layout / USB + quick navigation icons
