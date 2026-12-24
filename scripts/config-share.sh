@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Single-file user settings helper for Abricos (~/.config/abricos/config.json).
+# Single-file user settings helper for Abricos MangoWM (~/.config/abricos/mango/config.json).
 # Manages one-time legacy migration, portable export for sharing, and safe import.
 #
 # Usage:
@@ -17,7 +17,7 @@ default_config_path() {
   if [[ -n "${ABRICOS_CONFIG:-}" ]]; then
     printf '%s\n' "$ABRICOS_CONFIG"
   else
-    printf '%s/abricos/config.json\n' "${XDG_CONFIG_HOME:-$HOME/.config}"
+    printf '%s/abricos/mango/config.json\n' "${XDG_CONFIG_HOME:-$HOME/.config}"
   fi
 }
 
@@ -35,10 +35,11 @@ case "$mode" in
     [[ -f "$cfg_path" ]] && exit 0
     command -v python3 >/dev/null 2>&1 || exit 10
 
-    python3 - "$shell_dir" "$cfg_path" "$legacy_root" "$HOME" <<'PY'
+    xdg_cfg_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+    python3 - "$shell_dir" "$cfg_path" "$legacy_root" "$HOME" "$xdg_cfg_home" <<'PY'
 import glob, json, os, sys
 
-shell_dir, cfg_path, legacy_root, home = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+shell_dir, cfg_path, legacy_root, home, xdg_cfg_home = sys.argv[1:6]
 builtins = {"mockup-green", "nord-frost", "stardust", "cupcake", "black", "white", "soad", "cross-my-heart", "californication"}
 color_keys = [
     "colorIslandBg", "colorCardBg", "colorBadgeFill", "colorForeground", "colorAccent",
@@ -54,7 +55,10 @@ def portable_path(val):
     return s
 
 legacy_candidates = [os.path.join(shell_dir, "config.json")]
+if xdg_cfg_home:
+    legacy_candidates.append(os.path.join(xdg_cfg_home, "abricos", "config.json"))
 if legacy_root:
+    legacy_candidates.append(os.path.join(legacy_root, "abricos", "config.json"))
     legacy_candidates.append(os.path.join(legacy_root, "config.json"))
 
 data = None

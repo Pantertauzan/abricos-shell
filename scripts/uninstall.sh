@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# Completely removes Abricos Shell, returning the system to its pre-install state:
-# stops Abricos & Abricos-spawned swaybg, removes MangoWM hooks & empty dirs, removes Abricos Login
-# Manager (greetd) & restores any previous DM (or bare TTY), disables systemd services enabled by
-# Abricos, optionally removes ONLY the exact packages Abricos itself installed (never preinstalled
-# programs), cleans empty Quickshell cache/state/config directories, and removes the `abricos` CLI.
+# Completely removes Abricos Shell for MangoWM (`abricos-mango`), returning the system to its
+# pre-install state: stops Abricos (MangoWM) & its swaybg, removes MangoWM hooks & empty dirs,
+# removes the shared Abricos Login Manager (greetd) & shared `abricos` dispatcher ONLY when no
+# sibling `abricos-wayfire` installation remains, disables systemd services enabled by Abricos,
+# optionally removes ONLY packages Abricos itself installed (excluding protected packages and any
+# packages listed in a sibling `abricos-wayfire` manifest), cleans empty Quickshell cache/state/config
+# directories, and removes the `abricos-mango` CLI.
 #
 # Usage:
-#   abricos uninstall [options]
+#   abricos-mango uninstall [options]
 #   bash scripts/uninstall.sh [options]
 #
 # Options:
@@ -14,14 +16,15 @@
 #   --keep-packages    skip removing packages that Abricos installed
 #   -y, --yes          skip confirmation prompts (also removes Abricos-installed packages unless --keep-packages)
 #   --no-color         disable ANSI colors
-#   --dir <path>       override install directory (default: ~/.config/quickshell/abricos)
+#   --dir <path>       override install directory (default: ~/.config/quickshell/abricos-mango)
 #   --bin <path>       override launcher binary path
 #   -h, --help         show this help
 
 set -euo pipefail
 
 ROOT="${UNINSTALL_ROOT:-}"
-INSTALL_DIR="${INSTALL_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/abricos}"
+CLI_NAME="abricos-mango"
+INSTALL_DIR="${INSTALL_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/abricos-mango}"
 DIR_EXPLICIT=0
 BIN_PATH=""
 KEEP_CONFIG=0
@@ -49,9 +52,10 @@ while (( $# > 0 )); do
     *)               printf 'Unknown option: %s\nRun with --help to see available options.\n' "$1" >&2; exit 2 ;;
   esac
 done
+[[ "$INSTALL_DIR" != "/" ]] && INSTALL_DIR="${INSTALL_DIR%/}"
 
 if (( EUID == 0 )) && [[ -z "$ROOT" ]] && (( ! DIR_EXPLICIT )); then
-  echo "Do not run abricos uninstall as root (sudo); it will invoke sudo when needed." >&2
+  echo "Do not run abricos-mango uninstall as root (sudo); it will invoke sudo when needed." >&2
   exit 1
 fi
 
@@ -128,10 +132,17 @@ run_root() {
   fi
 }
 
+is_abricos_dispatcher() {
+  local f="$1"
+  [[ -f "$f" && -r "$f" ]] || return 1
+  grep -q 'Managed by abricos-shell dispatcher' "$f" 2>/dev/null
+}
+
 is_abricos_wrapper() {
   local f="$1"
   [[ -f "$f" && -r "$f" ]] || return 1
-  grep -Eq 'exec qs -p "\$DIR"|abricos-update\.|abricos-uninstall\.' "$f" 2>/dev/null
+  grep -q 'ABRICOS_VARIANT="wayfire"' "$f" 2>/dev/null && return 1
+  grep -Eq 'ABRICOS_VARIANT="mango"|exec qs -p "\$DIR"|abricos-update\.|abricos-uninstall\.' "$f" 2>/dev/null
 }
 
 is_safe_shell_dir() {
@@ -154,7 +165,7 @@ is_safe_shell_dir() {
 # (including xdg-desktop-portal & xdg-desktop-portal-wlr for Discord/Wayland screensharing).
 is_protected_pkg() {
   case "$1" in
-    systemd|bash|glibc|coreutils|pacman|sudo|linux|linux-*|filesystem|base|mango|mangowm|wayland|wlroots*|xdg-desktop-portal|xdg-desktop-portal-*) return 0 ;;
+    systemd|bash|glibc|coreutils|pacman|sudo|linux|linux-*|filesystem|base|mango|mangowm|wayfire|wayland|wlroots*|xdg-desktop-portal|xdg-desktop-portal-*) return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -171,7 +182,7 @@ mango_main="$mango_dir/config.conf"
 mango_abricos="$mango_cfg_dir/abricos-quickshell.conf"
 mango_theme="$mango_cfg_dir/abricos-theme.conf"
 mango_cursor="$mango_cfg_dir/abricos-cursor.conf"
-user_cfg_dir="$cfg_root/abricos"
+user_cfg_dir="$cfg_root/abricos/mango"
 user_cfg_file="${ABRICOS_CONFIG:-$user_cfg_dir/config.json}"
 user_greeter_state="$state_root/abricos-greeter"
 
@@ -181,6 +192,23 @@ greeter_var="${ROOT}/var/lib/abricos-greeter"
 greeter_dropin="${ROOT}/etc/systemd/system/greetd.service.d/10-abricos-plymouth.conf"
 greetd_toml="${ROOT}/etc/greetd/config.toml"
 
+# Detect sibling `abricos-wayfire` installation so shared dispatcher, greeter & packages are kept.
+real_install="$(readlink -f "$INSTALL_DIR" 2>/dev/null || printf '%s' "$INSTALL_DIR")"
+sibling_dir="$INSTALL_DIR/../abricos-wayfire"
+real_sibling="$(readlink -f "$sibling_dir" 2>/dev/null || printf '%s' "$sibling_dir")"
+sibling_installed=0
+if [[ "$real_sibling" != "$real_install" ]] && is_safe_shell_dir "$sibling_dir"; then
+  sibling_installed=1
+fi
+sibling_bin_candidates=("${ROOT}/usr/local/bin/abricos-wayfire" "$HOME/.local/bin/abricos-wayfire")
+[[ -n "$BIN_PATH" ]] && sibling_bin_candidates+=("$(dirname "$BIN_PATH")/abricos-wayfire")
+for sb in "${sibling_bin_candidates[@]}"; do
+  if [[ -f "$sb" || -x "$sb" ]]; then
+    sibling_installed=1
+    break
+  fi
+done
+
 has_shell=0
 is_safe_shell_dir "$INSTALL_DIR" && has_shell=1
 has_user_cfg=0
@@ -188,15 +216,31 @@ has_user_cfg=0
 
 declare -a bin_targets=()
 declare -A seen_bin=()
-for candidate in "$BIN_PATH" "${ROOT}/usr/local/bin/abricos" "$HOME/.local/bin/abricos"; do
+cli_candidates=("$BIN_PATH" "${ROOT}/usr/local/bin/$CLI_NAME" "$HOME/.local/bin/$CLI_NAME")
+for candidate in "${cli_candidates[@]}"; do
   [[ -n "$candidate" && -f "$candidate" ]] || continue
+  [[ "$(basename "$candidate")" == "abricos-wayfire" ]] && continue
   real_b="$(readlink -f "$candidate" 2>/dev/null || printf '%s' "$candidate")"
   [[ -n "${seen_bin[$real_b]+x}" ]] && continue
-  if is_abricos_wrapper "$candidate"; then
+  if ! is_abricos_dispatcher "$candidate" && is_abricos_wrapper "$candidate"; then
     seen_bin["$real_b"]=1
     bin_targets+=("$candidate")
   fi
 done
+# Remove the shared `abricos` dispatcher ONLY when no sibling variant remains.
+if (( ! sibling_installed )); then
+  disp_candidates=("${ROOT}/usr/local/bin/abricos" "$HOME/.local/bin/abricos")
+  [[ -n "$BIN_PATH" ]] && disp_candidates+=("$(dirname "$BIN_PATH")/abricos")
+  for candidate in "${disp_candidates[@]}"; do
+    [[ -n "$candidate" && -f "$candidate" ]] || continue
+    real_b="$(readlink -f "$candidate" 2>/dev/null || printf '%s' "$candidate")"
+    [[ -n "${seen_bin[$real_b]+x}" ]] && continue
+    if is_abricos_dispatcher "$candidate" || is_abricos_wrapper "$candidate"; then
+      seen_bin["$real_b"]=1
+      bin_targets+=("$candidate")
+    fi
+  done
+fi
 
 has_mango=0
 [[ -f "$mango_abricos" || -f "$mango_theme" || -f "$mango_cursor" ]] && has_mango=1
@@ -204,16 +248,35 @@ if [[ -f "$mango_main" ]] && grep -Eq 'abricos-(quickshell|theme|cursor)\.conf' 
   has_mango=1
 fi
 
-has_greeter=0
-[[ -d "$greeter_share" || -d "$greeter_etc" || -d "$greeter_var" || -f "$greeter_dropin" ]] && has_greeter=1
+greeter_present=0
+[[ -d "$greeter_share" || -d "$greeter_etc" || -d "$greeter_var" || -f "$greeter_dropin" ]] && greeter_present=1
 if [[ -f "$greetd_toml" ]] && grep -q "Managed by abricos-shell" "$greetd_toml" 2>/dev/null; then
+  greeter_present=1
+fi
+has_greeter=0
+if (( greeter_present && ! sibling_installed )); then
   has_greeter=1
 fi
 
 has_user_state=0
-[[ -d "$user_greeter_state" ]] && has_user_state=1
+if (( ! sibling_installed )) && [[ -d "$user_greeter_state" ]]; then
+  has_user_state=1
+fi
 
-# Parse manifests written by install.sh & install-greeter.sh (exact packages, deps & services Abricos added).
+# Read sibling manifest so packages/services shared with abricos-wayfire are excluded from removal.
+declare -A sibling_pkgs=()
+declare -A sibling_svcs=()
+if (( sibling_installed )) && [[ "$real_sibling" != "$real_install" && -f "$sibling_dir/.abricos-manifest" && -r "$sibling_dir/.abricos-manifest" ]]; then
+  while IFS='=' read -r k v; do
+    [[ -z "$k" || "$k" == \#* || -z "$v" ]] && continue
+    case "$k" in
+      PKG|DEP) sibling_pkgs["$v"]=1 ;;
+      SVC)     sibling_svcs["$v"]=1 ;;
+    esac
+  done <"$sibling_dir/.abricos-manifest"
+fi
+
+# Parse manifests written by install.sh (& install-greeter.sh only when no sibling remains).
 declare -a manifest_pkgs=()
 declare -a manifest_deps=()
 declare -a all_remove_pkgs=()
@@ -223,7 +286,10 @@ declare -A seen_svc=()
 prev_dms_recorded=0
 prev_dms_val=""
 
-for mf in "$INSTALL_DIR/.abricos-manifest" "$greeter_var/install-manifest"; do
+manifest_files=("$INSTALL_DIR/.abricos-manifest")
+(( ! sibling_installed )) && manifest_files+=("$greeter_var/install-manifest")
+
+for mf in "${manifest_files[@]}"; do
   [[ -f "$mf" && -r "$mf" ]] || continue
   while IFS='=' read -r k v; do
     [[ -z "$k" || "$k" == \#* ]] && continue
@@ -231,6 +297,7 @@ for mf in "$INSTALL_DIR/.abricos-manifest" "$greeter_var/install-manifest"; do
       PKG|DEP)
         [[ -z "$v" ]] && continue
         is_protected_pkg "$v" && continue
+        [[ -n "${sibling_pkgs[$v]+x}" ]] && continue
         if [[ -z "${seen_pkg[$v]+x}" ]]; then
           if [[ -n "$ROOT" ]] || ! command -v pacman >/dev/null 2>&1 || pacman -Qq "$v" >/dev/null 2>&1; then
             seen_pkg["$v"]=1
@@ -244,6 +311,7 @@ for mf in "$INSTALL_DIR/.abricos-manifest" "$greeter_var/install-manifest"; do
         ;;
       SVC)
         [[ -z "$v" ]] && continue
+        [[ -n "${sibling_svcs[$v]+x}" ]] && continue
         if [[ -z "${seen_svc[$v]+x}" ]]; then
           seen_svc["$v"]=1
           manifest_svcs+=("$v")
@@ -263,16 +331,16 @@ all_remove_pkgs=("${manifest_pkgs[@]+"${manifest_pkgs[@]}"}" "${manifest_deps[@]
 rule="$(hr_line 64)"
 echo
 printf '%s%s%s%s%s\n' "$C_RED" "$BOX_TL" "$rule" "$BOX_TR" "$C_RESET"
-box_line "$C_RED" "$C_BOLD" "Abricos — Full Uninstall" 64
+box_line "$C_RED" "$C_BOLD" "Abricos (MangoWM) — Uninstall" 64
 printf '%s%s%s%s%s\n' "$C_RED" "$BOX_BL" "$rule" "$BOX_BR" "$C_RESET"
 echo
 
 if (( ! has_shell && ! has_user_cfg && ${#bin_targets[@]} == 0 && ! has_mango && ! has_greeter && ! has_user_state && ${#all_remove_pkgs[@]} == 0 && ${#manifest_svcs[@]} == 0 )); then
-  info "Nothing to remove — Abricos does not appear to be installed."
+  info "Nothing to remove — Abricos (MangoWM) does not appear to be installed."
   exit 0
 fi
 
-printf '  %sThe following Abricos items will be removed:%s\n' "$C_BOLD" "$C_RESET"
+printf '  %sThe following Abricos (MangoWM) items will be removed:%s\n' "$C_BOLD" "$C_RESET"
 (( has_shell )) && printf '    %s Shell directory:       %s (+ empty parent & Quickshell caches)\n' "$SYM_BULLET" "$INSTALL_DIR"
 (( has_user_cfg && ! KEEP_CONFIG )) && printf '    %s User settings file:    %s\n' "$SYM_BULLET" "$user_cfg_file"
 (( KEEP_CONFIG )) && [[ -f "$user_cfg_file" || -f "$INSTALL_DIR/config.json" ]] && \
@@ -295,6 +363,10 @@ if (( ! KEEP_PACKAGES && ${#all_remove_pkgs[@]} > 0 )); then
     printf '    %s Packages & dependencies installed by Abricos: %s\n' "$SYM_BULLET" "${all_remove_pkgs[*]}"
   fi
 fi
+if (( sibling_installed )); then
+  echo
+  info "Detected sibling abricos-wayfire installation — keeping shared 'abricos' dispatcher, shared greeter, and sibling packages."
+fi
 echo
 printf '  %sPreinstalled programs, xdg-desktop-portal(-wlr), and your MangoWM settings are NEVER removed.%s\n\n' "$C_DIM" "$C_RESET"
 
@@ -310,8 +382,7 @@ fi
 if [[ -z "$ROOT" ]]; then
   my_uid="$(id -u)"
   if command -v qs >/dev/null 2>&1; then
-    qs -p "$INSTALL_DIR" kill >/dev/null 2>&1 || true
-    qs -c abricos kill >/dev/null 2>&1 || true
+    qs kill -p "$INSTALL_DIR" >/dev/null 2>&1 || true
     for _ in 1 2 3 4 5 6 7 8 9 10; do
       still_up=0
       for pid_dir in /proc/[0-9]*; do
@@ -319,10 +390,13 @@ if [[ -z "$ROOT" ]]; then
         [[ "$(stat -c %u "$pid_dir" 2>/dev/null || true)" == "$my_uid" ]] || continue
         read -r comm <"$pid_dir/comm" 2>/dev/null || continue
         [[ "$comm" == "qs" || "$comm" == "quickshell" ]] || continue
-        cmd_str="$(tr '\0' ' ' <"$pid_dir/cmdline" 2>/dev/null || true)"
-        if [[ "$cmd_str" == *"$INSTALL_DIR"* || "$cmd_str" == *" -c abricos"* ]]; then
-          still_up=1; break
-        fi
+        while IFS= read -r -d '' arg; do
+          if [[ "$arg" == "$INSTALL_DIR" || "$arg" == "$INSTALL_DIR/"* \
+             || "$arg" == "$real_install" || "$arg" == "$real_install/"* ]]; then
+            still_up=1; break
+          fi
+        done <"$pid_dir/cmdline"
+        (( still_up )) && break
       done
       (( ! still_up )) && break
       sleep 0.15
@@ -336,12 +410,12 @@ if [[ -z "$ROOT" ]]; then
       read -r comm <"$pid_dir/comm" 2>/dev/null || continue
       [[ "$comm" == "swaybg" ]] || continue
       cmd_str="$(tr '\0' ' ' <"$pid_dir/cmdline" 2>/dev/null || true)"
-      if [[ "$cmd_str" == *"$INSTALL_DIR"* ]]; then
+      if [[ "$cmd_str" == *"$INSTALL_DIR/"* || "$cmd_str" == *"$real_install/"* ]]; then
         kill "${pid_dir#/proc/}" 2>/dev/null || true
       fi
     done
   fi
-  ok_msg "Stopped running Abricos processes (if any)"
+  ok_msg "Stopped running Abricos (MangoWM) processes (if any)"
 fi
 
 # ── 2. Clean MangoWM config hooks & empty cfg dir ───────────────
@@ -485,6 +559,7 @@ if (( has_user_cfg )); then
   else
     rm -f "$user_cfg_file" "${user_cfg_file}.bak"
     rmdir "$user_cfg_dir" 2>/dev/null || true
+    rmdir "$cfg_root/abricos" 2>/dev/null || true
     ok_msg "Removed user settings file: $user_cfg_file"
   fi
 fi
@@ -585,6 +660,10 @@ fi
 
 echo
 printf '%s%s%s%s%s\n' "$C_GREEN" "$BOX_TL" "$rule" "$BOX_TR" "$C_RESET"
-box_line "$C_GREEN" "$C_GREEN$C_BOLD" "$SYM_OK  Abricos completely uninstalled." 64
+if (( sibling_installed )); then
+  box_line "$C_GREEN" "$C_GREEN$C_BOLD" "$SYM_OK  Abricos (MangoWM) uninstalled (shared files kept)." 64
+else
+  box_line "$C_GREEN" "$C_GREEN$C_BOLD" "$SYM_OK  Abricos (MangoWM) completely uninstalled." 64
+fi
 printf '%s%s%s%s%s\n' "$C_GREEN" "$BOX_BL" "$rule" "$BOX_BR" "$C_RESET"
 echo

@@ -26,7 +26,9 @@ Singleton {
 
     readonly property var currentSession: (_sessions.length > 0 && sessionIndex >= 0 && sessionIndex < _sessions.length)
         ? _sessions[sessionIndex]
-        : ({ id: "mango", name: "MangoWM", exec: "mango", type: "wayland", desktop: "mango", desktopNames: "mango:wlroots" })
+        : (_sessions.length > 0
+            ? _sessions[0]
+            : ({ id: "", name: "Default Session", exec: "", type: "wayland", desktop: "", desktopNames: "" }))
 
     readonly property var currentUserObj: {
         const u = String(root.username || "").trim();
@@ -53,7 +55,7 @@ Singleton {
     property string _statusMessage: ""
     property bool _statusIsError: false
     property string _pendingSecret: ""
-    property var _sessions: [{ id: "mango", name: "MangoWM", exec: "mango", type: "wayland", desktop: "mango", desktopNames: "mango:wlroots" }]
+    property var _sessions: []
     property var _users: []
 
     signal clearPassword()
@@ -115,15 +117,18 @@ Singleton {
 
     function _launchNow() {
         const s = root.currentSession;
-        const desktop = s.desktop || s.id || "mango";
-        const env = [
-            "XDG_SESSION_TYPE=wayland",
-            "XDG_CURRENT_DESKTOP=" + (s.desktopNames || desktop),
-            "XDG_SESSION_DESKTOP=" + desktop,
-            "DESKTOP_SESSION=" + (s.id || desktop)
-        ];
-        const execStr = String(s.exec || "mango").trim() || "mango";
-        const cmd = [Quickshell.shellPath("launch-session.sh"), execStr];
+        const desktop = String(s.desktop || s.id || "").trim();
+        const env = ["XDG_SESSION_TYPE=wayland"];
+        if (s.desktopNames || desktop !== "")
+            env.push("XDG_CURRENT_DESKTOP=" + (s.desktopNames || desktop));
+        if (desktop !== "")
+            env.push("XDG_SESSION_DESKTOP=" + desktop);
+        if (s.id || desktop !== "")
+            env.push("DESKTOP_SESSION=" + (s.id || desktop));
+        const execStr = String(s.exec || "").trim();
+        const cmd = execStr !== ""
+            ? [Quickshell.shellPath("launch-session.sh"), execStr]
+            : [Quickshell.shellPath("launch-session.sh")];
         if (Greetd.state === GreetdState.ReadyToLaunch) Greetd.launch(cmd, env);
         else root._resetFailed("Session handoff interrupted — please sign in again");
     }
@@ -133,9 +138,15 @@ Singleton {
             const data = JSON.parse(text);
             if (Array.isArray(data.sessions) && data.sessions.length > 0) {
                 root._sessions = data.sessions;
-                const want = GreeterTheme.defaultSession.toLowerCase();
-                const idx = want !== "" ? data.sessions.findIndex(s =>
-                    String(s.id).toLowerCase() === want || String(s.name).toLowerCase() === want) : -1;
+                const want = String(GreeterTheme.defaultSession || "").trim().toLowerCase();
+                const idx = want !== "" ? data.sessions.findIndex(s => {
+                    if (!s) return false;
+                    const sid = String(s.id || "").trim().toLowerCase();
+                    const sname = String(s.name || "").trim().toLowerCase();
+                    const sexec = String(s.exec || "").trim().toLowerCase();
+                    const sexecBase = sexec.split(/\s+/)[0].split("/").pop();
+                    return sid === want || sname === want || sexec === want || sexecBase === want;
+                }) : -1;
                 root.sessionIndex = idx >= 0 ? idx : 0;
             }
             if (Array.isArray(data.users) && data.users.length > 0) {

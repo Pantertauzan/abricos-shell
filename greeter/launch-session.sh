@@ -43,9 +43,6 @@ record_error() {
 # Never inherit a stale display socket (would trick Wayland compositors into nested mode).
 unset WAYLAND_DISPLAY DISPLAY
 export XDG_SESSION_TYPE=wayland
-export XDG_CURRENT_DESKTOP="${XDG_CURRENT_DESKTOP:-mango:wlroots}"
-export XDG_SESSION_DESKTOP="${XDG_SESSION_DESKTOP:-mango}"
-export DESKTOP_SESSION="${DESKTOP_SESSION:-mango}"
 
 if [[ -z "${XDG_RUNTIME_DIR:-}" ]]; then
   uid="$(id -u)"
@@ -60,17 +57,23 @@ fi
 # Wait briefly if the greeter's compositor is still releasing DRM/seat (0ms when already gone).
 if command -v pgrep >/dev/null 2>&1; then
   i=0
-  while (( i < 40 )) && pgrep -u greeter -x mango >/dev/null 2>&1; do
+  while (( i < 40 )) && pgrep -u greeter -x 'mango|wayfire|cage' >/dev/null 2>&1; do
     sleep 0.03
     i=$((i + 1))
   done
   (( i > 0 )) && sleep 0.03
 fi
 
-# Fast-path argv parsing without spawning python3 for standard unquoted Exec= lines (e.g. `mango`).
+# Fast-path argv parsing without spawning python3 for standard unquoted Exec= lines (e.g. `wayfire` or `mango`).
 declare -a argv=()
 if (( $# == 0 )); then
-  argv=(mango)
+  if command -v wayfire >/dev/null 2>&1; then
+    argv=(wayfire)
+  elif command -v mango >/dev/null 2>&1; then
+    argv=(mango)
+  else
+    argv=(wayfire)
+  fi
 elif (( $# > 1 )); then
   argv=("$@")
 else
@@ -100,32 +103,57 @@ while (( ${#argv[@]} > 1 )) && [[ "${argv[0]}" =~ ^[A-Za-z_][A-Za-z0-9_]*= ]]; d
   argv=("${argv[@]:1}")
 done
 
-{
-  printf '=== abricos-session %s ===\n' "$(date -Iseconds 2>/dev/null || date)"
-  printf 'user=%s type=wayland autologin=%d cmd=%s\n' "${USER:-$(id -un)}" "$autologin" "${argv[*]:-}"
-  printf 'XDG_VTNR=%s XDG_SEAT=%s XDG_RUNTIME_DIR=%s XDG_SESSION_TYPE=%s XDG_CURRENT_DESKTOP=%s\n' \
-    "${XDG_VTNR:-unset}" "${XDG_SEAT:-unset}" "${XDG_RUNTIME_DIR:-unset}" \
-    "${XDG_SESSION_TYPE:-unset}" "${XDG_CURRENT_DESKTOP:-unset}"
-} >"$log_file" 2>/dev/null || true
+write_log_header() {
+  {
+    printf '=== abricos-session %s ===\n' "$(date -Iseconds 2>/dev/null || date)"
+    printf 'user=%s type=wayland autologin=%d cmd=%s\n' "${USER:-$(id -un)}" "$autologin" "${argv[*]:-}"
+    printf 'XDG_VTNR=%s XDG_SEAT=%s XDG_RUNTIME_DIR=%s XDG_SESSION_TYPE=%s XDG_CURRENT_DESKTOP=%s\n' \
+      "${XDG_VTNR:-unset}" "${XDG_SEAT:-unset}" "${XDG_RUNTIME_DIR:-unset}" \
+      "${XDG_SESSION_TYPE:-unset}" "${XDG_CURRENT_DESKTOP:-unset}"
+  } >"$log_file" 2>/dev/null || true
+}
 
 bin="${argv[0]:-}"
 if [[ -z "$bin" ]]; then
+  write_log_header
   record_error "Empty session command"
   exit 1
 fi
 
 resolved="$(command -v -- "$bin" 2>/dev/null || true)"
 if [[ -z "$resolved" ]]; then
+  write_log_header
   record_error "Session command not found: $bin"
   exit 127
 fi
+
+comp_base="$(basename "$resolved")"
+case "$comp_base" in
+  wayfire)
+    default_current="wayfire:wlroots"
+    default_session="wayfire"
+    ;;
+  mango)
+    default_current="mango:wlroots"
+    default_session="mango"
+    ;;
+  *)
+    default_current="${comp_base}:wlroots"
+    default_session="$comp_base"
+    ;;
+esac
+export XDG_CURRENT_DESKTOP="${XDG_CURRENT_DESKTOP:-$default_current}"
+export XDG_SESSION_DESKTOP="${XDG_SESSION_DESKTOP:-$default_session}"
+export DESKTOP_SESSION="${DESKTOP_SESSION:-$default_session}"
+
+write_log_header
 
 # Cold-boot auto-login skips the greeter, so high-refresh DisplayPort monitors can lock on
 # "Input Not Supported" if MangoWM jumps straight from boot fbcon/KD_TEXT to a custom high-refresh
 # monitor_rule on VT1. Run a brief safe-EDID MangoWM warmup (mirroring the greeter's DRM init)
 # before starting the full desktop session.
 warmup_sec="${QUICKY_AUTOLOGIN_WARMUP:-0.9}"
-if (( autologin )) && [[ "$warmup_sec" != "0" && "$(basename "$resolved")" == "mango" ]]; then
+if (( autologin )) && [[ "$warmup_sec" != "0" && "$comp_base" == "mango" ]]; then
   warmup_dir="$(mktemp -d /tmp/abricos-autologin-warmup.XXXXXX 2>/dev/null || true)"
   if [[ -n "$warmup_dir" ]]; then
     printf 'animations=0\nenable_hotarea=0\n' >"$warmup_dir/mango.conf"

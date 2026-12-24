@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Informative TUI reference for Abricos Shell (`abricos help`).
-# Usage: abricos help [--no-color] [--dir <path>]
+# Informative TUI reference for Abricos Shell for MangoWM (`abricos-mango help`).
+# Usage: abricos-mango help [--no-color] [--dir <path>]
 
 set -euo pipefail
 
-INSTALL_DIR="${INSTALL_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/abricos}"
+INSTALL_DIR="${INSTALL_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/abricos-mango}"
 USE_COLOR=1
 
 while (( $# > 0 )); do
@@ -17,6 +17,7 @@ while (( $# > 0 )); do
     *)          shift ;;
   esac
 done
+[[ "$INSTALL_DIR" != "/" ]] && INSTALL_DIR="${INSTALL_DIR%/}"
 
 # ── Styling (matches install.sh) ────────────────────────────────
 C_RESET="" C_BOLD="" C_DIM="" C_GREEN="" C_YELLOW="" C_CYAN=""
@@ -56,12 +57,13 @@ section() {
 }
 
 cmd_row() {
-  printf '  %s%-25s%s %s\n' "$C_CYAN" "$1" "$C_RESET" "$2"
+  printf '  %s%-29s%s %s\n' "$C_CYAN" "$1" "$C_RESET" "$2"
 }
 
 is_shell_running() {
-  local my_uid pid_dir comm cmd
+  local my_uid real_dir pid_dir comm cmd arg
   my_uid="$(id -u)"
+  real_dir="$(readlink -f "$INSTALL_DIR" 2>/dev/null || printf '%s' "$INSTALL_DIR")"
   for pid_dir in /proc/[0-9]*; do
     [[ -r "$pid_dir/comm" && -r "$pid_dir/cmdline" ]] || continue
     [[ "$(stat -c %u "$pid_dir" 2>/dev/null || true)" == "$my_uid" ]] || continue
@@ -69,15 +71,18 @@ is_shell_running() {
     [[ "$comm" == "qs" || "$comm" == "quickshell" ]] || continue
     cmd="$(tr '\0' ' ' <"$pid_dir/cmdline" 2>/dev/null || true)"
     [[ "$cmd" == *"greeter"* ]] && continue
-    if [[ "$cmd" == *"$INSTALL_DIR"* || "$cmd" == *" -c abricos"* ]]; then
-      return 0
-    fi
+    while IFS= read -r -d '' arg; do
+      if [[ "$arg" == "$INSTALL_DIR" || "$arg" == "$INSTALL_DIR/"* \
+         || "$arg" == "$real_dir" || "$arg" == "$real_dir/"* ]]; then
+        return 0
+      fi
+    done <"$pid_dir/cmdline"
   done
   return 1
 }
 
 # ── Quick live status inspection (zero network, minimal forks) ──
-cfg_file="${ABRICOS_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/abricos/config.json}"
+cfg_file="${ABRICOS_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/abricos/mango/config.json}"
 [[ ! -f "$cfg_file" && -f "$INSTALL_DIR/config.json" ]] && cfg_file="$INSTALL_DIR/config.json"
 mango_abricos="${XDG_CONFIG_HOME:-$HOME/.config}/mango/cfg/abricos-quickshell.conf"
 
@@ -101,7 +106,7 @@ fi
 rule="$(hr_line 70)"
 echo
 printf '%s%s%s%s%s\n' "$C_CYAN" "$BOX_TL" "$rule" "$BOX_TR" "$C_RESET"
-box_line "$C_CYAN" "$C_BOLD" "Abricos  -  Command Reference" 70
+box_line "$C_CYAN" "$C_BOLD" "Abricos (MangoWM)  -  Command Reference" 70
 box_line "$C_CYAN" "$C_DIM"  "Quickshell bar, Start Menu, Desktop Widgets & Greeter for MangoWM" 70
 printf '%s%s%s%s%s\n' "$C_CYAN" "$BOX_BL" "$rule" "$BOX_BR" "$C_RESET"
 echo
@@ -114,22 +119,23 @@ printf '  %s%-14s%s %s\n'  "$C_DIM" "Config file:"  "$C_RESET" "$cfg_file"
 
 # ── Section 1: CLI Commands ─────────────────────────────────────
 section "1" "CLI Commands"
-cmd_row "abricos"                 "Start Abricos in foreground (Ctrl+C stops it)"
-cmd_row "abricos -d"              "Start in background daemon mode"
-cmd_row "abricos kill"            "Stop the running Abricos instance"
-cmd_row "abricos log -f"          "Stream live Quickshell logs"
-cmd_row "abricos config"          "Print path to your single shareable config.json"
-cmd_row "abricos export [file]"   "Export clean shareable config (incl. custom themes)"
-cmd_row "abricos import <file>"   "Import a shared config.json & live-reload Abricos"
-cmd_row "abricos update"          "Pull latest updates from GitHub, install & restart"
-cmd_row "abricos screenshot"      "Screenshot tool (region | copy | full | all | window | edit)"
-cmd_row "abricos greeter"         "Set up Abricos Login Manager with greetd (--disable to turn off)"
-cmd_row "abricos greeter-preview" "Preview the login screen safely (Esc to close)"
-cmd_row "abricos uninstall"       "Completely remove Abricos (--keep-config, --keep-packages, -y)"
-cmd_row "abricos help"            "Display this command & shortcut reference"
+cmd_row "abricos"                       "Session-aware dispatcher (abricos-mango / abricos-wayfire)"
+cmd_row "abricos-mango"                 "Start Abricos (MangoWM) in foreground (Ctrl+C stops it)"
+cmd_row "abricos-mango -d"              "Start in background daemon mode"
+cmd_row "abricos-mango kill"            "Stop the running Abricos (MangoWM) instance"
+cmd_row "abricos-mango log -f"          "Stream live Quickshell logs"
+cmd_row "abricos-mango config"          "Print path to your single shareable config.json"
+cmd_row "abricos-mango export [file]"   "Export clean shareable config (incl. custom themes)"
+cmd_row "abricos-mango import <file>"   "Import a shared config.json & live-reload Abricos"
+cmd_row "abricos-mango update"          "Pull latest updates from GitHub (mango), install & restart"
+cmd_row "abricos-mango screenshot"      "Screenshot tool (region | copy | full | all | window | edit)"
+cmd_row "abricos-mango greeter"         "Set up Abricos Login Manager with greetd (--disable to turn off)"
+cmd_row "abricos-mango greeter-preview" "Preview the login screen safely (Esc to close)"
+cmd_row "abricos-mango uninstall"       "Remove Abricos (MangoWM) (--keep-config, --keep-packages, -y)"
+cmd_row "abricos-mango help"            "Display this command & shortcut reference"
 
 # ── Section 2: IPC Actions ──────────────────────────────────────
-section "2" "IPC Actions  (abricos ipc call bar <action>)"
+section "2" "IPC Actions  (abricos-mango ipc call bar <action>)"
 cmd_row "toggleMenu <name>"      "Toggle drawer: start, settings, quickSettings, launcher,"
 cmd_row ""                       "               clipboard, volume, network, bluetooth,"
 cmd_row ""                       "               battery, brightness, notifications"
@@ -172,6 +178,7 @@ printf '  %s%-18s%s %-24s  %s%-18s%s %s\n' \
 echo
 printf '%s%s%s%s%s\n' "$C_DIM" "$BOX_TL" "$rule" "$BOX_TR" "$C_RESET"
 box_line "$C_DIM" "$C_RESET" "${SYM_BULLET} Desktop widgets live in Start Menu -> Theme (under Widgets)." 70
-box_line "$C_DIM" "$C_RESET" "${SYM_BULLET} All settings & custom themes live in 1 file: ~/.config/abricos/config.json" 70
+box_line "$C_DIM" "$C_RESET" "${SYM_BULLET} Settings & custom themes: ~/.config/abricos/mango/config.json" 70
+box_line "$C_DIM" "$C_RESET" "${SYM_BULLET} 'abricos' dispatches to the active session variant automatically." 70
 printf '%s%s%s%s%s\n' "$C_DIM" "$BOX_BL" "$rule" "$BOX_BR" "$C_RESET"
 echo

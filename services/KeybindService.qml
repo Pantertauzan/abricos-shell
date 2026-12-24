@@ -6,31 +6,31 @@ import Quickshell.Io
 import "ConfigDefaults.js" as Defaults
 
 // Customizable MangoWM shell keybinds synced to ~/.config/mango/cfg/abricos-quickshell.conf
-// and persisted in config.json (automatically included in `abricos export` / `abricos import`).
+// and persisted in config.json (automatically included in `abricos-mango export` / `abricos-mango import`).
 Singleton {
     id: root
 
     readonly property var actions: [
-        { id: "start",         label: "Start Menu",          cmd: "abricos ipc call bar toggleMenu start",         defaultBind: "SUPER+Super_L" },
-        { id: "launcher",      label: "App Launcher",        cmd: "abricos ipc call bar toggleMenu launcher",      defaultBind: "SUPER+d" },
-        { id: "quickSettings", label: "Quick Settings",      cmd: "abricos ipc call bar toggleMenu quickSettings", defaultBind: "SUPER+a" },
-        { id: "audioControl",  label: "Audio Control",       cmd: "abricos ipc call bar toggleAudio",              defaultBind: "SUPER+CTRL+v" },
-        { id: "settings",      label: "Bar Settings",        cmd: "abricos ipc call bar toggleMenu settings",      defaultBind: "SUPER+Escape" },
-        { id: "clipboard",     label: "Clipboard History",   cmd: "abricos ipc call bar toggleMenu clipboard",     defaultBind: "SUPER+v" },
-        { id: "notifications", label: "Notifications",       cmd: "abricos ipc call bar toggleMenu notifications", defaultBind: "SUPER+h" },
-        { id: "power",         label: "Power Overlay",       cmd: "abricos ipc call bar togglePower",              defaultBind: "SUPER+p" },
-        { id: "screenshot",    label: "Region Screenshot",   cmd: "abricos screenshot",                            defaultBind: "SUPER+SHIFT+s" },
-        { id: "nextWorkspace", label: "Next Workspace",      cmd: "abricos ipc call bar nextWorkspace",            defaultBind: "SUPER+Tab" },
-        { id: "prevWorkspace", label: "Previous Workspace",  cmd: "abricos ipc call bar prevWorkspace",            defaultBind: "SUPER+SHIFT+Tab" },
-        { id: "dock1",         label: "Dock App 1",          cmd: "abricos ipc call bar launchDock 1",             defaultBind: "CTRL+SHIFT+1" },
-        { id: "dock2",         label: "Dock App 2",          cmd: "abricos ipc call bar launchDock 2",             defaultBind: "CTRL+SHIFT+2" },
-        { id: "dock3",         label: "Dock App 3",          cmd: "abricos ipc call bar launchDock 3",             defaultBind: "CTRL+SHIFT+3" },
-        { id: "dock4",         label: "Dock App 4",          cmd: "abricos ipc call bar launchDock 4",             defaultBind: "CTRL+SHIFT+4" },
-        { id: "dock5",         label: "Dock App 5",          cmd: "abricos ipc call bar launchDock 5",             defaultBind: "CTRL+SHIFT+5" },
-        { id: "dock6",         label: "Dock App 6",          cmd: "abricos ipc call bar launchDock 6",             defaultBind: "CTRL+SHIFT+6" },
-        { id: "dock7",         label: "Dock App 7",          cmd: "abricos ipc call bar launchDock 7",             defaultBind: "CTRL+SHIFT+7" },
-        { id: "dock8",         label: "Dock App 8",          cmd: "abricos ipc call bar launchDock 8",             defaultBind: "CTRL+SHIFT+8" },
-        { id: "dock9",         label: "Dock App 9",          cmd: "abricos ipc call bar launchDock 9",             defaultBind: "CTRL+SHIFT+9" }
+        { id: "start",         label: "Start Menu",          cmd: "abricos-mango ipc call bar toggleMenu start",         defaultBind: "SUPER+Super_L" },
+        { id: "launcher",      label: "App Launcher",        cmd: "abricos-mango ipc call bar toggleMenu launcher",      defaultBind: "SUPER+d" },
+        { id: "quickSettings", label: "Quick Settings",      cmd: "abricos-mango ipc call bar toggleMenu quickSettings", defaultBind: "SUPER+a" },
+        { id: "audioControl",  label: "Audio Control",       cmd: "abricos-mango ipc call bar toggleAudio",              defaultBind: "SUPER+CTRL+v" },
+        { id: "settings",      label: "Bar Settings",        cmd: "abricos-mango ipc call bar toggleMenu settings",      defaultBind: "SUPER+Escape" },
+        { id: "clipboard",     label: "Clipboard History",   cmd: "abricos-mango ipc call bar toggleMenu clipboard",     defaultBind: "SUPER+v" },
+        { id: "notifications", label: "Notifications",       cmd: "abricos-mango ipc call bar toggleMenu notifications", defaultBind: "SUPER+h" },
+        { id: "power",         label: "Power Overlay",       cmd: "abricos-mango ipc call bar togglePower",              defaultBind: "SUPER+p" },
+        { id: "screenshot",    label: "Region Screenshot",   cmd: "abricos-mango screenshot",                            defaultBind: "SUPER+SHIFT+s" },
+        { id: "nextWorkspace", label: "Next Workspace",      cmd: "abricos-mango ipc call bar nextWorkspace",            defaultBind: "SUPER+Tab" },
+        { id: "prevWorkspace", label: "Previous Workspace",  cmd: "abricos-mango ipc call bar prevWorkspace",            defaultBind: "SUPER+SHIFT+Tab" },
+        { id: "dock1",         label: "Dock App 1",          cmd: "abricos-mango ipc call bar launchDock 1",             defaultBind: "CTRL+SHIFT+1" },
+        { id: "dock2",         label: "Dock App 2",          cmd: "abricos-mango ipc call bar launchDock 2",             defaultBind: "CTRL+SHIFT+2" },
+        { id: "dock3",         label: "Dock App 3",          cmd: "abricos-mango ipc call bar launchDock 3",             defaultBind: "CTRL+SHIFT+3" },
+        { id: "dock4",         label: "Dock App 4",          cmd: "abricos-mango ipc call bar launchDock 4",             defaultBind: "CTRL+SHIFT+4" },
+        { id: "dock5",         label: "Dock App 5",          cmd: "abricos-mango ipc call bar launchDock 5",             defaultBind: "CTRL+SHIFT+5" },
+        { id: "dock6",         label: "Dock App 6",          cmd: "abricos-mango ipc call bar launchDock 6",             defaultBind: "CTRL+SHIFT+6" },
+        { id: "dock7",         label: "Dock App 7",          cmd: "abricos-mango ipc call bar launchDock 7",             defaultBind: "CTRL+SHIFT+7" },
+        { id: "dock8",         label: "Dock App 8",          cmd: "abricos-mango ipc call bar launchDock 8",             defaultBind: "CTRL+SHIFT+8" },
+        { id: "dock9",         label: "Dock App 9",          cmd: "abricos-mango ipc call bar launchDock 9",             defaultBind: "CTRL+SHIFT+9" }
     ]
 
     readonly property var o: ConfigService.options

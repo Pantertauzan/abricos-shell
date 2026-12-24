@@ -6,8 +6,8 @@
 #      packages are ignored; laptop-only & NVIDIA-only tools are auto-skipped when not needed).
 #   2. Explains every change it will make and asks for your confirmation before installing
 #      missing packages or modifying files.
-#   3. Installs into ~/.config/quickshell/abricos (preserving config.json & custom themes),
-#      adds the `abricos` launcher to PATH, configures MangoWM autostart/keybinds, and cleans up.
+#   3. Installs into ~/.config/quickshell/abricos-mango (preserving config.json & custom themes),
+#      adds `abricos-mango` + session-aware `abricos` launcher to PATH, configures MangoWM autostart/keybinds, and cleans up.
 #
 # RULE: when a feature starts using a new program, add a line to DEPS (and to README "Requirements").
 #
@@ -21,7 +21,7 @@
 #   bash install.sh --laptop        force laptop mode   (default: auto-detected from battery/chassis)
 #   bash install.sh --desktop       force desktop mode  (skips power-profiles-daemon, brightnessctl, upower)
 #   bash install.sh -y, --yes       non-interactive: auto-accept missing deps and installation
-#   bash install.sh --update        update mode (used by `abricos update`; skips file re-confirm)
+#   bash install.sh --update        update mode (used by `abricos-mango update`; skips file re-confirm)
 #   bash install.sh --greeter       also set up Abricos Login Manager (greetd) non-interactively
 #   bash install.sh --no-color      disable ANSI colors
 #   INSTALL_DIR=/other/path bash install.sh     install somewhere else
@@ -32,8 +32,10 @@ set -eEuo pipefail
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CURRENT_USER="${USER:-$(id -un)}"
 CFG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
-INSTALL_DIR="${INSTALL_DIR:-$CFG_HOME/quickshell/abricos}"
-USER_CFG_FILE="${ABRICOS_CONFIG:-$CFG_HOME/abricos/config.json}"
+VARIANT="mango"
+CLI_NAME="abricos-mango"
+INSTALL_DIR="${INSTALL_DIR:-$CFG_HOME/quickshell/abricos-mango}"
+USER_CFG_FILE="${ABRICOS_CONFIG:-$CFG_HOME/abricos/mango/config.json}"
 BIN_DIR="${BIN_DIR:-/usr/local/bin}"
 MARKER=".abricos-shell"      # marks a folder created by this installer
 
@@ -42,11 +44,13 @@ MARKER=".abricos-shell"      # marks a folder created by this installer
 [[ "$BIN_DIR" != "/" ]] && BIN_DIR="${BIN_DIR%/}"
 
 tmp_bin=""
+tmp_disp=""
 stage_dir=""
 tmp_cfg=""
 
 cleanup() {
   [[ -n "$tmp_bin" ]] && rm -f "$tmp_bin" 2>/dev/null || true
+  [[ -n "$tmp_disp" ]] && rm -f "$tmp_disp" 2>/dev/null || true
   [[ -n "$stage_dir" ]] && rm -rf "$stage_dir" 2>/dev/null || true
   [[ -n "$tmp_cfg" ]] && rm -f "$tmp_cfg" 2>/dev/null || true
 }
@@ -247,8 +251,8 @@ DEPS=(
   "nv|nvidia-smi|nvidia-utils|GPU usage badge (NVIDIA)"
   "opt|wl-paste|wl-clipboard|RAM-only clipboard manager + screenshot copy (text + images)"
   "opt|notify-send|libnotify|screenshot notifications + \"Send a test notification\" button"
-  "opt|grim|grim|screenshots (abricos screenshot)"
-  "opt|slurp|slurp|region selection for screenshots (abricos screenshot)"
+  "opt|grim|grim|screenshots (abricos-mango screenshot)"
+  "opt|slurp|slurp|region selection for screenshots (abricos-mango screenshot)"
   "opt|hyprpicker|hyprpicker|freeze screen during region screenshot (official Arch extra alternative to wayfreeze)"
   "bt|-|bluez|Bluetooth daemon over DBus (auto-installed if absent; needs bluetooth.service)"
   "bt|bluetoothctl|bluez-utils|Bluetooth pairing & A2DP audio profile agent (auto-installed if absent)"
@@ -256,7 +260,7 @@ DEPS=(
   "opt|fc-list|fontconfig|font list in Settings -> Size (hides bitmap and non-Latin fonts)"
   "opt|cava|cava|audio visualizer in the Spotify popup & widget"
   "opt|swaybg|swaybg|desktop wallpaper switcher in the Start Menu Theme tab"
-  "opt|curl|curl|weather forecast (Calendar) + abricos update"
+  "opt|curl|curl|weather forecast (Calendar) + abricos-mango update"
 )
 
 # ── Preflight checks ────────────────────────────────────────────
@@ -558,8 +562,11 @@ printf '  %s%-14s%s %s\n' \
   "$C_DIM" "Package mgr:" "$C_RESET" "${PM[*]}"
 if (( COPY_FILES )); then
   printf '  %s%-14s%s %s\n' "$C_DIM" "Install dir:" "$C_RESET" "$INSTALL_DIR"
+  printf '  %s%-14s%s %s\n' "$C_DIM" "Config file:" "$C_RESET" "$USER_CFG_FILE"
   printf '  %s%-14s%s %s %s(fallback: %s)%s\n' \
-    "$C_DIM" "Launcher:" "$C_RESET" "$BIN_DIR/abricos" "$C_DIM" "$HOME/.local/bin/abricos" "$C_RESET"
+    "$C_DIM" "Launcher:" "$C_RESET" "$BIN_DIR/abricos-mango" "$C_DIM" "$HOME/.local/bin/abricos-mango" "$C_RESET"
+  printf '  %s%-14s%s %s %s(session-aware; fallback: %s)%s\n' \
+    "$C_DIM" "Dispatcher:" "$C_RESET" "$BIN_DIR/abricos" "$C_DIM" "$HOME/.local/bin/abricos" "$C_RESET"
 fi
 
 TOTAL_STEPS=4
@@ -737,8 +744,8 @@ if (( COPY_FILES )); then
   fi
   (( ++step_n ))
 
-  printf '  %s%d. Launcher CLI:%s Install %sabricos%s to %s (uses sudo if needed, else ~/.local/bin/abricos).\n' \
-    "$C_BOLD" "$step_n" "$C_RESET" "$C_BOLD" "$C_RESET" "$BIN_DIR/abricos"
+  printf '  %s%d. Launcher CLI:%s Install %sabricos-mango%s + session-aware %sabricos%s dispatcher to %s (fallback: ~/.local/bin).\n' \
+    "$C_BOLD" "$step_n" "$C_RESET" "$C_BOLD" "$C_RESET" "$C_BOLD" "$C_RESET" "$BIN_DIR"
   (( ++step_n ))
 
   printf '  %s%d. MangoWM config:%s Ensure %s + %s and source line in %s.\n' \
@@ -987,7 +994,7 @@ if command -v qs >/dev/null 2>&1; then
     warn "Detected Quickshell ${BASH_REMATCH[1]}.${BASH_REMATCH[2]}; Abricos requires Quickshell >= 0.3.0."
   fi
 else
-  warn "'qs' (quickshell) is not installed yet — 'abricos' will need quickshell before it can launch."
+  warn "'qs' (quickshell) is not installed yet — 'abricos-mango' will need quickshell before it can launch."
 fi
 
 if (( ! COPY_FILES )); then
@@ -1113,10 +1120,10 @@ for s in "${newly_enabled_svcs[@]+"${newly_enabled_svcs[@]}"}"; do
   grep -qx "SVC=$s" "$manifest_file" 2>/dev/null || printf 'SVC=%s\n' "$s" >>"$manifest_file"
 done
 
-# Build the `abricos` launcher CLI wrapper.
+# Build the `abricos-mango` launcher CLI wrapper.
 tmp_bin="$(mktemp)"
-if [[ "$INSTALL_DIR" == "$CFG_HOME/quickshell/abricos" ]]; then
-  dir_line='DIR="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/abricos"'
+if [[ "$INSTALL_DIR" == "$CFG_HOME/quickshell/abricos-mango" ]]; then
+  dir_line='DIR="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/abricos-mango"'
 else
   printf -v dir_line 'DIR=%q' "$INSTALL_DIR"
 fi
@@ -1125,6 +1132,8 @@ printf -v branch_line 'BRANCH=%q; [[ -n "${ABRICOS_BRANCH:-}" ]] && BRANCH="$ABR
 
 {
   printf '#!/usr/bin/env bash\n'
+  printf 'export ABRICOS_VARIANT="mango"\n'
+  printf 'export ABRICOS_CONFIG="${ABRICOS_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/abricos/mango/config.json}"\n'
   printf '%s\n' "$dir_line"
   cat <<'WRAPPER_HEAD'
 if [[ "${1:-}" == "help" || "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
@@ -1155,7 +1164,7 @@ if [[ "${1:-}" == "greeter" ]]; then
   shift
   case "${1:-}" in
     -h|--help|help)
-      echo "Usage: abricos greeter [--disable | --detect-only | --yes]"
+      echo "Usage: abricos-mango greeter [--disable | --detect-only | --yes]"
       exit 0
       ;;
     --disable|--detect-only)
@@ -1239,37 +1248,112 @@ esac
 WRAPPER_TAIL
 } >"$tmp_bin"
 
-installed_bin=""
+# Build the shared session-aware `abricos` dispatcher (matches abricos-wayfire verbatim).
+tmp_disp="$(mktemp)"
+cat <<'DISPATCHER' >"$tmp_disp"
+#!/usr/bin/env bash
+# Managed by abricos-shell dispatcher — routes `abricos` to the active compositor shell variant.
+set -u
+BIN_SELF="$(cd "$(dirname "$0")" && pwd)"
+find_cli() {
+  local name="$1"
+  if [[ -x "$BIN_SELF/$name" ]]; then
+    printf '%s\n' "$BIN_SELF/$name"
+  elif command -v "$name" >/dev/null 2>&1; then
+    command -v "$name"
+  elif [[ -x "$HOME/.local/bin/$name" ]]; then
+    printf '%s\n' "$HOME/.local/bin/$name"
+  elif [[ -x "/usr/local/bin/$name" ]]; then
+    printf '%s\n' "/usr/local/bin/$name"
+  fi
+}
+desktop_env="${XDG_CURRENT_DESKTOP:-}:${XDG_SESSION_DESKTOP:-}:${DESKTOP_SESSION:-}"
+desktop_lower="${desktop_env,,}"
+chosen=""
+if [[ -n "${ABRICOS_VARIANT:-}" ]]; then
+  case "${ABRICOS_VARIANT,,}" in
+    mango|wayfire) chosen="$(find_cli "abricos-${ABRICOS_VARIANT,,}")" ;;
+  esac
+fi
+if [[ -z "$chosen" ]]; then
+  if [[ -n "${WAYFIRE_SOCKET:-}" || "$desktop_lower" == *wayfire* ]]; then
+    chosen="$(find_cli abricos-wayfire)"
+  elif [[ -n "${MANGO_INSTANCE_SIGNATURE:-}" || "$desktop_lower" == *mango* ]]; then
+    chosen="$(find_cli abricos-mango)"
+  fi
+fi
+if [[ -z "$chosen" ]] && command -v pgrep >/dev/null 2>&1; then
+  my_uid="$(id -u)"
+  if pgrep -u "$my_uid" -x wayfire >/dev/null 2>&1; then
+    chosen="$(find_cli abricos-wayfire)"
+  elif pgrep -u "$my_uid" -x mango >/dev/null 2>&1; then
+    chosen="$(find_cli abricos-mango)"
+  fi
+fi
+if [[ -z "$chosen" ]]; then
+  wf_cli="$(find_cli abricos-wayfire)"
+  mg_cli="$(find_cli abricos-mango)"
+  if [[ -n "$mg_cli" && -z "$wf_cli" ]]; then
+    chosen="$mg_cli"
+  elif [[ -n "$wf_cli" && -z "$mg_cli" ]]; then
+    chosen="$wf_cli"
+  elif [[ -n "$mg_cli" ]]; then
+    chosen="$mg_cli"
+  elif [[ -n "$wf_cli" ]]; then
+    chosen="$wf_cli"
+  fi
+fi
+if [[ -z "$chosen" ]]; then
+  echo "Error: no Abricos shell variant installed (expected abricos-mango or abricos-wayfire)." >&2
+  exit 1
+fi
+exec "$chosen" "$@"
+DISPATCHER
+
 sudo_install=(sudo)
 [[ ! -t 0 ]] && sudo_install=(sudo -n)
 files_equal() { command -v cmp >/dev/null 2>&1 && cmp -s "$1" "$2"; }
-if [[ -f "$BIN_DIR/abricos" ]] && files_equal "$tmp_bin" "$BIN_DIR/abricos"; then
-  installed_bin="$BIN_DIR/abricos"
-  ok_msg "Launcher command already up to date: $installed_bin"
-elif [[ ! -e "$BIN_DIR/abricos" && -f "$HOME/.local/bin/abricos" ]] && files_equal "$tmp_bin" "$HOME/.local/bin/abricos"; then
-  installed_bin="$HOME/.local/bin/abricos"
-  ok_msg "Launcher command already up to date: $installed_bin"
-elif [[ -w "$BIN_DIR" ]] || ([[ ! -e "$BIN_DIR" ]] && [[ -w "$(dirname "$BIN_DIR")" ]]); then
-  install -Dm755 "$tmp_bin" "$BIN_DIR/abricos"
-  installed_bin="$BIN_DIR/abricos"
-  ok_msg "Installed launcher command: $installed_bin"
-elif command -v sudo >/dev/null 2>&1 && { [[ -t 0 ]] && info "Installing launcher to $BIN_DIR/abricos (requires sudo)..."; "${sudo_install[@]}" install -Dm755 "$tmp_bin" "$BIN_DIR/abricos"; }; then
-  installed_bin="$BIN_DIR/abricos"
-  ok_msg "Installed launcher command: $installed_bin"
-else
-  warn "Could not write to $BIN_DIR/abricos; installing to $HOME/.local/bin/abricos instead."
-  install -Dm755 "$tmp_bin" "$HOME/.local/bin/abricos"
-  installed_bin="$HOME/.local/bin/abricos"
-  ok_msg "Installed launcher command: $installed_bin"
-  if [[ -f "$BIN_DIR/abricos" ]]; then
-    warn "An older $BIN_DIR/abricos still exists and may shadow $HOME/.local/bin/abricos in PATH (update with sudo)."
+install_cli_file() {
+  local src_file="$1" name="$2" label="$3" out_path=""
+  if [[ -f "$BIN_DIR/$name" ]] && files_equal "$src_file" "$BIN_DIR/$name"; then
+    out_path="$BIN_DIR/$name"
+    ok_msg "$label already up to date: $out_path"
+  elif [[ ! -e "$BIN_DIR/$name" && -f "$HOME/.local/bin/$name" ]] && files_equal "$src_file" "$HOME/.local/bin/$name"; then
+    out_path="$HOME/.local/bin/$name"
+    ok_msg "$label already up to date: $out_path"
+  elif [[ -w "$BIN_DIR" ]] || ([[ ! -e "$BIN_DIR" ]] && [[ -w "$(dirname "$BIN_DIR")" ]]); then
+    install -Dm755 "$src_file" "$BIN_DIR/$name"
+    out_path="$BIN_DIR/$name"
+    ok_msg "Installed $label: $out_path"
+  elif command -v sudo >/dev/null 2>&1 && { [[ -t 0 ]] && info "Installing $label to $BIN_DIR/$name (requires sudo)..."; "${sudo_install[@]}" install -Dm755 "$src_file" "$BIN_DIR/$name"; }; then
+    out_path="$BIN_DIR/$name"
+    ok_msg "Installed $label: $out_path"
+  else
+    warn "Could not write to $BIN_DIR/$name; installing to $HOME/.local/bin/$name instead."
+    install -Dm755 "$src_file" "$HOME/.local/bin/$name"
+    out_path="$HOME/.local/bin/$name"
+    ok_msg "Installed $label: $out_path"
+    if [[ -f "$BIN_DIR/$name" ]]; then
+      warn "An older $BIN_DIR/$name still exists and may shadow $HOME/.local/bin/$name in PATH (update with sudo)."
+    fi
   fi
-fi
+  _LAST_INSTALLED_CLI="$out_path"
+}
+
+_LAST_INSTALLED_CLI=""
+install_cli_file "$tmp_bin" "$CLI_NAME" "launcher command"
+installed_bin="$_LAST_INSTALLED_CLI"
 rm -f "$tmp_bin"
 tmp_bin=""
 
+_LAST_INSTALLED_CLI=""
+install_cli_file "$tmp_disp" "abricos" "shared dispatcher"
+installed_disp="$_LAST_INSTALLED_CLI"
+rm -f "$tmp_disp"
+tmp_disp=""
+
 if [[ "$real_dst" != "$real_old" && -e "$old_root/shell.qml" ]]; then
-  warn "$old_root/shell.qml exists; Quickshell ignores 'qs -c abricos' while a root shell.qml is present. Use 'abricos' (or move/remove $old_root/shell.qml)."
+  warn "$old_root/shell.qml exists; Quickshell ignores 'qs -c abricos' while a root shell.qml is present. Use 'abricos-mango' (or move/remove $old_root/shell.qml)."
 fi
 
 # ── Step 4: MangoWM config, Portals, Weather & Finish ───────────
@@ -1305,10 +1389,10 @@ fi
 portal_env_line="exec_once = dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP"
 xwayland_line="xwayland_persistence=0"
 layer_rule_line="layer_rule=no_animation:1,no_blur:1,layer_name:^(abricos|quickshell)-"
-start_bind_line="bindr=SUPER,Super_L,spawn,abricos ipc call bar toggleMenu start"
-notif_bind_line="bind=SUPER,h,spawn,abricos ipc call bar toggleMenu notifications"
-quick_bind_line="bind=SUPER,a,spawn,abricos ipc call bar toggleMenu quickSettings"
-audio_bind_line="bind=SUPER+CTRL,v,spawn,abricos ipc call bar toggleAudio"
+start_bind_line="bindr=SUPER,Super_L,spawn,abricos-mango ipc call bar toggleMenu start"
+notif_bind_line="bind=SUPER,h,spawn,abricos-mango ipc call bar toggleMenu notifications"
+quick_bind_line="bind=SUPER,a,spawn,abricos-mango ipc call bar toggleMenu quickSettings"
+audio_bind_line="bind=SUPER+CTRL,v,spawn,abricos-mango ipc call bar toggleAudio"
 mango_changed=0
 theme_src_pat='^[[:space:]]*source[[:space:]]*=.*abricos-theme\.conf([[:space:]]|$)'
 abricos_src_pat='^[[:space:]]*source[[:space:]]*=.*abricos-quickshell\.conf([[:space:]]|$)'
@@ -1357,35 +1441,35 @@ for cidx in "$HOME/.icons/default/index.theme" "${XDG_DATA_HOME:-$HOME/.local/sh
   fi
 done
 # Strip legacy workspace binds from abricos-theme.conf (now managed in abricos-quickshell.conf).
-remove_mango_lines "$mango_theme" '^[[:space:]]*bind[[:space:]]*=.*abricos ipc call bar (next|prev)Workspace([[:space:]]|$)' && mango_changed=1 || true
+remove_mango_lines "$mango_theme" '^[[:space:]]*bind[[:space:]]*=.*abricos(-mango)? ipc call bar (next|prev)Workspace([[:space:]]|$)' && mango_changed=1 || true
 
 write_default_mango_abricos() {
   cat >"$mango_abricos" <<MANGO_CONF
 $portal_env_line
 $xwayland_line
 $layer_rule_line
-exec_once = abricos
+exec_once = abricos-mango
 # BEGIN ABRICOS KEYBINDS (managed by Abricos Settings -> System)
 $start_bind_line
-bind=SUPER,d,spawn,abricos ipc call bar toggleMenu launcher
+bind=SUPER,d,spawn,abricos-mango ipc call bar toggleMenu launcher
 $quick_bind_line
 $audio_bind_line
-bind=SUPER,Escape,spawn,abricos ipc call bar toggleMenu settings
-bind=SUPER,v,spawn,abricos ipc call bar toggleMenu clipboard
+bind=SUPER,Escape,spawn,abricos-mango ipc call bar toggleMenu settings
+bind=SUPER,v,spawn,abricos-mango ipc call bar toggleMenu clipboard
 $notif_bind_line
-bind=SUPER,p,spawn,abricos ipc call bar togglePower
-bind=SUPER+SHIFT,s,spawn,abricos screenshot
-bind=SUPER,Tab,spawn,abricos ipc call bar nextWorkspace
-bind=SUPER+SHIFT,Tab,spawn,abricos ipc call bar prevWorkspace
-bind=CTRL+SHIFT,1,spawn,abricos ipc call bar launchDock 1
-bind=CTRL+SHIFT,2,spawn,abricos ipc call bar launchDock 2
-bind=CTRL+SHIFT,3,spawn,abricos ipc call bar launchDock 3
-bind=CTRL+SHIFT,4,spawn,abricos ipc call bar launchDock 4
-bind=CTRL+SHIFT,5,spawn,abricos ipc call bar launchDock 5
-bind=CTRL+SHIFT,6,spawn,abricos ipc call bar launchDock 6
-bind=CTRL+SHIFT,7,spawn,abricos ipc call bar launchDock 7
-bind=CTRL+SHIFT,8,spawn,abricos ipc call bar launchDock 8
-bind=CTRL+SHIFT,9,spawn,abricos ipc call bar launchDock 9
+bind=SUPER,p,spawn,abricos-mango ipc call bar togglePower
+bind=SUPER+SHIFT,s,spawn,abricos-mango screenshot
+bind=SUPER,Tab,spawn,abricos-mango ipc call bar nextWorkspace
+bind=SUPER+SHIFT,Tab,spawn,abricos-mango ipc call bar prevWorkspace
+bind=CTRL+SHIFT,1,spawn,abricos-mango ipc call bar launchDock 1
+bind=CTRL+SHIFT,2,spawn,abricos-mango ipc call bar launchDock 2
+bind=CTRL+SHIFT,3,spawn,abricos-mango ipc call bar launchDock 3
+bind=CTRL+SHIFT,4,spawn,abricos-mango ipc call bar launchDock 4
+bind=CTRL+SHIFT,5,spawn,abricos-mango ipc call bar launchDock 5
+bind=CTRL+SHIFT,6,spawn,abricos-mango ipc call bar launchDock 6
+bind=CTRL+SHIFT,7,spawn,abricos-mango ipc call bar launchDock 7
+bind=CTRL+SHIFT,8,spawn,abricos-mango ipc call bar launchDock 8
+bind=CTRL+SHIFT,9,spawn,abricos-mango ipc call bar launchDock 9
 # END ABRICOS KEYBINDS
 MANGO_CONF
   if (( ! mango_has_cfg_glob )); then
@@ -1403,6 +1487,15 @@ elif ! grep -Eq '^[[:space:]]*exec_once[[:space:]]*=.*abricos' "$mango_abricos" 
   ok_msg "Populated MangoWM config: $mango_abricos"
 else
   abricos_updated=0
+  if grep -Eq '^[[:space:]]*exec_once[[:space:]]*=[[:space:]]*abricos([[:space:]]|$)' "$mango_abricos"; then
+    tmp_ma="$(mktemp "${mango_abricos}.XXXXXX")"
+    sed -E 's/^([[:space:]]*exec_once[[:space:]]*=[[:space:]]*)abricos([[:space:]]|$)/\1abricos-mango\2/' "$mango_abricos" >"$tmp_ma"
+    mv -f "$tmp_ma" "$mango_abricos"
+    mango_changed=1; abricos_updated=1
+  fi
+  if dedup_mango_lines "$mango_abricos" '^[[:space:]]*exec_once[[:space:]]*=[[:space:]]*abricos-mango([[:space:]]|$)'; then
+    mango_changed=1; abricos_updated=1
+  fi
   if ! grep -Eq 'dbus-update-activation-environment' "$mango_abricos"; then
     ensure_trailing_newline "$mango_abricos"
     printf '%s\n' "$portal_env_line" >>"$mango_abricos"
@@ -1613,20 +1706,20 @@ if [[ -f "$greeter_script" ]]; then
     echo
     info "Setting up Abricos Login Manager (greetd)..."
     bash "$greeter_script" --install "$INSTALL_DIR" "$CURRENT_USER" "${g_flags[@]+"${g_flags[@]}"}" \
-      || warn "Greeter setup failed; retry later with 'abricos greeter'."
+      || warn "Greeter setup failed; retry later with 'abricos-mango greeter'."
   elif (( UPDATE_MODE )) && [[ -d "${GREETER_ROOT:-}/usr/share/abricos-greeter" ]]; then
     if [[ -t 0 ]] && (( ! YES )); then
       echo
       if ask_yn "Abricos Login Manager is installed — update system greeter files now?" "y"; then
         bash "$greeter_script" --update-files "$INSTALL_DIR" "$CURRENT_USER" \
-          || warn "Could not update greeter files; run 'abricos greeter' to retry."
+          || warn "Could not update greeter files; run 'abricos-mango greeter' to retry."
       fi
     elif (( YES )) && { [[ -n "${GREETER_ROOT:-}" ]] || sudo -n true 2>/dev/null; }; then
       info "Updating Abricos Login Manager system files..."
       bash "$greeter_script" --update-files "$INSTALL_DIR" "$CURRENT_USER" \
-        || warn "Could not update greeter files; run 'abricos greeter' to retry."
+        || warn "Could not update greeter files; run 'abricos-mango greeter' to retry."
     else
-      info "Abricos Login Manager is installed; run 'abricos greeter' to refresh system greeter files."
+      info "Abricos Login Manager is installed; run 'abricos-mango greeter' to refresh system greeter files."
     fi
   elif (( ! YES && ! UPDATE_MODE )) && [[ -t 0 ]]; then
     echo
@@ -1645,9 +1738,9 @@ if [[ -f "$greeter_script" ]]; then
     printf '     %s(takes effect on next reboot; does not close your current session).%s\n' "$C_DIM" "$C_RESET"
     if ask_yn "Replace your default login manager with Abricos Login Manager (greetd)?" "n"; then
       bash "$greeter_script" --install "$INSTALL_DIR" "$CURRENT_USER" \
-        || warn "Greeter setup failed; retry later with 'abricos greeter'."
+        || warn "Greeter setup failed; retry later with 'abricos-mango greeter'."
     else
-      info "Kept your existing login manager (you can switch anytime with 'abricos greeter')."
+      info "Kept your existing login manager (you can switch anytime with 'abricos-mango greeter')."
     fi
   fi
 fi
@@ -1661,12 +1754,32 @@ if (( will_remove_src )); then
   removed_src=1
 fi
 
-# Auto-start (or restart) Abricos when installed from a Wayland session (skip on TTY / X11).
-if [[ -n "${WAYLAND_DISPLAY:-}" && "${XDG_SESSION_TYPE:-}" != "tty" ]]; then
+# Auto-start (or restart) Abricos (MangoWM) ONLY inside a MangoWM Wayland session.
+is_mango_session() {
+  [[ -n "${WAYLAND_DISPLAY:-}" && "${XDG_SESSION_TYPE:-}" != "tty" ]] || return 1
+  local desktop_env="${XDG_CURRENT_DESKTOP:-}:${XDG_SESSION_DESKTOP:-}:${DESKTOP_SESSION:-}"
+  local desktop_lower="${desktop_env,,}"
+  if [[ -n "${MANGO_INSTANCE_SIGNATURE:-}" || "$desktop_lower" == *mango* ]]; then
+    return 0
+  fi
+  if [[ -n "${WAYFIRE_SOCKET:-}" || "$desktop_lower" == *wayfire* ]]; then
+    return 1
+  fi
+  if command -v pgrep >/dev/null 2>&1 && pgrep -u "$(id -u)" -x wayfire >/dev/null 2>&1; then
+    return 1
+  fi
+  return 0
+}
+
+if is_mango_session; then
   if command -v qs >/dev/null 2>&1; then
+    legacy_abricos_dir="$CFG_HOME/quickshell/abricos"
+    real_legacy_abricos="$(readlink -f "$legacy_abricos_dir" 2>/dev/null || echo "$legacy_abricos_dir")"
     killed=0
     qs kill -p "$INSTALL_DIR" >/dev/null 2>&1 && killed=1 || true
-    qs kill -c abricos >/dev/null 2>&1 && killed=1 || true
+    if [[ -d "$legacy_abricos_dir" && "$real_legacy_abricos" != "$real_dst" ]]; then
+      qs kill -p "$legacy_abricos_dir" >/dev/null 2>&1 && killed=1 || true
+    fi
     if (( killed )); then
       my_uid="$(id -u)"
       for _ in 1 2 3 4 5 6 7 8 9 10; do
@@ -1676,47 +1789,57 @@ if [[ -n "${WAYLAND_DISPLAY:-}" && "${XDG_SESSION_TYPE:-}" != "tty" ]]; then
           [[ "$(stat -c %u "$pid_dir" 2>/dev/null || true)" == "$my_uid" ]] || continue
           read -r comm <"$pid_dir/comm" 2>/dev/null || continue
           [[ "$comm" == "qs" || "$comm" == "quickshell" ]] || continue
-          cmd_str="$(tr '\0' ' ' <"$pid_dir/cmdline" 2>/dev/null || true)"
-          if [[ "$cmd_str" == *"$INSTALL_DIR"* || "$cmd_str" == *" -c abricos"* ]]; then
-            still_up=1; break
-          fi
+          while IFS= read -r -d '' arg; do
+            if [[ "$arg" == "$INSTALL_DIR" || "$arg" == "$INSTALL_DIR/"* \
+               || "$arg" == "$real_dst" || "$arg" == "$real_dst/"* ]]; then
+              still_up=1; break
+            fi
+            if [[ -d "$legacy_abricos_dir" && "$real_legacy_abricos" != "$real_dst" ]]; then
+              if [[ "$arg" == "$legacy_abricos_dir" || "$arg" == "$legacy_abricos_dir/"* \
+                 || "$arg" == "$real_legacy_abricos" || "$arg" == "$real_legacy_abricos/"* ]]; then
+                still_up=1; break
+              fi
+            fi
+          done <"$pid_dir/cmdline"
+          (( still_up )) && break
         done
         (( ! still_up )) && break
         sleep 0.15
       done
-      info "Restarting abricos in the background..."
+      info "Restarting abricos-mango in the background..."
     else
-      info "Starting abricos in the background..."
+      info "Starting abricos-mango in the background..."
     fi
-    if (cd "$INSTALL_DIR" && qs -p "$INSTALL_DIR" -d </dev/null >/dev/null 2>&1); then
-      ok_msg "Abricos is now running in the background."
+    if (cd "$INSTALL_DIR" && ABRICOS_VARIANT="$VARIANT" ABRICOS_CONFIG="$USER_CFG_FILE" qs -p "$INSTALL_DIR" -d </dev/null >/dev/null 2>&1); then
+      ok_msg "Abricos (MangoWM) is now running in the background."
     else
-      warn "Could not start abricos automatically; run 'abricos' to see logs."
+      warn "Could not start abricos-mango automatically; run 'abricos-mango' to see logs."
     fi
   fi
 else
-  info "Not inside a Wayland session — Abricos will start automatically on your next MangoWM session."
+  info "Not inside a MangoWM session — abricos-mango will start automatically on your next MangoWM session."
 fi
 
 # ── Completion card ─────────────────────────────────────────────
 rule="$(hr_line 64)"
 echo
 printf '%s%s%s%s%s\n' "$C_GREEN" "$BOX_TL" "$rule" "$BOX_TR" "$C_RESET"
-box_line "$C_GREEN" "$C_GREEN$C_BOLD" "$SYM_OK  Abricos installed successfully!" 64
+box_line "$C_GREEN" "$C_GREEN$C_BOLD" "$SYM_OK  Abricos (MangoWM) installed successfully!" 64
 printf '%s%s%s%s%s\n' "$C_GREEN" "$BOX_BL" "$rule" "$BOX_BR" "$C_RESET"
 echo
 printf '  %sCommands:%s\n' "$C_BOLD" "$C_RESET"
-printf '    %s%-22s%s %s\n' "$C_CYAN" "abricos"                 "$C_RESET" "start in foreground (Ctrl+C stops it)"
-printf '    %s%-22s%s %s\n' "$C_CYAN" "abricos -d"              "$C_RESET" "start in background (stop with: abricos kill)"
-printf '    %s%-22s%s %s\n' "$C_CYAN" "abricos update"          "$C_RESET" "pull updates, install, and restart"
-printf '    %s%-22s%s %s\n' "$C_CYAN" "abricos log -f"          "$C_RESET" "follow live logs"
-printf '    %s%-22s%s %s\n' "$C_CYAN" "abricos screenshot"      "$C_RESET" "frozen region screenshot (region|copy|full|all|window|edit)"
-printf '    %s%-22s%s %s\n' "$C_CYAN" "abricos greeter"         "$C_RESET" "set up Abricos Login Manager with greetd (--disable to turn off)"
-printf '    %s%-22s%s %s\n' "$C_CYAN" "abricos greeter-preview" "$C_RESET" "preview the login screen safely (Esc to close)"
-printf '    %s%-22s%s %s\n' "$C_CYAN" "abricos uninstall"       "$C_RESET" "completely remove Abricos, hooks & greeter (--keep-config)"
-printf '    %s%-22s%s %s\n' "$C_CYAN" "abricos export [file]"   "$C_RESET" "export 1 shareable config.json (settings + custom themes)"
-printf '    %s%-22s%s %s\n' "$C_CYAN" "abricos import <file>"   "$C_RESET" "import a shared config.json & live-reload Abricos"
-printf '    %s%-22s%s %s\n' "$C_CYAN" "abricos help"            "$C_RESET" "show TUI command, IPC & keybind reference"
+printf '    %s%-28s%s %s\n' "$C_CYAN" "abricos"                       "$C_RESET" "session-aware dispatcher (abricos-mango / abricos-wayfire)"
+printf '    %s%-28s%s %s\n' "$C_CYAN" "abricos-mango"                 "$C_RESET" "start in foreground (Ctrl+C stops it)"
+printf '    %s%-28s%s %s\n' "$C_CYAN" "abricos-mango -d"              "$C_RESET" "start in background (stop with: abricos-mango kill)"
+printf '    %s%-28s%s %s\n' "$C_CYAN" "abricos-mango update"          "$C_RESET" "pull updates (mango), install, and restart"
+printf '    %s%-28s%s %s\n' "$C_CYAN" "abricos-mango log -f"          "$C_RESET" "follow live logs"
+printf '    %s%-28s%s %s\n' "$C_CYAN" "abricos-mango screenshot"      "$C_RESET" "frozen region screenshot (region|copy|full|all|window|edit)"
+printf '    %s%-28s%s %s\n' "$C_CYAN" "abricos-mango greeter"         "$C_RESET" "set up Abricos Login Manager with greetd (--disable to turn off)"
+printf '    %s%-28s%s %s\n' "$C_CYAN" "abricos-mango greeter-preview" "$C_RESET" "preview the login screen safely (Esc to close)"
+printf '    %s%-28s%s %s\n' "$C_CYAN" "abricos-mango uninstall"       "$C_RESET" "remove Abricos (MangoWM), hooks & unused shared files"
+printf '    %s%-28s%s %s\n' "$C_CYAN" "abricos-mango export [file]"   "$C_RESET" "export 1 shareable config.json (settings + custom themes)"
+printf '    %s%-28s%s %s\n' "$C_CYAN" "abricos-mango import <file>"   "$C_RESET" "import a shared config.json & live-reload Abricos"
+printf '    %s%-28s%s %s\n' "$C_CYAN" "abricos-mango help"            "$C_RESET" "show TUI command, IPC & keybind reference"
 echo
 printf '  %sMangoWM keybinds%s %s(%s)%s:\n' "$C_BOLD" "$C_RESET" "$C_DIM" "$mango_abricos" "$C_RESET"
 printf '    Super (start menu) | Super+Tab (workspaces) | Super+D (launcher) | Super+A (quick settings)\n'
@@ -1726,8 +1849,9 @@ echo
 printf '  %sNotes:%s\n' "$C_BOLD" "$C_RESET"
 printf '    %s Stop other bars or notification daemons (mako, dunst, waybar) first.\n' "$SYM_BULLET"
 printf '    %s All settings & custom themes live in 1 shareable file: %s\n' "$SYM_BULLET" "$USER_CFG_FILE"
-if [[ "$installed_bin" == "$HOME/.local/bin/abricos" && ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
-  warn "Add \$HOME/.local/bin to your PATH to run 'abricos' from anywhere."
+printf '    %s Coexists cleanly with abricos-wayfire (separate dirs/configs + shared dispatcher/greeter).\n' "$SYM_BULLET"
+if [[ ( "$installed_bin" == "$HOME/.local/bin/abricos-mango" || "$installed_disp" == "$HOME/.local/bin/abricos" ) && ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
+  warn "Add \$HOME/.local/bin to your PATH to run 'abricos-mango' / 'abricos' from anywhere."
 fi
 if (( removed_src )); then
   info "Note: $SRC was removed; run 'cd' if your shell is still inside it."

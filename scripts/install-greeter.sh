@@ -124,7 +124,7 @@ install_greeter_files() {
     run_root install -m 644 "$shell_dir/assets/mascot-cupcake.png" "$SHARE_DIR/assets/mascot-cupcake.png"
   fi
 
-  local tmp_mango
+  local tmp_mango tmp_wayfire
   tmp_mango="$(make_tmp)"
   cat >"$tmp_mango" <<'MANGO_GREETER'
 # Minimal MangoWM configuration dedicated to Abricos Login Manager (greetd).
@@ -135,6 +135,20 @@ cursor_size=24
 exec_once=/usr/share/abricos-greeter/run-qs.sh
 MANGO_GREETER
   run_root install -m 644 "$tmp_mango" "$ETC_ABRICOS/mango.conf"
+
+  tmp_wayfire="$(make_tmp)"
+  cat >"$tmp_wayfire" <<'WAYFIRE_GREETER'
+# Minimal Wayfire configuration dedicated to Abricos Login Manager (greetd).
+[core]
+plugins = autostart
+xwayland = false
+background_color = 0.05 0.06 0.09 1.0
+
+[autostart]
+autostart_wf_shell = false
+greeter = /usr/share/abricos-greeter/run-qs.sh
+WAYFIRE_GREETER
+  run_root install -m 644 "$tmp_wayfire" "$ETC_ABRICOS/wayfire.ini"
 }
 
 seed_initial_theme() {
@@ -142,7 +156,38 @@ seed_initial_theme() {
   local user_home=""
   user_home="$(getent passwd "$target_user" 2>/dev/null | cut -d: -f6 || true)"
   [[ -z "$user_home" ]] && user_home="$HOME"
-  local cfg="${ABRICOS_CONFIG:-${XDG_CONFIG_HOME:-$user_home/.config}/abricos/config.json}"
+
+  local variant="${ABRICOS_VARIANT:-}"
+  variant="${variant,,}"
+  if [[ -z "$variant" ]]; then
+    local sbase
+    sbase="$(basename "$shell_dir")"
+    case "${sbase,,}" in
+      abricos-wayfire) variant="wayfire" ;;
+      abricos-mango)   variant="mango" ;;
+      *)
+        if [[ -f "$shell_dir/services/GreeterSyncService.qml" ]] && grep -q 'defaultSession:[[:space:]]*"mango"' "$shell_dir/services/GreeterSyncService.qml" 2>/dev/null; then
+          variant="mango"
+        elif [[ -f "$shell_dir/services/GreeterSyncService.qml" ]] && grep -q 'defaultSession:[[:space:]]*"wayfire"' "$shell_dir/services/GreeterSyncService.qml" 2>/dev/null; then
+          variant="wayfire"
+        elif [[ -f "${XDG_CONFIG_HOME:-$user_home/.config}/abricos/wayfire/config.json" ]]; then
+          variant="wayfire"
+        elif [[ -f "${XDG_CONFIG_HOME:-$user_home/.config}/abricos/mango/config.json" ]]; then
+          variant="mango"
+        elif command -v wayfire >/dev/null 2>&1; then
+          variant="wayfire"
+        elif command -v mango >/dev/null 2>&1; then
+          variant="mango"
+        else
+          variant="wayfire"
+        fi
+        ;;
+    esac
+  fi
+
+  local cfg_root="${XDG_CONFIG_HOME:-$user_home/.config}"
+  local cfg="${ABRICOS_CONFIG:-$cfg_root/abricos/$variant/config.json}"
+  [[ ! -f "$cfg" && -f "$cfg_root/abricos/config.json" ]] && cfg="$cfg_root/abricos/config.json"
   [[ ! -f "$cfg" && -f "$shell_dir/config.json" ]] && cfg="$shell_dir/config.json"
 
   run_root install -d -m 755 "$STATE_DIR"
@@ -156,9 +201,9 @@ seed_initial_theme() {
   local payload="" wall_src=""
   if command -v python3 >/dev/null 2>&1; then
     local out
-    out="$(python3 - "$cfg" "$shell_dir" "$target_user" <<'PY'
+    out="$(python3 - "$cfg" "$shell_dir" "$target_user" "$variant" <<'PY'
 import json, os, pwd, sys
-cfg_path, shell_dir, user = sys.argv[1], sys.argv[2], sys.argv[3]
+cfg_path, shell_dir, user, variant = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
 defaults = {
     "themePreset": "Nord Frost",
     "colorIslandBg": "#1E2B52", "colorCardBg": "#28396B", "colorBadgeFill": "#6E8EF2",
@@ -183,6 +228,7 @@ out = {k: loaded.get(k, v) for k, v in defaults.items() if k != "themeWallpaper"
 out["loginMonitor"] = str(loaded.get("greeterMonitor") or "").strip()
 cfg_user = str(loaded.get("greeterDefaultUser") or "").strip()
 out["defaultUser"] = cfg_user if cfg_user else user
+out["defaultSession"] = str(loaded.get("greeterDefaultSession") or "").strip() or variant
 out["autoLogin"] = bool(loaded.get("greeterAutoLogin"))
 raw_w = str(loaded.get("themeWallpaper") or "").strip()
 if raw_w == "assets/wallpapers/pink.png":
@@ -220,7 +266,7 @@ PY
     payload="$(tail -n +2 <<<"$out")"
   else
     wall_src="$shell_dir/assets/wallpapers/blue.png"
-    payload="$(printf '{\n  "themePreset": "Nord Frost",\n  "defaultUser": "%s"\n}' "$target_user")"
+    payload="$(printf '{\n  "themePreset": "Nord Frost",\n  "defaultUser": "%s",\n  "defaultSession": "%s"\n}' "$target_user" "$variant")"
   fi
 
   ABRICOS_GREETER_STATE="$STATE_DIR" ABRICOS_GREETD_TOML="$ETC_GREETD/config.toml" \
@@ -285,7 +331,7 @@ write_greetd_dropin() {
   local tmp_dropin
   tmp_dropin="$(make_tmp)"
   cat >"$tmp_dropin" <<'PLYMOUTH_DROPIN'
-# Managed by abricos-shell: wait for Plymouth and DRM card nodes before starting MangoWM.
+# Managed by abricos-shell: wait for Plymouth and DRM card nodes before starting the greeter compositor.
 [Unit]
 After=plymouth-quit-wait.service
 

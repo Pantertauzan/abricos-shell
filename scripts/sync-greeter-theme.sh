@@ -103,7 +103,7 @@ PY
   tmp_j="$(mktemp "$state_dir/.theme.XXXXXX")"
   if command -v python3 >/dev/null 2>&1; then
     python3 - "$payload" "$wall_dst" "$avatar_dst" >"$tmp_j" <<'PY'
-import json, sys
+import json, re, sys
 raw, wall, avatar = sys.argv[1], sys.argv[2], sys.argv[3]
 try:
     obj = json.loads(raw)
@@ -120,6 +120,11 @@ if avatar:
     obj["avatarPath"] = avatar
 else:
     obj.pop("avatarPath", None)
+ds = str(obj.get("defaultSession") or "").strip()
+if ds and not ds.startswith("-") and re.fullmatch(r"[A-Za-z0-9_./ -]+", ds):
+    obj["defaultSession"] = ds
+else:
+    obj.pop("defaultSession", None)
 json.dump(obj, sys.stdout, indent=2)
 sys.stdout.write("\n")
 PY
@@ -137,16 +142,60 @@ fi
 if [[ -f "$greetd_toml" ]] && grep -q "Managed by abricos-shell" "$greetd_toml" 2>/dev/null; then
   auto_on="0"
   def_user=""
+  def_session=""
   if command -v python3 >/dev/null 2>&1; then
-    read -r auto_on def_user < <(python3 - "$payload" <<'PY'
+    {
+      IFS= read -r auto_on || true
+      IFS= read -r def_user || true
+      IFS= read -r def_session || true
+    } < <(python3 - "$payload" <<'PY'
 import json, sys
 try:
     d = json.loads(sys.argv[1])
+    if not isinstance(d, dict):
+        d = {}
 except Exception:
     d = {}
-print("1" if d.get("autoLogin") else "0", str(d.get("defaultUser") or "").strip())
+print("1" if d.get("autoLogin") else "0")
+print(str(d.get("defaultUser") or "").strip())
+print(str(d.get("defaultSession") or "").strip())
 PY
     ) || true
+  fi
+
+  session_exec=""
+  session_re='^[A-Za-z0-9_./ -]+$'
+  if [[ -n "$def_session" && "$def_session" =~ $session_re && "$def_session" != -* ]]; then
+    case "${def_session,,}" in
+      wayfire) session_exec="wayfire" ;;
+      mango|mangowm) session_exec="mango" ;;
+      *) session_exec="$def_session" ;;
+    esac
+  fi
+  if [[ -n "$session_exec" ]]; then
+    local_bin="${session_exec%% *}"
+    if ! command -v -- "$local_bin" >/dev/null 2>&1; then
+      if [[ "${local_bin,,}" == "wayfire" ]] && command -v mango >/dev/null 2>&1; then
+        session_exec="mango"
+      elif [[ "${local_bin,,}" == "mango" ]] && command -v wayfire >/dev/null 2>&1; then
+        session_exec="wayfire"
+      elif [[ -z "${ABRICOS_GREETD_TOML:-}" ]]; then
+        if command -v wayfire >/dev/null 2>&1; then
+          session_exec="wayfire"
+        elif command -v mango >/dev/null 2>&1; then
+          session_exec="mango"
+        fi
+      fi
+    fi
+  fi
+  if [[ -z "$session_exec" ]]; then
+    if command -v wayfire >/dev/null 2>&1; then
+      session_exec="wayfire"
+    elif command -v mango >/dev/null 2>&1; then
+      session_exec="mango"
+    else
+      session_exec="wayfire"
+    fi
   fi
 
   valid_user=0
@@ -162,7 +211,7 @@ PY
     printf '[terminal]\nvt = 1\n\n'
     if [[ "$auto_on" == "1" ]] && (( valid_user )); then
       printf '[initial_session]\n'
-      printf 'command = "/usr/share/abricos-greeter/launch-session.sh --autologin mango"\n'
+      printf 'command = "/usr/share/abricos-greeter/launch-session.sh --autologin %s"\n' "$session_exec"
       printf 'user = "%s"\n\n' "$def_user"
     fi
     printf '[default_session]\n'

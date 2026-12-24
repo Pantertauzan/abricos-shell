@@ -65,7 +65,7 @@ for entry in items:
         sys.stderr.write(f"Rejected invalid key name: {key}\n")
         sys.exit(2)
     cmd = str(entry.get("cmd", "")).strip()
-    if not cmd.startswith("abricos ") or "\n" in cmd or "\r" in cmd:
+    if not (cmd.startswith("abricos-mango ") or cmd.startswith("abricos ")) or "\n" in cmd or "\r" in cmd:
         sys.stderr.write(f"Rejected invalid command: {cmd}\n")
         sys.exit(2)
     bind_lines.append(f"{mode}={mods},{key},spawn,{cmd}")
@@ -92,7 +92,7 @@ def write_if_changed(path, content):
 any_changed = False
 
 # Strip legacy workspace binds from abricos-theme.conf if present.
-legacy_theme_bind = re.compile(r"^\s*bind\s*=.*abricos ipc call bar (?:next|prev)Workspace(?:\s|$)")
+legacy_theme_bind = re.compile(r"^\s*bind\s*=.*abricos(?:-mango)? ipc call bar (?:next|prev)Workspace(?:\s|$)")
 if os.path.isfile(theme_file):
     with open(theme_file, "r", encoding="utf-8", errors="replace") as f:
         tlines = f.read().splitlines()
@@ -116,7 +116,7 @@ if os.path.isfile(abricos_file):
     with open(abricos_file, "r", encoding="utf-8", errors="replace") as f:
         old_lines = f.read().splitlines()
 
-legacy_abricos_bind = re.compile(r"^\s*bindr?\s*=.*spawn\s*,\s*abricos\s+(?:ipc\s+call\s+bar\s+|screenshot(?:\s|$))")
+legacy_abricos_bind = re.compile(r"^\s*bindr?\s*=.*spawn\s*,\s*abricos(?:-mango)?\s+(?:ipc\s+call\s+bar\s+|screenshot(?:\s|$))")
 theme_src_re = re.compile(r"^\s*source\s*=.*abricos-theme\.conf(?:\s|$)")
 abricos_src_re = re.compile(r"^\s*source\s*=.*abricos-quickshell\.conf(?:\s|$)")
 
@@ -141,7 +141,7 @@ for ln in old_lines:
 portal_line = "exec_once = dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP"
 xwayland_line = "xwayland_persistence=0"
 layer_rule_line = "layer_rule=no_animation:1,no_blur:1,layer_name:^(abricos|quickshell)-"
-shell_line = "exec_once = abricos"
+shell_line = "exec_once = abricos-mango"
 
 # Deduplicate/normalize managed xwayland_persistence and Abricos layer_rule lines.
 xwayland_re = re.compile(r"^\s*xwayland_persistence\s*=")
@@ -152,10 +152,32 @@ kept = [ln for ln in kept if not xwayland_re.match(ln) and not layer_rule_re.mat
 non_source = [ln for ln in kept if not re.match(r"^\s*source\s*=", ln)]
 source_lines = [ln for ln in kept if re.match(r"^\s*source\s*=", ln)]
 
+# Upgrade old `exec_once = abricos` lines cleanly to `exec_once = abricos-mango` and deduplicate.
+legacy_exec_re = re.compile(r"^(\s*exec_once\s*=\s*)abricos(?=\s|$)(.*)$")
+mango_exec_re = re.compile(r"^\s*exec_once\s*=\s*abricos-mango(?:\s|$)")
+upgraded_non_source = []
+seen_mango_exec = False
+for ln in non_source:
+    if mango_exec_re.match(ln):
+        if seen_mango_exec:
+            continue
+        seen_mango_exec = True
+        upgraded_non_source.append(ln)
+    else:
+        m = legacy_exec_re.match(ln)
+        if m:
+            if seen_mango_exec:
+                continue
+            seen_mango_exec = True
+            upgraded_non_source.append(f"{m.group(1)}abricos-mango{m.group(2)}")
+        else:
+            upgraded_non_source.append(ln)
+non_source = upgraded_non_source
+
 prefix = []
 if not any("dbus-update-activation-environment" in ln for ln in non_source):
     prefix.append(portal_line)
-if not any(re.match(r"^\s*exec_once\s*=.*abricos(?:\s|$)", ln) for ln in non_source):
+if not seen_mango_exec:
     prefix.append(shell_line)
 
 out_lines = []

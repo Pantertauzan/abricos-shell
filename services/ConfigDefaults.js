@@ -202,10 +202,10 @@ function resolveConfigPath(envConfig, xdgConfigHome, home, fallbackShellConfig) 
         return explicit;
     var xdg = String(xdgConfigHome ?? "").trim().replace(/\/+$/, "");
     if (xdg !== "")
-        return xdg + "/abricos/config.json";
+        return xdg + "/abricos/mango/config.json";
     var h = String(home ?? "").trim().replace(/\/+$/, "");
     if (h !== "")
-        return h + "/.config/abricos/config.json";
+        return h + "/.config/abricos/mango/config.json";
     return String(fallbackShellConfig ?? "");
 }
 

@@ -14,7 +14,7 @@ A Quickshell desktop shell for **MangoWM** with attached curved drawers, a bento
   - Automatically detects and works with **NetworkManager** (`nmcli`), **iwd** (`iwctl`), **wpa_supplicant** (`wpa_cli`), and **ConnMan** (`connmanctl`).
   - Automatically detects **BlueZ** (`bluetoothd`, `bluetooth.service`, `bluetoothctl`) and handles `rfkill` unblocking + A2DP/HFP pairing agent.
   - `install.sh` installs a missing Wi-Fi or Bluetooth daemon automatically if none is present (without replacing existing daemons).
-- **Included Subsystems & Helpers**: Screenshots (`grim` + `slurp` + `hyprpicker`), RAM-only Clipboard history (text + images via `wl-clipboard`), Desktop Notifications, Level OSD, Draggable Desktop Widgets, MangoWM Border Sync, Wallpaper Switcher (`swaybg`), USB Auto-mount (`udisks2`), Single-file Config Export/Import (pinned `dockApps` stay local), and standalone `greetd` Login Manager (`abricos greeter`).
+- **Included Subsystems & Helpers**: Screenshots (`grim` + `slurp` + `hyprpicker`), RAM-only Clipboard history (text + images via `wl-clipboard`), Desktop Notifications, Level OSD, Draggable Desktop Widgets, MangoWM Border Sync, Wallpaper Switcher (`swaybg`), USB Auto-mount (`udisks2`), Single-file Config Export/Import (pinned `dockApps` stay local), and standalone cross-shell `greetd` Login Manager (`abricos-mango greeter`).
 
 ## Install (Arch-based Linux)
 
@@ -24,7 +24,7 @@ cd abricos-shell
 bash install.sh
 ```
 
-The default branch is `mango`. On install, Abricos writes its MangoWM config to `~/.config/mango/cfg/abricos-quickshell.conf` (including `xwayland_persistence=0` for on-demand XWayland, layer rules for Abricos/Quickshell surfaces, and default keybinds).
+The default branch is `mango`. On install, Abricos writes its MangoWM config to `~/.config/mango/cfg/abricos-quickshell.conf` (including `xwayland_persistence=0` for on-demand XWayland, layer rules for Abricos/Quickshell surfaces, and default `abricos-mango` keybinds).
 
 Useful installer flags:
 - `bash install.sh --check` — inspect hardware, detected Wi-Fi/Bluetooth daemons, and dependencies without changing anything.
@@ -37,26 +37,39 @@ Useful installer flags:
 
 | Item | Path |
 | --- | --- |
-| Shell files | `~/.config/quickshell/abricos` |
-| User config (single shareable file) | `~/.config/abricos/config.json` |
-| CLI wrapper | `/usr/local/bin/abricos` (fallback `~/.local/bin/abricos`) |
+| Shell files | `~/.config/quickshell/abricos-mango` |
+| User config (single shareable file) | `~/.config/abricos/mango/config.json` |
+| Dedicated CLI wrapper | `/usr/local/bin/abricos-mango` (fallback `~/.local/bin/abricos-mango`) |
+| Session-aware dispatcher | `/usr/local/bin/abricos` (fallback `~/.local/bin/abricos`) |
 | MangoWM config | `~/.config/mango/cfg/abricos-quickshell.conf` |
 | MangoWM theme sync | `~/.config/mango/cfg/abricos-theme.conf` |
-| Greeter (optional) | `/usr/share/abricos-greeter`, `/var/lib/abricos-greeter` |
+| Shared greeter (optional) | `/usr/share/abricos-greeter`, `/etc/abricos-greeter`, `/var/lib/abricos-greeter` |
+
+### Coexistence with `abricos-wayfire`
+
+`abricos-mango` and `abricos-wayfire` can be installed side by side without clashing:
+- Separate shell directories: `~/.config/quickshell/abricos-mango` and `~/.config/quickshell/abricos-wayfire`.
+- Separate config files: `~/.config/abricos/mango/config.json` and `~/.config/abricos/wayfire/config.json` (existing `~/.config/abricos/config.json` or `~/.config/quickshell/abricos/config.json` is copied into `~/.config/abricos/mango/config.json` on first install without deleting the legacy file).
+- Dedicated CLI wrappers (`abricos-mango` / `abricos-wayfire`) plus a shared session-aware `abricos` dispatcher that detects `ABRICOS_VARIANT`, compositor environment (`WAYFIRE_SOCKET`, `MANGO_INSTANCE_SIGNATURE`, `XDG_CURRENT_DESKTOP`), or running compositor process.
+- Installing, updating, or starting `abricos-mango` only stops/restarts `~/.config/quickshell/abricos-mango` and never kills `abricos-wayfire`.
+- Uninstalling `abricos-mango` keeps the shared `abricos` dispatcher, the shared cross-shell `greetd` greeter, and any packages listed in `abricos-wayfire`'s `.abricos-manifest` while `abricos-wayfire` remains installed.
+- The optional **Abricos Login Manager (`greetd`)** is shared across both variants: it supports launching `mango` and `wayfire` sessions and pre-selects the session matching the variant that synced the theme.
 
 ## CLI Commands
 
-- `abricos` / `abricos -d` / `abricos kill` / `abricos log -f`
-- `abricos update` — pull latest from `mango` and reinstall in place
-- `abricos screenshot [region|copy|full|all|window|edit]`
-- `abricos config` / `abricos export [file]` / `abricos import <file>` (excludes pinned `dockApps` by default)
-- `abricos greeter [--disable]` / `abricos greeter-preview`
-- `abricos uninstall [--keep-config] [--keep-packages] [-y]`
-- `abricos help`
+Use `abricos-mango` directly, or `abricos` (dispatches to the active compositor variant):
+
+- `abricos-mango` / `abricos-mango -d` / `abricos-mango kill` / `abricos-mango log -f`
+- `abricos-mango update` — pull latest from `mango` and reinstall in place
+- `abricos-mango screenshot [region|copy|full|all|window|edit]`
+- `abricos-mango config` / `abricos-mango export [file]` / `abricos-mango import <file>` (excludes pinned `dockApps` by default)
+- `abricos-mango greeter [--disable]` / `abricos-mango greeter-preview`
+- `abricos-mango uninstall [--keep-config] [--keep-packages] [-y]`
+- `abricos-mango help`
 
 ## Default MangoWM Keybinds
 
-All shell keybinds can be customized in **Bar Settings → System → Keybinds** and are included in `abricos export` / `abricos import`.
+All shell keybinds can be customized in **Bar Settings → System → Keybinds** and are included in `abricos-mango export` / `abricos-mango import`.
 
 | Keybind | Action |
 | --- | --- |
