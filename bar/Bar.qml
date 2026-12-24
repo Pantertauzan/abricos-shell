@@ -27,7 +27,7 @@ PanelWindow {
 
     screen: modelData
     color: "transparent"
-    anchors { top: true; left: true; right: true }
+    anchors { top: !Theme.barAtBottom; bottom: Theme.barAtBottom; left: true; right: true }
     implicitHeight: Theme.barHeight
     exclusiveZone: Theme.barHeight
 

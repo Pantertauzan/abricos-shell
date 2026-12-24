@@ -26,7 +26,8 @@ PanelWindow {
     Item {
         id: catcher
         anchors.fill: parent
-        anchors.topMargin: Theme.barHeight
+        anchors.topMargin: Theme.barAtBottom ? 0 : Theme.barHeight
+        anchors.bottomMargin: Theme.barAtBottom ? Theme.barHeight : 0
 
         MouseArea {
             anchors.fill: parent

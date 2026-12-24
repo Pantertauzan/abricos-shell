@@ -17,6 +17,8 @@ Singleton {
     }
 
     // ── Bar & attached drawer geometry ──────────────────────────
+    readonly property bool barAtBottom: String(o.barPosition ?? "top").toLowerCase() === "bottom"
+    readonly property string barPosition: barAtBottom ? "bottom" : "top"
     readonly property int barHeight: Math.round(Math.max(28, Math.min(44, o.barHeight)) * scale)
     readonly property int edgeMargin: 0
     readonly property int barOuterHeight: barHeight

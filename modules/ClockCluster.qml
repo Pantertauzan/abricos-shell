@@ -50,7 +50,7 @@ Rectangle {
 
     implicitWidth: contentRow.implicitWidth + Math.round(20 * Theme.scale)
     implicitHeight: Theme.badgeHeight
-    radius: Math.round(implicitHeight / 2)
+    radius: Theme.barItemRadius
     color: root.active ? Theme.compositeOver(Theme.barPillBg, Qt.alpha(Theme.text, 0.14))
          : area.containsMouse ? Theme.barPillHoverBg
          : Theme.barPillBg

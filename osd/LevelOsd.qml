@@ -31,9 +31,11 @@ PanelWindow {
     }
 
     screen: osd.barWindow?.screen ?? null
-    anchors.top: true
+    anchors.top: !Theme.barAtBottom
+    anchors.bottom: Theme.barAtBottom
     anchors.left: true
-    margins.top: Theme.barOuterHeight + Theme.menuGap
+    margins.top: Theme.barAtBottom ? 0 : Theme.barOuterHeight + Theme.menuGap
+    margins.bottom: Theme.barAtBottom ? Theme.barOuterHeight + Theme.menuGap : 0
     margins.left: {
         const sw = osd.screen ? osd.screen.width : (osd.barWindow ? osd.barWindow.width : 0);
         const raw = Math.round(osd._anchorCenter - osd.implicitWidth / 2);
@@ -105,9 +107,9 @@ PanelWindow {
         border.color: Theme.menuBorder
         opacity: openProgress
         scale: 0.96 + 0.04 * openProgress
-        transformOrigin: Item.Top
+        transformOrigin: Theme.barAtBottom ? Item.Bottom : Item.Top
         layer.enabled: openProgress > 0 && openProgress < 1
-        transform: Translate { y: (1 - card.openProgress) * -8 }
+        transform: Translate { y: (1 - card.openProgress) * (Theme.barAtBottom ? 8 : -8) }
 
 
         RowLayout {

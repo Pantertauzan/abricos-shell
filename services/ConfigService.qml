@@ -85,6 +85,7 @@ Singleton {
             id: adapter
             property int schemaVersion: 0
             property real uiScale: Defaults.values.uiScale
+            property string barPosition: Defaults.values.barPosition
             property int barHeight: Defaults.values.barHeight
             property int barMargin: Defaults.values.barMargin
             property int islandSpacing: Defaults.values.islandSpacing

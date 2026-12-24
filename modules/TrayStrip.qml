@@ -16,7 +16,7 @@ Rectangle {
     visible: trayRepeater.count > 0 || TrayService.hasItems
     implicitWidth: trayRow.implicitWidth + Math.round(10 * Theme.scale)
     implicitHeight: Theme.badgeHeight
-    radius: Math.round(implicitHeight / 2)
+    radius: Theme.barItemRadius
     color: Theme.barPillBg
     border.width: 1
     border.color: Theme.border

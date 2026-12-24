@@ -12,6 +12,24 @@ ColumnLayout {
         groupPos: "top"
         SectionHeader { text: "Bar & Drawers" }
 
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theme.menuSpacing
+
+            StyledText {
+                text: "Bar Position"
+                font.pixelSize: Theme.menuFontSizeSmall
+                dim: true
+            }
+
+            TabStrip {
+                Layout.fillWidth: true
+                model: ["Top", "Bottom"]
+                currentIndex: Theme.barAtBottom ? 1 : 0
+                onSelected: idx => ConfigService.set("barPosition", idx === 1 ? "bottom" : "top")
+            }
+        }
+
         SliderRow {
             label: "UI Scale"
             from: 0.7; to: 1.5; stepSize: 0.05
@@ -26,6 +44,14 @@ ColumnLayout {
             formatter: v => Math.round(v) + " px"
             value: ConfigService.options.barHeight
             onMoved: v => ConfigService.set("barHeight", Math.round(v))
+        }
+
+        SliderRow {
+            label: "Bar Box Radius"
+            from: 0; to: 15; stepSize: 1
+            formatter: v => Math.round(v) + " px"
+            value: ConfigService.options.barItemRadius
+            onMoved: v => ConfigService.set("barItemRadius", Math.round(v))
         }
 
         SliderRow {
