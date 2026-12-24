@@ -1,27 +1,30 @@
 # abricos-shell
 
+A Quickshell desktop shell for **MangoWM** with attached curved drawers, a bento Start Menu dashboard, smart frameless app dock, draggable desktop widgets, RAM-only clipboard history, and an optional `greetd` login manager.
 
 ## Features
 
-- **Attached Full-Width Top Bar** with curved drop-down drawers fused directly into the bar edge via inverse concave corners (zero overlap, seamless translucency):
-  - **Left (Arch icon)** -> **Bar Settings** template drawer with horizontal icon+label sliding tabs (General, Theme, Layout, System).
-  - **Center (Current window / Desktop)** -> **Start Menu** bento drawer using the mirrored tab order (`Dashboard | Wi-Fi | Sound | Bluetooth | Notifications | Display | Theme | Dock` + trailing Power button) and an integrated app search bar.
-  - **Right (Status icons cluster)** -> **Quick Settings** Windows-11-style panel with split toggle tiles, inline drill-down subviews (Wi-Fi, Bluetooth, Audio, Clipboard), brightness/volume sliders, and screenshot trigger.
-- **Image-4-Inspired Bento Dashboard** combining Weather, System Info, Vertical Clock, Compact Monday-first Calendar, Vertical CPU/RAM/GPU meters, and a tall Media card with rotating circular artwork, progress ring, and Cava visualizer.
-- **Curved Bottom-Flush App Dock** supporting **Hidden** (`off`), **Smart** (`start` / empty desktop), and **Always** (`always`) visibility modes.
+- **Attached Full-Width Top Bar** with solid curved drop-down drawers fused into the bar edge via inverse concave corners (zero overlap, no roll-up fadeaway, full no-animation mode):
+  - **Left (Arch icon)** -> **Bar Settings** drawer with horizontal icon+label sliding tabs (`General`, `Theme`, `Layout`, `System`), including `Box Radius`, `Box Padding`, `Ear Fillet`, `Animation Speed`, and customizable shell keybinds.
+  - **Center (Current window / Desktop)** -> **Start Menu** bento drawer (`Dashboard | Wi-Fi | Sound | Bluetooth | Notifications | Display | Theme | Dock` + trailing Power button) with an integrated app search bar and theme/wallpaper picker.
+  - **Right (Clock & Status icons)** -> Clickable **Clock / Calendar** dropdown and **Quick Settings** panel with split toggle tiles, inline drill-down subviews (Wi-Fi, Bluetooth, Clipboard), expandable inline Audio Control under the volume slider, brightness/volume sliders, and screenshot trigger.
+- **Bento Dashboard** combining Weather, System Info (fastfetch-style card), Vertical Clock, Compact Monday-first Calendar, Vertical CPU/RAM/GPU meters, and a tall Media card with rotating circular artwork, progress ring, and Cava visualizer.
+- **Smart Frameless Bottom App Dock** supporting **Hidden** (`off`), **Smart** (`start` / empty desktop), and **Always** (`always`) visibility modes. Clicking an icon focuses the running window/workspace (`Ctrl+Click` opens a new instance), and `Ctrl+Shift+1..9` activates or launches pinned apps by slot.
 - **Automatic Daemon Detection & Installation**:
-  - Automatically detects and works with **NetworkManager** (`nmcli`), **iwd** (`iwctl`), **wpa_supplicant** (`wpa_cli`, auto-discovering control socket directories), and **ConnMan** (`connmanctl`).
+  - Automatically detects and works with **NetworkManager** (`nmcli`), **iwd** (`iwctl`), **wpa_supplicant** (`wpa_cli`), and **ConnMan** (`connmanctl`).
   - Automatically detects **BlueZ** (`bluetoothd`, `bluetooth.service`, `bluetoothctl`) and handles `rfkill` unblocking + A2DP/HFP pairing agent.
-  - `install.sh` installs the missing Wi-Fi or Bluetooth daemon automatically if none is present on the system (without swapping or removing existing daemons).
-- **Migrated Helpers & Subsystems**: Screenshots (`grim` + `slurp` + `hyprpicker`), RAM-only Clipboard history (`wl-clipboard`), Desktop Notifications, Level OSD, Draggable Desktop Widgets, Cursor Sync, MangoWM Border Sync, Wallpaper Switcher (`swaybg`), USB Auto-mount (`udisks2`), Single-file Config Export/Import, and standalone `greetd` Login Manager (`abricos greeter`).
+  - `install.sh` installs a missing Wi-Fi or Bluetooth daemon automatically if none is present (without replacing existing daemons).
+- **Included Subsystems & Helpers**: Screenshots (`grim` + `slurp` + `hyprpicker`), RAM-only Clipboard history (text + images via `wl-clipboard`), Desktop Notifications, Level OSD, Draggable Desktop Widgets, MangoWM Border Sync, Wallpaper Switcher (`swaybg`), USB Auto-mount (`udisks2`), Single-file Config Export/Import (pinned `dockApps` stay local), and standalone `greetd` Login Manager (`abricos greeter`).
 
 ## Install (Arch-based Linux)
 
 ```bash
-git clone -b experimental https://github.com/Pantertauzan/abricos-shell.git
+git clone https://github.com/Pantertauzan/abricos-shell.git
 cd abricos-shell
 bash install.sh
 ```
+
+The default branch is `mango`. On install, Abricos writes its MangoWM config to `~/.config/mango/cfg/abricos-quickshell.conf` (including `xwayland_persistence=0` for on-demand XWayland, layer rules for Abricos/Quickshell surfaces, and default keybinds).
 
 Useful installer flags:
 - `bash install.sh --check` — inspect hardware, detected Wi-Fi/Bluetooth daemons, and dependencies without changing anything.
@@ -44,19 +47,22 @@ Useful installer flags:
 ## CLI Commands
 
 - `abricos` / `abricos -d` / `abricos kill` / `abricos log -f`
-- `abricos update` — pull latest from `experimental` and reinstall in place
+- `abricos update` — pull latest from `mango` and reinstall in place
 - `abricos screenshot [region|copy|full|all|window|edit]`
-- `abricos config` / `abricos export [file]` / `abricos import <file>`
+- `abricos config` / `abricos export [file]` / `abricos import <file>` (excludes pinned `dockApps` by default)
 - `abricos greeter [--disable]` / `abricos greeter-preview`
 - `abricos uninstall [--keep-config] [--keep-packages] [-y]`
 - `abricos help`
 
 ## Default MangoWM Keybinds
 
+All shell keybinds can be customized in **Bar Settings → System → Keybinds** and are included in `abricos export` / `abricos import`.
+
 | Keybind | Action |
 | --- | --- |
 | `Super` (tap) | Toggle Start Menu (Dashboard) |
 | `Super + A` | Toggle Quick Settings |
+| `Super + Ctrl + V` | Toggle Quick Settings (Audio Control) |
 | `Super + Esc` | Toggle Bar Settings |
 | `Super + D` | Toggle App Launcher |
 | `Super + V` | Toggle Clipboard History |
@@ -64,6 +70,7 @@ Useful installer flags:
 | `Super + P` | Toggle Power Overlay |
 | `Super + Shift + S` | Region Screenshot |
 | `Super + Tab` / `Super + Shift + Tab` | Next / Previous Workspace |
+| `Ctrl + Shift + 1..9` | Activate / launch pinned Dock App 1..9 |
 
 ## Requirements
 

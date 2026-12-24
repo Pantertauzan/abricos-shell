@@ -1003,7 +1003,7 @@ section "3/4" "Installing Files & Launcher"
 repo_url="${ABRICOS_REPO:-https://github.com/Pantertauzan/abricos-shell}"
 repo_url="${repo_url%.git}"
 repo_branch="${ABRICOS_BRANCH:-$(git -C "$SRC" rev-parse --abbrev-ref HEAD 2>/dev/null || true)}"
-[[ -z "$repo_branch" || "$repo_branch" == "HEAD" ]] && repo_branch="experimental"
+[[ -z "$repo_branch" || "$repo_branch" == "HEAD" ]] && repo_branch="mango"
 
 if [[ "$real_src" == "$real_dst" ]]; then
   ok_msg "Already running from $INSTALL_DIR: nothing to copy."
