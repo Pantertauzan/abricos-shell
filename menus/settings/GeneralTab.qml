@@ -48,9 +48,9 @@ ColumnLayout {
 
         SliderRow {
             label: "Bar Box Radius"
-            from: 0; to: 15; stepSize: 1
+            from: 0; to: 8; stepSize: 1
             formatter: v => Math.round(v) + " px"
-            value: ConfigService.options.barItemRadius
+            value: Math.min(8, ConfigService.options.barItemRadius)
             onMoved: v => ConfigService.set("barItemRadius", Math.round(v))
         }
 
@@ -93,10 +93,10 @@ ColumnLayout {
     }
 
     MenuCard {
-        groupPos: "middle"
+        groupPos: "bottom"
         SwitchRow {
             label: "Animations"
-            description: "Slide and fade transitions"
+            description: "Slide transitions"
             checked: ConfigService.options.animationsEnabled
             onToggled: c => ConfigService.set("animationsEnabled", c)
         }
@@ -109,17 +109,6 @@ ColumnLayout {
             formatter: v => (Math.round(v * 100) / 100).toFixed(2).replace(/\.?0+$/, "") + "x"
             value: ConfigService.options.animationSpeed
             onMoved: v => ConfigService.set("animationSpeed", Math.round(v * 100) / 100)
-        }
-    }
-
-    MenuCard {
-        groupPos: "bottom"
-        StyledText {
-            Layout.fillWidth: true
-            text: "Template section — additional bar options can be added here."
-            dim: true
-            font.pixelSize: Theme.menuFontSizeSmall
-            wrapMode: Text.WordWrap
         }
     }
 }

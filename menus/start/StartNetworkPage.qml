@@ -9,7 +9,7 @@ ColumnLayout {
     id: root
 
     property bool active: true
-    readonly property var shownNetworks: root.active ? (NetworkService.networks ?? []).slice(0, 10) : []
+    readonly property var shownNetworks: root.active ? (NetworkService.networks ?? []).slice(0, 30) : []
 
     onActiveChanged: if (!active) NetworkService.closePrompt()
     spacing: Theme.joinedGap
@@ -67,6 +67,8 @@ ColumnLayout {
 
     MenuCard {
         groupPos: "bottom"
+        Layout.fillHeight: true
+
         RowLayout {
             Layout.fillWidth: true
             SectionHeader { Layout.fillWidth: true; text: "Networks"; showLine: false }
@@ -78,20 +80,10 @@ ColumnLayout {
         }
 
         StyledText {
-            visible: NetworkService.conflictWarning !== ""
+            visible: NetworkService.conflictWarning !== "" && (netList.visible || (NetworkService.wifiEnabled && NetworkService.promptOpen))
             Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap; text: NetworkService.conflictWarning
             color: Theme.urgent; font.pixelSize: Theme.menuFontSizeSmall
-        }
-
-        StyledText {
-            visible: !NetworkService.wifiEnabled && NetworkService.conflictWarning === ""
-            Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
-            wrapMode: Text.WordWrap
-            text: NetworkService.backend === "none"
-                ? "No active Wi-Fi daemon detected (NetworkManager, iwd, wpa_supplicant, or ConnMan)"
-                : "Wi-Fi is turned off"
-            dim: true; font.pixelSize: Theme.menuFontSizeSmall
         }
 
         WifiConnectPrompt { visible: NetworkService.wifiEnabled && NetworkService.promptOpen }
@@ -106,7 +98,8 @@ ColumnLayout {
             id: netList
             visible: NetworkService.wifiEnabled && root.shownNetworks.length > 0
             Layout.fillWidth: true
-            Layout.preferredHeight: Math.min(contentHeight, Math.round(190 * Theme.fontScale))
+            Layout.fillHeight: true
+            Layout.minimumHeight: 0
             clip: true; spacing: Math.round(Theme.menuSpacing * 0.5)
             boundsBehavior: Flickable.StopAtBounds
             model: NetworkService.wifiEnabled ? root.shownNetworks : []
@@ -125,10 +118,46 @@ ColumnLayout {
             }
         }
 
-        StyledText {
-            visible: NetworkService.wifiEnabled && root.shownNetworks.length === 0
-            Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
-            text: NetworkService.scanning ? "Scanning…" : "No networks found"; dim: true
+        Item {
+            visible: !netList.visible && !(NetworkService.wifiEnabled && NetworkService.promptOpen)
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+
+            ColumnLayout {
+                anchors.centerIn: parent
+                width: parent.width
+                spacing: Math.round(Theme.menuSpacing * 0.6)
+
+                StyledText {
+                    visible: NetworkService.conflictWarning !== ""
+                    Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap; text: NetworkService.conflictWarning
+                    color: Theme.urgent; font.pixelSize: Theme.menuFontSizeSmall
+                }
+
+                StyledText {
+                    visible: !NetworkService.wifiEnabled && NetworkService.conflictWarning === ""
+                    Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                    text: NetworkService.backend === "none"
+                        ? "No active Wi-Fi daemon detected (NetworkManager, iwd, wpa_supplicant, or ConnMan)"
+                        : "Wi-Fi is turned off"
+                    dim: true; font.pixelSize: Theme.menuFontSizeSmall
+                }
+
+                StyledText {
+                    visible: NetworkService.wifiEnabled && root.shownNetworks.length === 0
+                    Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                    text: NetworkService.scanning ? "Scanning…" : "No networks found"; dim: true
+                }
+            }
+        }
+
+        Item {
+            visible: NetworkService.wifiEnabled && NetworkService.promptOpen && !netList.visible
+            Layout.fillWidth: true
+            Layout.fillHeight: true
         }
 
         RowLayout {

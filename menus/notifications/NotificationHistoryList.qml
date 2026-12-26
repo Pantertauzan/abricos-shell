@@ -7,21 +7,28 @@ import "../../components"
 MenuCard {
     id: root
 
-    property real maxListHeight: Math.round(320 * Theme.fontScale)
     Layout.fillHeight: true
 
-    StyledText {
+    Item {
         visible: NotificationService.history.length === 0
         Layout.fillWidth: true
-        horizontalAlignment: Text.AlignHCenter
-        text: "No notifications yet"
-        dim: true
+        Layout.fillHeight: true
+
+        StyledText {
+            anchors.centerIn: parent
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
+            text: "No notifications yet"
+            dim: true
+        }
     }
 
     ListView {
         visible: NotificationService.history.length > 0
         Layout.fillWidth: true
-        Layout.preferredHeight: Math.min(contentHeight, root.maxListHeight)
+        Layout.fillHeight: true
+        Layout.minimumHeight: 0
         clip: true
         spacing: Math.round(Theme.menuSpacing * 0.75)
         boundsBehavior: Flickable.StopAtBounds

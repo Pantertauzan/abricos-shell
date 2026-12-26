@@ -76,7 +76,7 @@ is_shell_running() {
          || "$arg" == "$real_dir" || "$arg" == "$real_dir/"* ]]; then
         return 0
       fi
-    done <"$pid_dir/cmdline"
+    done <"$pid_dir/cmdline" 2>/dev/null || true
   done
   return 1
 }
@@ -125,6 +125,7 @@ cmd_row "abricos-mango -d"              "Start in background daemon mode"
 cmd_row "abricos-mango kill"            "Stop the running Abricos (MangoWM) instance"
 cmd_row "abricos-mango log -f"          "Stream live Quickshell logs"
 cmd_row "abricos-mango config"          "Print path to your single shareable config.json"
+cmd_row "abricos-mango files"           "Print key shell, config & greeter paths (also: abricos files)"
 cmd_row "abricos-mango export [file]"   "Export clean shareable config (incl. custom themes)"
 cmd_row "abricos-mango import <file>"   "Import a shared config.json & live-reload Abricos"
 cmd_row "abricos-mango update"          "Pull latest updates from GitHub (mango), install & restart"

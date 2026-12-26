@@ -16,7 +16,7 @@ Rectangle {
     readonly property int activeIndex: root.tags.findIndex(t => t?.active)
     readonly property real slotSize: Math.max(10, Math.round(Theme.badgeHeight * 0.52))
     readonly property real stepWidth: root.slotSize + Math.max(3, Math.round(Theme.badgeSpacing * 0.85))
-    readonly property real hPad: Math.round(8 * Theme.scale)
+    readonly property real hPad: Math.max(5, Math.round(Theme.badgePadding * 0.9))
 
     property real wheelAccumulator: 0
     property real ballPos: 0

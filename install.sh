@@ -47,12 +47,14 @@ tmp_bin=""
 tmp_disp=""
 stage_dir=""
 tmp_cfg=""
+tmp_mango=""
 
 cleanup() {
   [[ -n "$tmp_bin" ]] && rm -f "$tmp_bin" 2>/dev/null || true
   [[ -n "$tmp_disp" ]] && rm -f "$tmp_disp" 2>/dev/null || true
   [[ -n "$stage_dir" ]] && rm -rf "$stage_dir" 2>/dev/null || true
   [[ -n "$tmp_cfg" ]] && rm -f "$tmp_cfg" 2>/dev/null || true
+  [[ -n "$tmp_mango" ]] && rm -f "$tmp_mango" 2>/dev/null || true
 }
 
 on_err() {
@@ -1052,7 +1054,8 @@ else
   stage_dir="$(mktemp -d "$(dirname "$INSTALL_DIR")/.abricos-stage.XXXXXX")"
   tar -C "$SRC" --exclude=./.git --exclude=./.gitignore --exclude=./.claude \
       --exclude=./config.json --exclude=./config.json.tmp \
-      --exclude=./.abricos-shell --exclude=./.abricos-manifest -cf - . \
+      --exclude=./.abricos-shell --exclude=./.abricos-manifest \
+      --exclude='__pycache__' --exclude='*.pyc' -cf - . \
     | tar -C "$stage_dir" -xf -
   if [[ ! -f "$stage_dir/shell.qml" ]]; then
     die "Staged archive is missing shell.qml; aborting without modifying $INSTALL_DIR."
@@ -1145,6 +1148,13 @@ fi
 if [[ "${1:-}" == "config" ]]; then
   shift
   exec bash "$DIR/scripts/config-share.sh" path "$@"
+fi
+if [[ "${1:-}" == "files" ]]; then
+  if [[ ! -f "$DIR/scripts/files.sh" ]]; then
+    echo "Error: $DIR/scripts/files.sh not found." >&2
+    exit 1
+  fi
+  exec bash "$DIR/scripts/files.sh" "$ABRICOS_VARIANT" "$DIR" "$ABRICOS_CONFIG"
 fi
 if [[ "${1:-}" == "export" ]]; then
   shift
@@ -1325,7 +1335,7 @@ install_cli_file() {
     install -Dm755 "$src_file" "$BIN_DIR/$name"
     out_path="$BIN_DIR/$name"
     ok_msg "Installed $label: $out_path"
-  elif command -v sudo >/dev/null 2>&1 && { [[ -t 0 ]] && info "Installing $label to $BIN_DIR/$name (requires sudo)..."; "${sudo_install[@]}" install -Dm755 "$src_file" "$BIN_DIR/$name"; }; then
+  elif command -v sudo >/dev/null 2>&1 && { if [[ -t 0 ]]; then info "Installing $label to $BIN_DIR/$name (requires sudo)..."; fi; "${sudo_install[@]}" install -Dm755 "$src_file" "$BIN_DIR/$name"; }; then
     out_path="$BIN_DIR/$name"
     ok_msg "Installed $label: $out_path"
   else
@@ -1405,10 +1415,10 @@ remove_mango_lines() {
   local file="$1" pat="$2"
   [[ -f "$file" ]] || return 1
   grep -Eq "$pat" "$file" || return 1
-  local tmp
-  tmp="$(mktemp "${file}.XXXXXX")"
-  grep -Ev "$pat" "$file" >"$tmp" || true
-  mv -f "$tmp" "$file"
+  tmp_mango="$(mktemp "${file}.XXXXXX")"
+  grep -Ev "$pat" "$file" >"$tmp_mango" || true
+  mv -f "$tmp_mango" "$file"
+  tmp_mango=""
   return 0
 }
 dedup_mango_lines() {
@@ -1417,10 +1427,10 @@ dedup_mango_lines() {
   local count
   count="$(grep -Ec "$pat" "$file" || true)"
   (( count > 1 )) || return 1
-  local tmp
-  tmp="$(mktemp "${file}.XXXXXX")"
-  awk -v pat="$pat" '$0 ~ pat { if (seen++) next } { print }' "$file" >"$tmp"
-  mv -f "$tmp" "$file"
+  tmp_mango="$(mktemp "${file}.XXXXXX")"
+  awk -v pat="$pat" '$0 ~ pat { if (seen++) next } { print }' "$file" >"$tmp_mango"
+  mv -f "$tmp_mango" "$file"
+  tmp_mango=""
   return 0
 }
 
@@ -1488,9 +1498,10 @@ elif ! grep -Eq '^[[:space:]]*exec_once[[:space:]]*=.*abricos' "$mango_abricos" 
 else
   abricos_updated=0
   if grep -Eq '^[[:space:]]*exec_once[[:space:]]*=[[:space:]]*abricos([[:space:]]|$)' "$mango_abricos"; then
-    tmp_ma="$(mktemp "${mango_abricos}.XXXXXX")"
-    sed -E 's/^([[:space:]]*exec_once[[:space:]]*=[[:space:]]*)abricos([[:space:]]|$)/\1abricos-mango\2/' "$mango_abricos" >"$tmp_ma"
-    mv -f "$tmp_ma" "$mango_abricos"
+    tmp_mango="$(mktemp "${mango_abricos}.XXXXXX")"
+    sed -E 's/^([[:space:]]*exec_once[[:space:]]*=[[:space:]]*)abricos([[:space:]]|$)/\1abricos-mango\2/' "$mango_abricos" >"$tmp_mango"
+    mv -f "$tmp_mango" "$mango_abricos"
+    tmp_mango=""
     mango_changed=1; abricos_updated=1
   fi
   if dedup_mango_lines "$mango_abricos" '^[[:space:]]*exec_once[[:space:]]*=[[:space:]]*abricos-mango([[:space:]]|$)'; then
@@ -1765,10 +1776,10 @@ is_mango_session() {
   if [[ -n "${WAYFIRE_SOCKET:-}" || "$desktop_lower" == *wayfire* ]]; then
     return 1
   fi
-  if command -v pgrep >/dev/null 2>&1 && pgrep -u "$(id -u)" -x wayfire >/dev/null 2>&1; then
-    return 1
+  if command -v pgrep >/dev/null 2>&1 && pgrep -u "$(id -u)" -x mango >/dev/null 2>&1; then
+    return 0
   fi
-  return 0
+  return 1
 }
 
 if is_mango_session; then
@@ -1800,7 +1811,7 @@ if is_mango_session; then
                 still_up=1; break
               fi
             fi
-          done <"$pid_dir/cmdline"
+          done <"$pid_dir/cmdline" 2>/dev/null || true
           (( still_up )) && break
         done
         (( ! still_up )) && break
@@ -1839,12 +1850,13 @@ printf '    %s%-28s%s %s\n' "$C_CYAN" "abricos-mango greeter-preview" "$C_RESET"
 printf '    %s%-28s%s %s\n' "$C_CYAN" "abricos-mango uninstall"       "$C_RESET" "remove Abricos (MangoWM), hooks & unused shared files"
 printf '    %s%-28s%s %s\n' "$C_CYAN" "abricos-mango export [file]"   "$C_RESET" "export 1 shareable config.json (settings + custom themes)"
 printf '    %s%-28s%s %s\n' "$C_CYAN" "abricos-mango import <file>"   "$C_RESET" "import a shared config.json & live-reload Abricos"
+printf '    %s%-28s%s %s\n' "$C_CYAN" "abricos-mango files"           "$C_RESET" "print key shell, config & greeter paths (also: abricos files)"
 printf '    %s%-28s%s %s\n' "$C_CYAN" "abricos-mango help"            "$C_RESET" "show TUI command, IPC & keybind reference"
 echo
 printf '  %sMangoWM keybinds%s %s(%s)%s:\n' "$C_BOLD" "$C_RESET" "$C_DIM" "$mango_abricos" "$C_RESET"
 printf '    Super (start menu) | Super+Tab (workspaces) | Super+D (launcher) | Super+A (quick settings)\n'
 printf '    Super+Ctrl+V (audio) | Super+V (clipboard) | Super+Escape (settings) | Super+P (power)\n'
-printf '    Super+Shift+S (screenshot) | Ctrl+Shift+1..9 (dock apps)\n'
+printf '    Super+Shift+S (screenshot) | Super+H (notifications) | Ctrl+Shift+1..9 (dock apps)\n'
 echo
 printf '  %sNotes:%s\n' "$C_BOLD" "$C_RESET"
 printf '    %s Stop other bars or notification daemons (mako, dunst, waybar) first.\n' "$SYM_BULLET"

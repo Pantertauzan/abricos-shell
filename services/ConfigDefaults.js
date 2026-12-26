@@ -12,7 +12,7 @@ var values = {
     barMargin: 0,
     islandSpacing: 6,
     sliderThickness: 20,
-    barItemRadius: 10,
+    barItemRadius: 5,
     islandRadius: 12,
     badgeRadius: 12,
     drawerRadius: 22,

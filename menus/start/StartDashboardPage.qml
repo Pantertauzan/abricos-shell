@@ -23,17 +23,19 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
+        Layout.fillHeight: true
         spacing: Theme.menuSpacing
 
         // Left + Center Bento stack
         ColumnLayout {
             Layout.fillWidth: true
+            Layout.fillHeight: true
             Layout.preferredWidth: 7
             spacing: Theme.menuSpacing
 
             RowLayout {
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.round(126 * Theme.fontScale)
+                Layout.preferredHeight: Math.round(148 * Theme.fontScale)
                 spacing: Theme.menuSpacing
 
                 StartWeatherCard {
@@ -52,7 +54,7 @@ ColumnLayout {
 
             RowLayout {
                 Layout.fillWidth: true
-                Layout.preferredHeight: Math.round(212 * Theme.fontScale)
+                Layout.fillHeight: true
                 spacing: Theme.menuSpacing
 
                 StartClockCard {

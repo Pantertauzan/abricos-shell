@@ -12,13 +12,11 @@ ColumnLayout {
     property bool active: true
     readonly property int cardImgH: Math.round(112 * Theme.fontScale)
     readonly property int cardHdrH: Math.round(30 * Theme.fontScale)
-    readonly property int maxPageH: Math.round(460 * Theme.fontScale)
-
     spacing: 0
 
     Flickable {
         Layout.fillWidth: true
-        Layout.preferredHeight: Math.min(body.implicitHeight, root.maxPageH)
+        Layout.fillHeight: true
         contentWidth: width
         contentHeight: body.implicitHeight
         interactive: contentHeight > height

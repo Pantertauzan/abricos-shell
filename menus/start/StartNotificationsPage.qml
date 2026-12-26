@@ -41,5 +41,5 @@ ColumnLayout {
         }
     }
 
-    NotificationHistoryList { groupPos: "bottom" }
+    NotificationHistoryList { groupPos: "bottom"; Layout.fillHeight: true }
 }

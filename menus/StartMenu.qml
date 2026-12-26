@@ -6,7 +6,7 @@ import "start"
 
 // Centered Start Menu attached drawer.
 // Uses the Image-4 top horizontal icon+label tab bar with the exact mirrored legacy tab order:
-//   Dashboard | Wi-Fi | Sound | Bluetooth | Notifications | Display | Theme | Dock   [Power]
+//   Dashboard | Wi-Fi | Sound | Bluetooth | Notifications | Login | Theme | Dock   [Power]
 AttachedDrawer {
     id: root
 
@@ -17,20 +17,26 @@ AttachedDrawer {
         { id: "sound",         label: "Sound",         icon: "speaker" },
         { id: "bluetooth",     label: "Bluetooth",     icon: "bluetooth" },
         { id: "notifications", label: "Notifications", icon: "bell", badgeDot: NotificationService.history.length > 0 },
-        { id: "display",       label: "Display",       icon: "monitor" },
+        { id: "display",       label: "Login",         icon: "lock" },
         { id: "theme",         label: "Theme",         icon: "paintbrush" },
         { id: "dock",          label: "Dock",          icon: "dock" }
     ]
 
-    property string activeTab: PopupService.startTab || "home"
+    property string activeTab: PopupService.startTab === "login" ? "display" : (PopupService.startTab || "home")
     property int _slideDir: 0
-    property bool _morphReady: false
     property bool _holding: false
     property bool _netHolding: false
     property bool _btHolding: false
     property bool _audioHolding: false
     property bool _statsHolding: false
     property bool _mediaHolding: false
+
+    readonly property real _screenAvailPageH: {
+        const scrH = root.barWindow?.screen?.height ?? 1080;
+        const chrome = Theme.barHeight + Math.round(52 * Theme.fontScale) + root.bodyPad * 2 + Math.round(32 * Theme.scale);
+        return Math.max(Math.round(280 * Theme.fontScale), scrH - chrome);
+    }
+    readonly property real fixedPageHeight: Math.min(Math.round(480 * Theme.fontScale), root._screenAvailPageH)
 
     edge: "center"
     panelWidth: Math.round(780 * Theme.fontScale)
@@ -39,12 +45,13 @@ AttachedDrawer {
     bodyPad: Math.round(Theme.menuPadding * 0.9)
 
     function switchTab(tabId) {
-        if (tabId === root.activeTab) return;
+        const nextId = tabId === "login" ? "display" : tabId;
+        if (nextId === root.activeTab) return;
         const fromIdx = root.tabOrder.indexOf(root.activeTab);
-        const toIdx = root.tabOrder.indexOf(tabId);
+        const toIdx = root.tabOrder.indexOf(nextId);
         root._slideDir = (fromIdx >= 0 && toIdx >= 0) ? (toIdx > fromIdx ? 1 : -1) : 0;
-        root.activeTab = tabId;
-        PopupService.startTab = tabId;
+        root.activeTab = nextId;
+        PopupService.startTab = nextId;
     }
 
     function cycleTab(delta) {
@@ -72,7 +79,7 @@ AttachedDrawer {
     function _componentFor(tabId) {
         const map = {
             wifi: netComp, sound: audioComp, bluetooth: btComp, notifications: notifComp,
-            display: displayComp, theme: themeComp, dock: dockComp
+            display: displayComp, login: displayComp, theme: themeComp, dock: dockComp
         };
         return map[tabId] ?? homeComp;
     }
@@ -104,11 +111,11 @@ AttachedDrawer {
         if (on === root._holding) return;
         root._holding = on;
         if (on) {
-            root._slideDir = 0; root._morphReady = false;
-            root.activeTab = root.tabOrder.indexOf(PopupService.startTab) >= 0 ? PopupService.startTab : "home";
+            root._slideDir = 0;
+            const requested = PopupService.startTab === "login" ? "display" : PopupService.startTab;
+            root.activeTab = root.tabOrder.indexOf(requested) >= 0 ? requested : "home";
             SystemInfoService.refresh();
             root._syncTabHolds(true);
-            Qt.callLater(() => { if (root && root.isOpen) root._morphReady = true; });
         } else {
             root._syncTabHolds(false);
             AppService.releaseCache();
@@ -120,8 +127,7 @@ AttachedDrawer {
     onActiveTabChanged: root._syncTabHolds(root.isOpen)
     onTabRequested: backwards => root.cycleTab(backwards ? -1 : 1)
     onVisibleChanged: {
-        if (!visible) root._morphReady = false;
-        else if (root.isOpen && root.activeTab === "home" && pageLoader.item && pageLoader.item.focusSearch)
+        if (visible && root.isOpen && root.activeTab === "home" && pageLoader.item && pageLoader.item.focusSearch)
             Qt.callLater(() => { if (root && pageLoader.item && pageLoader.item.focusSearch) pageLoader.item.focusSearch(); });
     }
     Component.onDestruction: { root._syncTabHolds(false); root._hold(false); }
@@ -144,22 +150,17 @@ AttachedDrawer {
 
     Item {
         id: pageViewport
-        readonly property real targetH: pageLoader.item ? pageLoader.item.implicitHeight : 0
         Layout.fillWidth: true
-        Layout.preferredHeight: implicitHeight
-        implicitHeight: targetH
+        Layout.preferredHeight: root.fixedPageHeight
+        implicitHeight: root.fixedPageHeight
         clip: true
-
-        Behavior on implicitHeight {
-            enabled: root._morphReady && Theme.animEnabled
-            NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing }
-        }
 
         Loader {
             id: pageLoader
             property real slideX: 0
             property real slideY: 0
             width: pageViewport.width
+            height: pageViewport.height
             active: true
             sourceComponent: root._componentFor(root.activeTab)
             transform: Translate { x: pageLoader.slideX; y: pageLoader.slideY }
@@ -168,8 +169,6 @@ AttachedDrawer {
                     root._playPageEnter();
                     if (root.activeTab !== "home")
                         Qt.callLater(() => { if (root && root.isOpen && root.activeTab !== "home") root.focusPanel(); });
-                    if (!root._morphReady)
-                        Qt.callLater(() => { if (root && root.isOpen) root._morphReady = true; });
                 } else {
                     pageLoader.slideX = 0; pageLoader.slideY = 0; pageLoader.opacity = 1;
                 }

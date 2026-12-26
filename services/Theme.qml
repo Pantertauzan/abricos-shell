@@ -24,11 +24,12 @@ Singleton {
     readonly property int barOuterHeight: barHeight
     readonly property int islandSpacing: Math.round(Math.max(0, o.islandSpacing) * scale)
     readonly property int sliderThickness: Math.max(6, Math.min(24, o.sliderThickness))
-    readonly property int islandPadding: Math.max(2, Math.round(barHeight * 0.12))
+    readonly property int islandPadding: Math.max(2, Math.round(barHeight * 0.10))
     readonly property int badgeHeight: barHeight - 2 * islandPadding
     readonly property int badgeRadiusMax: 15
     readonly property int _badgeRadiusMaxPx: Math.max(1, Math.round(badgeRadiusMax * scale))
-    readonly property int barItemRadius: Math.max(0, Math.min(Math.round(o.barItemRadius * scale), _badgeRadiusMaxPx, Math.floor(badgeHeight / 2)))
+    readonly property int barItemRadiusMax: Math.max(4, Math.floor(badgeHeight * 0.32))
+    readonly property int barItemRadius: Math.max(0, Math.min(Math.round(o.barItemRadius * scale), barItemRadiusMax))
     readonly property int badgeRadius: Math.max(0, Math.min(Math.round(o.badgeRadius * scale), _badgeRadiusMaxPx))
     readonly property int islandRadius: Math.max(0, Math.min(Math.round(o.islandRadius * scale), 30))
     readonly property int drawerRadius: Math.round(Math.max(8, Math.min(34, o.drawerRadius)) * scale)

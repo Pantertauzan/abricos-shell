@@ -48,7 +48,7 @@ Rectangle {
         };
     }
 
-    implicitWidth: contentRow.implicitWidth + Math.round(20 * Theme.scale)
+    implicitWidth: contentRow.implicitWidth + Math.round(14 * Theme.scale)
     implicitHeight: Theme.badgeHeight
     radius: Theme.barItemRadius
     color: root.active ? Theme.compositeOver(Theme.barPillBg, Qt.alpha(Theme.text, 0.14))

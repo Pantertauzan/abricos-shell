@@ -19,7 +19,7 @@ Item {
         anchors.fill: parent
         anchors.topMargin: 2
         anchors.bottomMargin: 2
-        radius: Math.min(Theme.barItemRadius, Math.round(width / 2))
+        radius: Math.max(0, Math.min(Theme.barItemRadius > 0 ? Math.max(1, Theme.barItemRadius - 1) : 0, Math.floor(Math.max(4, height - 4) * 0.32)))
         color: root.menuOpen ? Qt.alpha(Theme.text, 0.22) : (area.containsMouse ? Qt.alpha(Theme.text, 0.14) : "transparent")
         Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }
     }

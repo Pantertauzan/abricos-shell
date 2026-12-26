@@ -71,19 +71,20 @@ AttachedDrawer {
         onTriggered: root.confirmClear = false
     }
 
-    // ── 1. Header bar (matching StartMenu sections) ─────────────
-    SectionBar {
-        title: "Clipboard"
-        badge: ClipboardService.count + " in RAM · " + ClipboardService.formatBytes(ClipboardService.totalBytes)
-    }
-
     ColumnLayout {
         Layout.fillWidth: true
         spacing: Theme.joinedGap
 
-        // ── 2. Search & Filter Card ─────────────────────────────────
-        MenuCard {
+        // ── 1. Header bar (joined flush to main card) ───────────────
+        SectionBar {
             groupPos: "top"
+            title: "Clipboard"
+            badge: ClipboardService.count + " in RAM · " + ClipboardService.formatBytes(ClipboardService.totalBytes)
+        }
+
+        // ── 2. Unified Search, Filter & History Card ────────────────
+        MenuCard {
+            groupPos: "bottom"
             spacing: Math.round(Theme.menuSpacing * 0.8)
 
             SearchField {
@@ -100,15 +101,11 @@ AttachedDrawer {
                 currentIndex: root.filterIndex
                 onSelected: index => root.filterIndex = index
             }
-        }
 
-        // ── 3. History Card ─────────────────────────────────────────
-        MenuCard {
-            groupPos: "bottom"
-            spacing: Math.round(Theme.menuSpacing * 0.8)
-
-            SectionHeader {
-                text: root.query !== "" ? ("Matches · " + root.items.length) : "History"
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: 1
+                color: Theme.border
             }
 
             ListView {
@@ -138,15 +135,21 @@ AttachedDrawer {
                 }
             }
 
-            StyledText {
+            Item {
                 visible: root.items.length === 0
                 Layout.fillWidth: true
-                horizontalAlignment: Text.AlignHCenter
-                wrapMode: Text.WordWrap
-                dim: true
-                text: !ClipboardService.available ? "wl-clipboard not installed (install wl-clipboard)"
-                    : ClipboardService.count === 0 ? "Clipboard is empty (RAM-only, wipes on reboot)"
-                    : "No matching entries"
+                implicitHeight: Math.round(92 * Theme.fontScale)
+
+                StyledText {
+                    anchors.centerIn: parent
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                    dim: true
+                    text: !ClipboardService.available ? "wl-clipboard not installed (install wl-clipboard)"
+                        : ClipboardService.count === 0 ? "Clipboard is empty (RAM-only, wipes on reboot)"
+                        : "No matching entries"
+                }
             }
 
             MenuButton {

@@ -9,7 +9,7 @@ ColumnLayout {
 
     property bool active: true
     readonly property var shownDevices: root.active && BluetoothService.enabled
-        ? BluetoothService.devices.slice(0, 10) : []
+        ? BluetoothService.devices.slice(0, 30) : []
     readonly property string statusText: !BluetoothService.daemonInstalled
         ? "BlueZ not installed"
         : BluetoothService.blocked ? "Blocked by rfkill"
@@ -68,6 +68,8 @@ ColumnLayout {
 
     MenuCard {
         groupPos: "bottom"
+        Layout.fillHeight: true
+
         RowLayout {
             Layout.fillWidth: true
             SectionHeader { Layout.fillWidth: true; text: "Devices"; showLine: false }
@@ -79,20 +81,12 @@ ColumnLayout {
             }
         }
 
-        StyledText {
-            visible: !BluetoothService.enabled
-            Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
-            text: BluetoothService.blocked ? "Bluetooth is blocked — click Unblock above"
-                : !BluetoothService.available ? "No Bluetooth adapter found"
-                : "Bluetooth is off"
-            dim: true
-        }
-
         ListView {
             id: btList
             visible: root.shownDevices.length > 0
             Layout.fillWidth: true
-            Layout.preferredHeight: Math.min(contentHeight, Math.round(200 * Theme.fontScale))
+            Layout.fillHeight: true
+            Layout.minimumHeight: 0
             clip: true; spacing: Math.round(Theme.menuSpacing * 0.5)
             boundsBehavior: Flickable.StopAtBounds
             model: root.shownDevices
@@ -118,10 +112,23 @@ ColumnLayout {
             }
         }
 
-        StyledText {
-            visible: BluetoothService.enabled && root.shownDevices.length === 0
-            Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter
-            text: BluetoothService.discovering ? "Searching…" : "No devices found"; dim: true
+        Item {
+            visible: !btList.visible
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+
+            StyledText {
+                anchors.centerIn: parent
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+                dim: true
+                text: !BluetoothService.enabled
+                    ? (BluetoothService.blocked ? "Bluetooth is blocked — click Unblock above"
+                       : !BluetoothService.available ? "No Bluetooth adapter found"
+                       : "Bluetooth is off")
+                    : (BluetoothService.discovering ? "Searching…" : "No devices found")
+            }
         }
     }
 }

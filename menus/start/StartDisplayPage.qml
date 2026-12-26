@@ -18,7 +18,6 @@ ColumnLayout {
     readonly property string currentUser: Quickshell.env("USER") || ""
     readonly property string defaultUser: String(ConfigService.options.greeterDefaultUser ?? "").trim()
     readonly property string effectiveUser: defaultUser !== "" ? defaultUser : currentUser
-    readonly property int maxPageH: Math.round(460 * Theme.fontScale)
     readonly property bool selectedConnected: {
         if (root.selectedMonitor === "") return true;
         const list = Quickshell.screens;
@@ -58,11 +57,11 @@ ColumnLayout {
 
     Flickable {
         Layout.fillWidth: true
-        Layout.preferredHeight: Math.min(body.implicitHeight, root.maxPageH)
+        Layout.fillHeight: true
         contentWidth: width
         contentHeight: body.implicitHeight
         interactive: contentHeight > height
-        clip: interactive
+        clip: true
         boundsBehavior: Flickable.StopAtBounds
         onContentHeightChanged: contentY = Math.max(0, Math.min(contentY, Math.max(0, contentHeight - height)))
 

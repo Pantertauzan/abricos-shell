@@ -38,6 +38,7 @@ PanelWindow {
         id: barBg
         anchors.fill: parent
         color: Theme.barBg
+        readonly property bool besideTaskbar: DockService.inBar && DockService.taskbarItems.length > 0
 
         Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durNormal } }
 
@@ -51,6 +52,7 @@ PanelWindow {
 
         // Left: Arch button (Bar Settings) + Workspace dots + System Tray
         RowLayout {
+            id: leftRow
             anchors.left: parent.left
             anchors.leftMargin: Math.round(10 * Theme.scale)
             anchors.verticalCenter: parent.verticalCenter
@@ -61,14 +63,32 @@ PanelWindow {
             TrayStrip { screenName: bar.screenName; barWindow: bar }
         }
 
-        // Center: Active window title / Desktop (Start Menu trigger)
+        // Active window title / Desktop (Start Menu trigger); shifts left of the taskbar when Dock is In Bar.
         WindowTrigger {
+            id: windowTrigger
+            centered: !barBg.besideTaskbar
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.horizontalCenter: barBg.besideTaskbar ? undefined : parent.horizontalCenter
+            anchors.right: barBg.besideTaskbar ? taskbar.left : undefined
+            anchors.rightMargin: barBg.besideTaskbar ? Math.round(10 * Theme.scale) : 0
+            screenName: bar.screenName
+            maxWidthOverride: barBg.besideTaskbar
+                ? Math.max(0, Math.round(taskbar.x - (leftRow.x + leftRow.width + Math.round(22 * Theme.scale))))
+                : Math.max(0, Math.round(barBg.width - 2 * Math.max(leftRow.x + leftRow.width, barBg.width - rightRow.x) - Math.round(24 * Theme.scale)))
+            visible: maxWidthOverride >= Math.round(52 * Theme.scale)
+        }
+
+        // Center: Frameless app taskbar (pinned + running apps) when Dock mode is "bar"
+        TaskbarStrip {
+            id: taskbar
+            visible: DockService.inBar
             anchors.centerIn: parent
             screenName: bar.screenName
         }
 
         // Right: Clock/Date + Windows-style Quick Settings icon cluster
         RowLayout {
+            id: rightRow
             anchors.right: parent.right
             anchors.rightMargin: Math.round(10 * Theme.scale)
             anchors.verticalCenter: parent.verticalCenter

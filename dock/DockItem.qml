@@ -19,12 +19,14 @@ Item {
     implicitWidth: tileSize
     implicitHeight: tileSize
 
-    // Floating tooltip pill above icon
+    // Floating tooltip pill above icon (or below when bar is at bottom and dock sits at top)
     Rectangle {
         visible: area.containsMouse && root.appName !== ""
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.top
-        anchors.bottomMargin: Math.round(14 * Theme.fontScale)
+        anchors.top: Theme.barAtBottom ? parent.bottom : undefined
+        anchors.topMargin: Theme.barAtBottom ? Math.round(14 * Theme.fontScale) : 0
+        anchors.bottom: Theme.barAtBottom ? undefined : parent.top
+        anchors.bottomMargin: Theme.barAtBottom ? 0 : Math.round(14 * Theme.fontScale)
         implicitWidth: tipLbl.implicitWidth + Math.round(14 * Theme.fontScale)
         implicitHeight: Math.round(22 * Theme.fontScale)
         radius: Math.round(implicitHeight / 2)
@@ -46,7 +48,7 @@ Item {
         id: tileBg
         anchors.fill: parent
         scale: area.pressed ? 0.90 : (area.containsMouse ? 1.10 : 1.0)
-        transform: Translate { y: area.containsMouse ? -Math.round(5 * Theme.fontScale) : 0 }
+        transform: Translate { y: area.containsMouse ? (Theme.barAtBottom ? Math.round(5 * Theme.fontScale) : -Math.round(5 * Theme.fontScale)) : 0 }
 
         Behavior on scale { enabled: Theme.animEnabled; NumberAnimation { duration: Theme.durFast; easing.type: Easing.OutBack } }
 
@@ -81,12 +83,14 @@ Item {
         }
     }
 
-    // Running window indicator dot/pill beneath the icon
+    // Running window indicator dot/pill along the outer screen edge of the dock pill
     Rectangle {
         visible: root.runningCount > 0
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: -Math.round(5 * Theme.fontScale)
+        anchors.top: Theme.barAtBottom ? parent.top : undefined
+        anchors.topMargin: Theme.barAtBottom ? -Math.round(5 * Theme.fontScale) : 0
+        anchors.bottom: Theme.barAtBottom ? undefined : parent.bottom
+        anchors.bottomMargin: Theme.barAtBottom ? 0 : -Math.round(5 * Theme.fontScale)
         width: root.isFocused ? Math.round(14 * Theme.fontScale) : Math.round(5 * Theme.fontScale)
         height: Math.round(3 * Theme.fontScale)
         radius: height / 2

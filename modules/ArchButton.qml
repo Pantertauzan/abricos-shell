@@ -10,7 +10,7 @@ Rectangle {
     readonly property string menuId: PopupService.makeId("settings", root.screenName)
     readonly property bool active: PopupService.isOpen(root.menuId)
 
-    implicitWidth: Math.round(Theme.badgeHeight + 10 * Theme.scale)
+    implicitWidth: Math.round(Theme.badgeHeight + 6 * Theme.scale)
     implicitHeight: Theme.badgeHeight
     radius: Theme.barItemRadius
     color: root.active ? Theme.barPillBg : (area.containsMouse ? Qt.alpha(Theme.text, 0.14) : "transparent")

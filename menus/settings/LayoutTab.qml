@@ -3,14 +3,14 @@ import QtQuick.Layouts
 import "../../services"
 import "../../components"
 
-// Compact Layout tab inside BarSettingsMenu template (workspaces, clock format, language, dock mode).
+// Compact Layout tab inside BarSettingsMenu template (workspaces, clock format, language).
 ColumnLayout {
     id: root
-    readonly property var dockIds: ["off", "start", "always"]
     readonly property var clockFormats: ["HH:mm dd/MM/yyyy", "HH:mm", "hh:mm AP", "ddd HH:mm"]
-    spacing: Theme.menuSpacing
+    spacing: Theme.joinedGap
 
     MenuCard {
+        groupPos: "top"
         SectionHeader { text: "Workspaces" }
 
         SliderRow {
@@ -30,6 +30,7 @@ ColumnLayout {
     }
 
     MenuCard {
+        groupPos: "bottom"
         SectionHeader { text: "Clock & Language" }
 
         GridLayout {
@@ -55,16 +56,6 @@ ColumnLayout {
             model: ["English", "Română"]
             currentIndex: ConfigService.options.dateLanguage === "ro" ? 1 : 0
             onSelected: idx => ConfigService.set("dateLanguage", idx === 1 ? "ro" : "en")
-        }
-    }
-
-    MenuCard {
-        SectionHeader { text: "App Dock Mode" }
-
-        TabStrip {
-            model: ["Hidden", "Smart", "Always"]
-            currentIndex: Math.max(0, root.dockIds.indexOf(DockService.mode))
-            onSelected: idx => DockService.setMode(root.dockIds[idx])
         }
     }
 }

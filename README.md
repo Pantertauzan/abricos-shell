@@ -57,12 +57,12 @@ Useful installer flags:
 
 ## CLI Commands
 
-Use `abricos-mango` directly, or `abricos` (dispatches to the active compositor variant):
+Use `abricos-mango` directly, or `abricos` (dispatches to the active compositor variant, e.g. `abricos files`):
 
 - `abricos-mango` / `abricos-mango -d` / `abricos-mango kill` / `abricos-mango log -f`
 - `abricos-mango update` — pull latest from `mango` and reinstall in place
 - `abricos-mango screenshot [region|copy|full|all|window|edit]`
-- `abricos-mango config` / `abricos-mango export [file]` / `abricos-mango import <file>` (excludes pinned `dockApps` by default)
+- `abricos-mango config` / `abricos-mango files` / `abricos-mango export [file]` / `abricos-mango import <file>` (excludes pinned `dockApps` by default)
 - `abricos-mango greeter [--disable]` / `abricos-mango greeter-preview`
 - `abricos-mango uninstall [--keep-config] [--keep-packages] [-y]`
 - `abricos-mango help`

@@ -8,10 +8,19 @@ Rectangle {
 
     property string title: ""
     property string badge: ""
+    // Stacked box grouping: "" (standalone/badgeRadius), "top", "middle", or "bottom".
+    property string groupPos: ""
+    property real barRadius: groupPos !== "" ? Theme.menuRadius : Theme.badgeRadius
+
+    readonly property bool _roundTop: root.groupPos !== "middle" && root.groupPos !== "bottom"
+    readonly property bool _roundBottom: root.groupPos !== "top" && root.groupPos !== "middle"
 
     Layout.fillWidth: true
     implicitHeight: Math.round(30 * Theme.fontScale)
-    radius: Theme.badgeRadius
+    topLeftRadius: root._roundTop ? root.barRadius : 0
+    topRightRadius: root._roundTop ? root.barRadius : 0
+    bottomLeftRadius: root._roundBottom ? root.barRadius : 0
+    bottomRightRadius: root._roundBottom ? root.barRadius : 0
     color: Theme.cardBg
     border.width: Math.max(1, Theme.thinBorderWidth)
     border.color: Theme.cardBorder

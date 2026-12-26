@@ -99,8 +99,10 @@ AttachedDrawer {
             root.audioExpanded = (nextSub === "") && PopupService.quickAudioOpen;
             BrightnessService.refresh();
         } else {
-            if (!PopupService.activeId.startsWith("quickSettings@"))
+            if (!PopupService.activeId.startsWith("quickSettings@")) {
                 PopupService.quickAudioOpen = false;
+                PopupService.quickSubview = "";
+            }
         }
         root._syncHolds();
     }
@@ -112,6 +114,10 @@ AttachedDrawer {
                 root._slideDir = 0;
                 root._subviewMorph = false;
                 root.subview = "";
+            }
+            if (!PopupService.activeId.startsWith("quickSettings@")) {
+                PopupService.quickSubview = "";
+                PopupService.quickAudioOpen = false;
             }
         }
     }

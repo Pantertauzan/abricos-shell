@@ -21,7 +21,7 @@ Rectangle {
 
     property real _wheelAcc: 0
 
-    implicitWidth: row.implicitWidth + Math.round(16 * Theme.scale)
+    implicitWidth: row.implicitWidth + Math.round(14 * Theme.scale)
     implicitHeight: Theme.badgeHeight
     radius: Theme.barItemRadius
     color: root.active ? Theme.compositeOver(Theme.barPillBg, Qt.alpha(Theme.text, 0.14))
@@ -88,7 +88,13 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: PopupService.toggle(root.menuId)
+        onClicked: {
+            if (!root.active) {
+                PopupService.quickSubview = "";
+                PopupService.quickAudioOpen = false;
+            }
+            PopupService.toggle(root.menuId);
+        }
         onWheel: event => {
             root._wheelAcc += event.angleDelta.y;
             const steps = Math.trunc(root._wheelAcc / 120);
