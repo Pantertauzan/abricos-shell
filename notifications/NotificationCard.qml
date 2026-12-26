@@ -3,11 +3,13 @@ import QtQuick.Layouts
 import "../services"
 import "../components"
 
-// Floating notification card: badge-fill header + content card with actions and timeout bar.
+// Attached notification card inside NotificationPopups drawer: badge-fill header + content card with actions and timeout bar.
 Rectangle {
     id: card
 
     property var notification: null
+    property string groupPos: ""
+    property bool soleCard: false
     readonly property int timeout: NotificationService.timeoutMs(card.notification)
     readonly property string iconSource: NotificationService.iconSource(card.notification)
     readonly property bool critical: card.timeout === 0
@@ -15,13 +17,18 @@ Rectangle {
     readonly property color headerFg: card.critical ? Theme.contrastOn(Theme.urgent) : Theme.badgeFg
     readonly property var buttons: Array.from(card.notification?.actions ?? [])
                                        .filter(a => a.identifier !== "default" && a.text !== "")
-    readonly property real innerRadius: Math.max(0, card.radius - card.border.width)
+    readonly property bool _tl: card.groupPos !== "middle" && card.groupPos !== "bottom"
+    readonly property bool _tr: card.groupPos !== "middle" && card.groupPos !== "bottom"
+    readonly property bool _bl: card.groupPos !== "top" && card.groupPos !== "middle"
+    readonly property bool _br: card.groupPos !== "top" && card.groupPos !== "middle"
+    readonly property real innerRadius: Math.max(0, Theme.notifRadius - card.border.width)
     property real remaining: 1
-    property real enterProgress: 0
     property bool _exiting: false
     property bool _closingByUser: false
     property real _remainingMs: 0
     property real _lastTick: 0
+
+    signal closingStarted()
 
     function _resetTimer() {
         exitTimer.stop();
@@ -30,7 +37,6 @@ Rectangle {
         card._remainingMs = card.timeout;
         card._lastTick = Date.now();
         card.remaining = 1;
-        card.enterProgress = 1;
     }
 
     function beginExit(dismissed) {
@@ -38,12 +44,12 @@ Rectangle {
         card._exiting = true;
         card._closingByUser = !!dismissed;
         tickTimer.stop();
-        if (!Theme.animEnabled || Theme.durNormal <= 0) {
-            card._finishExit();
+        if (card.soleCard && Theme.animEnabled && Theme.durDrawerClose > 0) {
+            card.closingStarted();
+            exitTimer.restart();
             return;
         }
-        card.enterProgress = 0;
-        exitTimer.restart();
+        card._finishExit();
     }
 
     function _finishExit() {
@@ -60,19 +66,16 @@ Rectangle {
     }
 
     implicitHeight: Math.max(Theme.notifMinHeight, layout.implicitHeight + card.border.width * 2)
-    radius: Theme.notifRadius
+    topLeftRadius: card._tl ? Theme.notifRadius : 0
+    topRightRadius: card._tr ? Theme.notifRadius : 0
+    bottomLeftRadius: card._bl ? Theme.notifRadius : 0
+    bottomRightRadius: card._br ? Theme.notifRadius : 0
     color: Theme.cardBg
-    border.width: Math.max(1, Theme.borderWidth)
+    border.width: Math.max(1, Theme.thinBorderWidth)
     border.color: card.critical ? Theme.urgent : Theme.cardBorder
-    opacity: enterProgress
-    scale: 0.96 + 0.04 * enterProgress
-    layer.enabled: enterProgress > 0 && enterProgress < 1
-    transform: Translate { y: (1 - card.enterProgress) * -8 }
     Component.onCompleted: card._resetTimer()
     onNotificationChanged: if (card.notification) card._resetTimer()
     onTimeoutChanged: if (!card._exiting) { card._remainingMs = card.timeout; card._lastTick = Date.now(); card.remaining = 1; }
-
-    Behavior on enterProgress { enabled: Theme.animEnabled; NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing } }
 
     HoverHandler { id: cardHover }
 
@@ -96,7 +99,7 @@ Rectangle {
 
     Timer {
         id: exitTimer
-        interval: Math.max(120, Theme.durNormal)
+        interval: Math.max(40, Theme.durDrawerClose)
         onTriggered: card._finishExit()
     }
 
@@ -114,7 +117,8 @@ Rectangle {
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: Math.round(Theme.menuRowHeight * 0.92)
-            topLeftRadius: card.innerRadius; topRightRadius: card.innerRadius
+            topLeftRadius: card._tl ? card.innerRadius : 0
+            topRightRadius: card._tr ? card.innerRadius : 0
             bottomLeftRadius: 0; bottomRightRadius: 0
             color: card.headerFill
 
@@ -238,7 +242,7 @@ Rectangle {
     }
 
     Rectangle {
-        readonly property real inset: Math.max(Math.round(card.radius * 0.75), 2)
+        readonly property real inset: Math.max(Math.round(((card._bl || card._br) ? Theme.notifRadius : 0) * 0.75), 2)
         visible: card.timeout > 0
         anchors {
             left: parent.left; bottom: parent.bottom

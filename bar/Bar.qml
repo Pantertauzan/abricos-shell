@@ -38,7 +38,6 @@ PanelWindow {
         id: barBg
         anchors.fill: parent
         color: Theme.barBg
-        readonly property bool besideTaskbar: DockService.inBar && DockService.taskbarItems.length > 0
 
         Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durNormal } }
 
@@ -63,18 +62,20 @@ PanelWindow {
             TrayStrip { screenName: bar.screenName; barWindow: bar }
         }
 
-        // Active window title / Desktop (Start Menu trigger); shifts left of the taskbar when Dock is In Bar.
+        // Active window title stays permanently on the left next to leftRow, clamped against taskbar/rightRow.
         WindowTrigger {
             id: windowTrigger
-            centered: !barBg.besideTaskbar
+            anchors.left: leftRow.right
+            anchors.leftMargin: Math.round(8 * Theme.scale)
             anchors.verticalCenter: parent.verticalCenter
-            anchors.horizontalCenter: barBg.besideTaskbar ? undefined : parent.horizontalCenter
-            anchors.right: barBg.besideTaskbar ? taskbar.left : undefined
-            anchors.rightMargin: barBg.besideTaskbar ? Math.round(10 * Theme.scale) : 0
             screenName: bar.screenName
-            maxWidthOverride: barBg.besideTaskbar
-                ? Math.max(0, Math.round(taskbar.x - (leftRow.x + leftRow.width + Math.round(22 * Theme.scale))))
-                : Math.max(0, Math.round(barBg.width - 2 * Math.max(leftRow.x + leftRow.width, barBg.width - rightRow.x) - Math.round(24 * Theme.scale)))
+            maxWidthOverride: {
+                const startX = leftRow.x + leftRow.width + Math.round(8 * Theme.scale);
+                const rightLimit = (DockService.inBar && taskbar.width > 0)
+                    ? taskbar.x - Math.round(12 * Theme.scale)
+                    : rightRow.x - Math.round(12 * Theme.scale);
+                return Math.max(0, Math.round(rightLimit - startX));
+            }
             visible: maxWidthOverride >= Math.round(52 * Theme.scale)
         }
 

@@ -65,19 +65,23 @@ ColumnLayout {
                             implicitWidth: Math.round(28 * Theme.fontScale)
                             implicitHeight: Math.round(18 * Theme.fontScale)
                             radius: Math.max(2, Math.round(3 * Theme.fontScale))
+                            clip: true
                             color: posBtn.selected ? Qt.alpha(Theme.badgeFg, 0.16) : Theme.cardBg
                             border.width: 1
                             border.color: posBtn.selected ? Qt.alpha(Theme.badgeFg, 0.55) : Theme.cardBorder
 
                             Rectangle {
-                                width: Math.round(10 * Theme.fontScale)
-                                height: Math.round(4 * Theme.fontScale)
-                                radius: 1
+                                width: Math.round(11 * Theme.fontScale)
+                                height: Math.round(6 * Theme.fontScale)
+                                topLeftRadius: (!posBtn.isTop && !posBtn.isLeft) ? 3 : 0
+                                topRightRadius: (!posBtn.isTop && posBtn.isLeft) ? 3 : 0
+                                bottomLeftRadius: (posBtn.isTop && !posBtn.isLeft) ? 3 : 0
+                                bottomRightRadius: (posBtn.isTop && posBtn.isLeft) ? 3 : 0
                                 anchors.top: posBtn.isTop ? parent.top : undefined
                                 anchors.bottom: posBtn.isTop ? undefined : parent.bottom
                                 anchors.left: posBtn.isLeft ? parent.left : undefined
                                 anchors.right: posBtn.isLeft ? undefined : parent.right
-                                anchors.margins: 2
+                                anchors.margins: 1
                                 color: posBtn.selected ? Theme.badgeFg : Theme.badgeFill
                             }
                         }

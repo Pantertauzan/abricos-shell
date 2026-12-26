@@ -30,6 +30,19 @@ ColumnLayout {
     }
 
     MenuCard {
+        groupPos: "middle"
+        SectionHeader { text: "Active Window" }
+
+        SliderRow {
+            label: "Max Width"
+            from: 80; to: 500; stepSize: 10
+            formatter: v => Math.round(v) + " px"
+            value: Math.max(80, Math.min(500, ConfigService.options.windowTitleMaxWidth))
+            onMoved: v => ConfigService.set("windowTitleMaxWidth", Math.round(v))
+        }
+    }
+
+    MenuCard {
         groupPos: "bottom"
         SectionHeader { text: "Clock & Language" }
 
