@@ -3,10 +3,10 @@ import QtQuick.Layouts
 import "../../services"
 import "../../components"
 
-// Image-4-inspired Bento Grid Dashboard inside Start Menu:
-//   Left/Center (70%): [Weather | System Info] over [Vertical Clock | Calendar | Vertical CPU/RAM/GPU]
-//   Right (30%):       Tall Media player card with circular progress ring & Cava bars
-//   Bottom:            Auto-focused StartSearchBar for instant app search & launch
+// Bento Grid Dashboard inside Start Menu:
+//   Top:    [Time/Date + Weather | System Info]
+//   Main:   [Calendar | Compact Media over SystemMonitorGauges]
+//   Bottom: Auto-focused StartSearchBar for instant app search & launch
 ColumnLayout {
     id: root
 
@@ -23,68 +23,58 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
+        Layout.preferredHeight: Math.round(124 * Theme.fontScale)
+        spacing: Theme.menuSpacing
+
+        StartWeatherCard {
+            active: root.active
+            Layout.fillWidth: true
+            Layout.preferredWidth: 46
+            Layout.fillHeight: true
+        }
+
+        StartSysInfoCard {
+            Layout.fillWidth: true
+            Layout.preferredWidth: 54
+            Layout.fillHeight: true
+        }
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
         Layout.fillHeight: true
         spacing: Theme.menuSpacing
 
-        // Left + Center Bento stack
-        ColumnLayout {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            Layout.preferredWidth: 7
-            spacing: Theme.menuSpacing
-
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.preferredHeight: Math.round(148 * Theme.fontScale)
-                spacing: Theme.menuSpacing
-
-                StartWeatherCard {
-                    active: root.active
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 4
-                    Layout.fillHeight: true
-                }
-
-                StartSysInfoCard {
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 6
-                    Layout.fillHeight: true
-                }
-            }
-
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                spacing: Theme.menuSpacing
-
-                StartClockCard {
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 22
-                    Layout.fillHeight: true
-                }
-
-                StartCalendarCard {
-                    active: root.active
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 56
-                    Layout.fillHeight: true
-                }
-
-                StartVStatsCard {
-                    active: root.active
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 22
-                    Layout.fillHeight: true
-                }
-            }
-        }
-
-        // Right Tall Media card
-        StartMediaCard {
+        StartCalendarCard {
             active: root.active
             Layout.fillWidth: true
-            Layout.preferredWidth: 3
+            Layout.preferredWidth: 36
             Layout.fillHeight: true
+        }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.preferredWidth: 64
+            Layout.fillHeight: true
+            spacing: Theme.menuSpacing
+
+            StartMediaCard {
+                active: root.active
+                Layout.fillWidth: true
+            }
+
+            MenuCard {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                pad: Math.round(Theme.menuPadding * 0.65)
+
+                SystemMonitorGauges {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    active: root.active
+                    compact: true
+                }
+            }
         }
     }
 

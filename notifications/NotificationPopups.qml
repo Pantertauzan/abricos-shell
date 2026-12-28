@@ -27,13 +27,11 @@ PanelWindow {
     readonly property int maxHeight: targetScreen
         ? Math.max(120, targetScreen.height - Theme.barOuterHeight - Math.round(16 * Theme.scale))
         : 900
-    readonly property real drawerHeight: Math.min(
-        win.maxHeight,
-        Math.max(1, stack.implicitHeight + win.bodyPad * 2 + (win.attachedToBar ? 1 : 0))
-    )
     readonly property var _byId: ({})
     property int _rev: 0
     property bool _closingDrawer: false
+    property bool _hasOpened: false
+    property bool _heightAnimReady: false
 
     function _syncModel() {
         const list = win.cards ?? [];
@@ -67,8 +65,9 @@ PanelWindow {
     }
 
     function _rollOpen() {
-        closeAnim.stop();
+        win._hasOpened = true;
         win._closingDrawer = false;
+        closeAnim.stop();
         if (Theme.animEnabled && Theme.durDrawerOpen > 0) {
             if (drawerWrap.openProgress < 1)
                 openAnim.restart();
@@ -92,11 +91,11 @@ PanelWindow {
     Component.onCompleted: {
         _syncModel();
         _rollOpen();
+        Qt.callLater(() => { if (win) win._heightAnimReady = true; });
     }
     onCardsChanged: {
-        const prevCount = cardModel.count;
         _syncModel();
-        if (cardModel.count > 0 && (win._closingDrawer || prevCount === 0))
+        if (cardModel.count > 0 && (!win._hasOpened || win._closingDrawer))
             _rollOpen();
     }
 
@@ -111,7 +110,8 @@ PanelWindow {
     margins.left: 0
     margins.right: 0
     implicitWidth: Math.round(win.drawerWidth + win.earR)
-    implicitHeight: Math.max(1, Math.round(win.drawerHeight))
+    // Keep the Wayland surface height fixed so adding/removing messages never reallocates the buffer or flickers ConcaveCorner.
+    implicitHeight: Math.max(1, Math.round(win.maxHeight))
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     mask: Region { item: bg }
@@ -147,12 +147,21 @@ PanelWindow {
         Item {
             id: drawerWrap
             property real openProgress: 0
+            property real targetHeight: Math.min(
+                win.maxHeight,
+                Math.max(1, stack.implicitHeight + win.bodyPad * 2 + (win.attachedToBar ? 1 : 0))
+            )
 
             width: win.drawerWidth
-            height: win.drawerHeight
+            height: targetHeight
             x: win.atRight ? (stage.width - width) : 0
             y: win.atBottom ? (stage.height - height * openProgress) : (-height * (1 - openProgress))
             opacity: 1
+
+            Behavior on height {
+                enabled: Theme.animEnabled && win._heightAnimReady && drawerWrap.openProgress >= 0.99
+                NumberAnimation { duration: Theme.durFast; easing.type: Theme.easing }
+            }
 
             // Concave fillet ear fusing the notification drawer seamlessly into the bar or screen edge.
             ConcaveCorner {

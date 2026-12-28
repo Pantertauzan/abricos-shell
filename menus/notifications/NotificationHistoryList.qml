@@ -37,125 +37,115 @@ MenuCard {
         delegate: Rectangle {
             id: item
             required property var modelData
-            readonly property color hdrFill: modelData.critical ? Theme.urgent : Theme.badgeFill
-            readonly property color hdrFg: modelData.critical ? Theme.contrastOn(Theme.urgent) : Theme.badgeFg
-            readonly property real innerR: Math.max(0, item.radius - item.border.width)
+            readonly property color cardFill: modelData.critical ? Theme.urgent : Theme.badgeFill
+            readonly property color fg: modelData.critical ? Theme.contrastOn(Theme.urgent) : Theme.badgeFg
+            readonly property real pad: Math.round(Theme.menuPadding * 0.65)
+            readonly property string titleText: item.modelData.summary || item.modelData.appName || "Notification"
+            readonly property string bodyText: {
+                const rawBody = NotificationService.formatBody(item.modelData.body);
+                if (rawBody !== "")
+                    return rawBody;
+                const app = String(item.modelData.appName ?? "");
+                const sum = String(item.modelData.summary ?? "");
+                return (app !== "" && sum !== "" && app !== sum) ? NotificationService.formatBody(app) : "";
+            }
 
             width: ListView.view ? ListView.view.width : 0
-            implicitHeight: itemCol.implicitHeight + item.border.width * 2
+            implicitHeight: itemRow.implicitHeight + item.pad * 2
             radius: Theme.badgeRadius
-            color: Theme.cardBg
+            color: item.cardFill
             border.width: Math.max(1, Theme.thinBorderWidth)
-            border.color: Theme.cardBorder
+            border.color: Qt.alpha(item.fg, 0.22)
 
-            ColumnLayout {
-                id: itemCol
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.margins: item.border.width
-                spacing: 0
+            RowLayout {
+                id: itemRow
+                anchors.fill: parent
+                anchors.margins: item.pad
+                spacing: Math.round(Theme.menuSpacing * 0.75)
 
                 Rectangle {
+                    id: histIconBox
+                    visible: ConfigService.options.notifShowIcons
+                    Layout.alignment: Qt.AlignVCenter
+                    implicitWidth: Math.round(32 * Theme.fontScale)
+                    implicitHeight: implicitWidth
+                    radius: Math.max(6, Math.round(Theme.badgeRadius * 0.7))
+                    color: Qt.alpha(item.fg, 0.14)
+                    clip: true
+
+                    Image {
+                        id: histImg
+                        anchors.fill: parent
+                        anchors.margins: Math.round(4 * Theme.fontScale)
+                        visible: ConfigService.options.notifShowIcons && item.modelData.iconSource !== "" && status === Image.Ready
+                        source: ConfigService.options.notifShowIcons ? item.modelData.iconSource : ""
+                        sourceSize: Qt.size(histIconBox.implicitWidth * 2, histIconBox.implicitHeight * 2)
+                        fillMode: Image.PreserveAspectFit
+                        asynchronous: true
+                        cache: false
+                    }
+                    ThemedIcon {
+                        anchors.centerIn: parent
+                        visible: !histImg.visible
+                        name: "bell"
+                        size: Math.round(Theme.menuIconSize * 0.9)
+                        color: item.fg
+                    }
+                }
+
+                ColumnLayout {
                     Layout.fillWidth: true
-                    implicitHeight: Math.round(26 * Theme.fontScale)
-                    topLeftRadius: item.innerR; topRightRadius: item.innerR
-                    bottomLeftRadius: 0; bottomRightRadius: 0
-                    color: item.hdrFill
+                    Layout.alignment: Qt.AlignVCenter
+                    spacing: Math.round(2 * Theme.fontScale)
 
                     RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: Math.round(Theme.menuPadding * 0.5)
-                        anchors.rightMargin: Math.round(Theme.menuPadding * 0.3)
-                        spacing: 6
+                        Layout.fillWidth: true
+                        spacing: Math.round(Theme.menuSpacing * 0.5)
 
-                        Item {
-                            id: histIconBox
-                            implicitWidth: Math.round(Theme.menuIconSize * 0.95)
-                            implicitHeight: implicitWidth
-
-                            Image {
-                                id: histImg
-                                anchors.fill: parent
-                                visible: ConfigService.options.notifShowIcons && item.modelData.iconSource !== "" && status === Image.Ready
-                                source: ConfigService.options.notifShowIcons ? item.modelData.iconSource : ""
-                                sourceSize: Qt.size(histIconBox.implicitWidth * 2, histIconBox.implicitHeight * 2)
-                                fillMode: Image.PreserveAspectFit
-                                asynchronous: true; cache: false
-                            }
-                            ThemedIcon {
-                                anchors.centerIn: parent
-                                visible: !histImg.visible
-                                name: "bell"
-                                size: Math.round(Theme.menuIconSize * 0.75)
-                                color: item.hdrFg
-                            }
-                        }
                         StyledText {
                             Layout.fillWidth: true
-                            text: item.modelData.appName
-                            color: item.hdrFg
-                            font.pixelSize: Theme.menuFontSizeSmall
+                            text: item.titleText
+                            color: item.fg
                             font.weight: Font.Bold
                             elide: Text.ElideRight
                         }
                         StyledText {
                             text: item.modelData.timeText
-                            color: Qt.alpha(item.hdrFg, 0.8)
+                            color: Qt.alpha(item.fg, 0.68)
                             font.pixelSize: Theme.menuFontSizeSmall
                         }
-                        Item {
-                            implicitWidth: Math.round(22 * Theme.fontScale)
+                        Rectangle {
+                            implicitWidth: Math.round(Theme.menuIconSize * 1.05)
                             implicitHeight: implicitWidth
+                            radius: implicitHeight / 2
+                            color: closeMouse.containsMouse ? Qt.alpha(item.fg, 0.16) : "transparent"
 
                             ThemedIcon {
                                 anchors.centerIn: parent
                                 name: "close"
                                 size: Math.round(Theme.menuIconSize * 0.65)
-                                color: item.hdrFg
+                                color: item.fg
                             }
                             MouseArea {
+                                id: closeMouse
                                 anchors.fill: parent
+                                hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: NotificationService.removeHistory(item.modelData.id)
                             }
                         }
                     }
-                }
 
-                Item {
-                    readonly property real bodyPad: Math.round(Theme.menuPadding * 0.55)
-                    Layout.fillWidth: true
-                    implicitHeight: histBodyCol.implicitHeight + bodyPad * 2
-
-                    ColumnLayout {
-                        id: histBodyCol
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.top: parent.top
-                        anchors.margins: parent.bodyPad
-                        spacing: 2
-
-                        StyledText {
-                            Layout.fillWidth: true
-                            visible: text !== ""
-                            text: item.modelData.summary
-                            font.weight: Font.Bold
-                            wrapMode: Text.WordWrap
-                            maximumLineCount: 2
-                            elide: Text.ElideRight
-                        }
-                        StyledText {
-                            Layout.fillWidth: true
-                            visible: item.modelData.body !== ""
-                            text: NotificationService.formatBody(item.modelData.body)
-                            textFormat: Text.StyledText
-                            dim: true
-                            wrapMode: Text.WordWrap
-                            maximumLineCount: 3
-                            elide: Text.ElideRight
-                            font.pixelSize: Theme.menuFontSizeSmall
-                        }
+                    StyledText {
+                        Layout.fillWidth: true
+                        visible: text !== ""
+                        text: item.bodyText
+                        textFormat: Text.StyledText
+                        color: Qt.alpha(item.fg, 0.86)
+                        wrapMode: Text.WordWrap
+                        maximumLineCount: 3
+                        elide: Text.ElideRight
+                        font.pixelSize: Theme.menuFontSizeSmall
                     }
                 }
             }

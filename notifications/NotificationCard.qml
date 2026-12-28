@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import "../services"
 import "../components"
 
-// Attached notification card inside NotificationPopups drawer: badge-fill header + content card with actions and timeout bar.
+// Attached notification card inside NotificationPopups drawer: single solid-color card with rounded icon, title/body, actions, and timeout bar.
 Rectangle {
     id: card
 
@@ -13,15 +13,24 @@ Rectangle {
     readonly property int timeout: NotificationService.timeoutMs(card.notification)
     readonly property string iconSource: NotificationService.iconSource(card.notification)
     readonly property bool critical: card.timeout === 0
-    readonly property color headerFill: card.critical ? Theme.urgent : Theme.badgeFill
-    readonly property color headerFg: card.critical ? Theme.contrastOn(Theme.urgent) : Theme.badgeFg
+    readonly property color cardFill: card.critical ? Theme.urgent : Theme.badgeFill
+    readonly property color fg: card.critical ? Theme.contrastOn(Theme.urgent) : Theme.badgeFg
+    readonly property real pad: Math.round(Theme.menuPadding * 0.75)
+    readonly property string titleText: card.notification?.summary || card.notification?.appName || "Notification"
+    readonly property string bodyText: {
+        const rawBody = NotificationService.formatBody(card.notification?.body);
+        if (rawBody !== "")
+            return rawBody;
+        const app = String(card.notification?.appName ?? "");
+        const sum = String(card.notification?.summary ?? "");
+        return (app !== "" && sum !== "" && app !== sum) ? NotificationService.formatBody(app) : "";
+    }
     readonly property var buttons: Array.from(card.notification?.actions ?? [])
                                        .filter(a => a.identifier !== "default" && a.text !== "")
     readonly property bool _tl: card.groupPos !== "middle" && card.groupPos !== "bottom"
     readonly property bool _tr: card.groupPos !== "middle" && card.groupPos !== "bottom"
     readonly property bool _bl: card.groupPos !== "top" && card.groupPos !== "middle"
     readonly property bool _br: card.groupPos !== "top" && card.groupPos !== "middle"
-    readonly property real innerRadius: Math.max(0, Theme.notifRadius - card.border.width)
     property real remaining: 1
     property bool _exiting: false
     property bool _closingByUser: false
@@ -65,14 +74,14 @@ Rectangle {
         else card.beginExit(true);
     }
 
-    implicitHeight: Math.max(Theme.notifMinHeight, layout.implicitHeight + card.border.width * 2)
+    implicitHeight: Math.max(Theme.notifMinHeight, layout.implicitHeight + card.pad * 2)
     topLeftRadius: card._tl ? Theme.notifRadius : 0
     topRightRadius: card._tr ? Theme.notifRadius : 0
     bottomLeftRadius: card._bl ? Theme.notifRadius : 0
     bottomRightRadius: card._br ? Theme.notifRadius : 0
-    color: Theme.cardBg
+    color: card.cardFill
     border.width: Math.max(1, Theme.thinBorderWidth)
-    border.color: card.critical ? Theme.urgent : Theme.cardBorder
+    border.color: Qt.alpha(card.fg, 0.22)
     Component.onCompleted: card._resetTimer()
     onNotificationChanged: if (card.notification) card._resetTimer()
     onTimeoutChanged: if (!card._exiting) { card._remainingMs = card.timeout; card._lastTick = Date.now(); card.remaining = 1; }
@@ -108,132 +117,128 @@ Rectangle {
         onClicked: card.defaultAction()
     }
 
-    ColumnLayout {
+    RowLayout {
         id: layout
         anchors.fill: parent
-        anchors.margins: card.border.width
-        spacing: 0
+        anchors.margins: card.pad
+        spacing: Math.round(Theme.menuSpacing * 0.85)
 
         Rectangle {
+            id: iconBox
+            visible: ConfigService.options.notifShowIcons
+            Layout.alignment: Qt.AlignVCenter
+            implicitWidth: Math.round(36 * Theme.fontScale)
+            implicitHeight: implicitWidth
+            radius: Math.max(6, Math.round(Theme.badgeRadius * 0.7))
+            color: Qt.alpha(card.fg, 0.14)
+            clip: true
+
+            Image {
+                id: appImg
+                anchors.fill: parent
+                anchors.margins: Math.round(4 * Theme.fontScale)
+                visible: ConfigService.options.notifShowIcons && card.iconSource !== "" && status === Image.Ready
+                source: ConfigService.options.notifShowIcons ? card.iconSource : ""
+                sourceSize: Qt.size(iconBox.implicitWidth * 2, iconBox.implicitHeight * 2)
+                fillMode: Image.PreserveAspectFit
+                asynchronous: true
+                cache: false
+            }
+            ThemedIcon {
+                anchors.centerIn: parent
+                visible: !appImg.visible
+                name: "bell"
+                size: Math.round(Theme.menuIconSize * 1.05)
+                color: card.fg
+            }
+        }
+
+        ColumnLayout {
             Layout.fillWidth: true
-            implicitHeight: Math.round(Theme.menuRowHeight * 0.92)
-            topLeftRadius: card._tl ? card.innerRadius : 0
-            topRightRadius: card._tr ? card.innerRadius : 0
-            bottomLeftRadius: 0; bottomRightRadius: 0
-            color: card.headerFill
+            Layout.alignment: Qt.AlignVCenter
+            spacing: Math.round(3 * Theme.fontScale)
 
             RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: Math.round(Theme.menuPadding * 0.65)
-                anchors.rightMargin: Math.round(Theme.menuPadding * 0.5)
-                spacing: Math.round(Theme.menuSpacing * 0.6)
-
-                Item {
-                    id: iconBox
-                    implicitWidth: Math.round(Theme.menuIconSize * 1.15)
-                    implicitHeight: implicitWidth
-
-                    Image {
-                        id: appImg
-                        anchors.fill: parent
-                        visible: ConfigService.options.notifShowIcons && card.iconSource !== "" && status === Image.Ready
-                        source: ConfigService.options.notifShowIcons ? card.iconSource : ""
-                        sourceSize: Qt.size(iconBox.implicitWidth * 2, iconBox.implicitHeight * 2)
-                        fillMode: Image.PreserveAspectFit
-                        asynchronous: true; cache: false
-                    }
-                    ThemedIcon {
-                        anchors.centerIn: parent
-                        visible: !appImg.visible
-                        name: "bell"; size: Math.round(Theme.menuIconSize * 0.85); color: card.headerFg
-                    }
-                }
+                Layout.fillWidth: true
+                spacing: Math.round(Theme.menuSpacing * 0.5)
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: card.notification?.appName || "Notification"
-                    color: card.headerFg
-                    elide: Text.ElideRight
+                    text: card.titleText
+                    color: card.fg
                     font.weight: Font.Bold
+                    elide: Text.ElideRight
+                }
+
+                StyledText {
+                    text: "now"
+                    color: Qt.alpha(card.fg, 0.68)
+                    font.pixelSize: Theme.menuFontSizeSmall
                 }
 
                 Rectangle {
                     implicitWidth: Math.round(Theme.menuIconSize * 1.1)
                     implicitHeight: implicitWidth
                     radius: implicitHeight / 2
-                    color: closeMouse.containsMouse ? Qt.alpha(card.headerFg, 0.18) : "transparent"
+                    color: closeMouse.containsMouse ? Qt.alpha(card.fg, 0.16) : "transparent"
 
                     ThemedIcon {
                         anchors.centerIn: parent
-                        name: "close"; size: Math.round(Theme.menuIconSize * 0.68); color: card.headerFg
+                        name: "close"
+                        size: Math.round(Theme.menuIconSize * 0.68)
+                        color: card.fg
                     }
                     MouseArea {
                         id: closeMouse
                         anchors.fill: parent
-                        hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
                         onClicked: card.beginExit(true)
                     }
                 }
             }
-        }
 
-        Item {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            implicitHeight: Math.max(Math.round(34 * Theme.fontScale), bodyCol.implicitHeight + Math.round(Theme.menuPadding * 1.25))
+            StyledText {
+                Layout.fillWidth: true
+                visible: text !== ""
+                text: card.bodyText
+                textFormat: Text.StyledText
+                color: Qt.alpha(card.fg, 0.86)
+                wrapMode: Text.WordWrap
+                maximumLineCount: 4
+                elide: Text.ElideRight
+                font.pixelSize: Theme.menuFontSizeSmall
+            }
 
-            ColumnLayout {
-                id: bodyCol
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.leftMargin: Math.round(Theme.menuPadding * 0.75)
-                anchors.rightMargin: Math.round(Theme.menuPadding * 0.75)
-                anchors.topMargin: Math.round(Theme.menuPadding * 0.55)
-                spacing: 4
+            Flow {
+                Layout.fillWidth: true
+                Layout.topMargin: Math.round(4 * Theme.fontScale)
+                visible: card.buttons.length > 0
+                spacing: Math.round(6 * Theme.fontScale)
 
-                StyledText {
-                    Layout.fillWidth: true
-                    visible: text !== ""
-                    text: card.notification?.summary ?? ""
-                    font.weight: Font.Bold
-                    wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
-                }
-                StyledText {
-                    Layout.fillWidth: true
-                    visible: text !== ""
-                    text: NotificationService.formatBody(card.notification?.body)
-                    textFormat: Text.StyledText; dim: true
-                    wrapMode: Text.WordWrap; maximumLineCount: 5; elide: Text.ElideRight
-                    font.pixelSize: Theme.menuFontSizeSmall
-                }
-                Flow {
-                    Layout.fillWidth: true
-                    Layout.topMargin: 4
-                    visible: card.buttons.length > 0
-                    spacing: 6
+                Repeater {
+                    model: card.buttons
+                    delegate: Rectangle {
+                        required property var modelData
+                        implicitWidth: label.implicitWidth + Theme.menuPadding
+                        implicitHeight: Math.round(Theme.menuRowHeight * 0.78)
+                        radius: Theme.badgeRadius
+                        color: actionMouse.containsMouse ? Qt.alpha(card.fg, 0.28) : Qt.alpha(card.fg, 0.16)
 
-                    Repeater {
-                        model: card.buttons
-                        delegate: Rectangle {
-                            required property var modelData
-                            implicitWidth: label.implicitWidth + Theme.menuPadding
-                            implicitHeight: Math.round(Theme.menuRowHeight * 0.8)
-                            radius: Theme.badgeRadius
-                            color: actionMouse.containsMouse ? Theme.badgeHover : Theme.badgeFill
-
-                            StyledText {
-                                id: label
-                                anchors.centerIn: parent
-                                text: modelData.text; color: Theme.badgeFg
-                                font.weight: Font.Bold; font.pixelSize: Theme.menuFontSizeSmall
-                            }
-                            MouseArea {
-                                id: actionMouse
-                                anchors.fill: parent
-                                hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                                onClicked: modelData.invoke()
-                            }
+                        StyledText {
+                            id: label
+                            anchors.centerIn: parent
+                            text: modelData.text
+                            color: card.fg
+                            font.weight: Font.Bold
+                            font.pixelSize: Theme.menuFontSizeSmall
+                        }
+                        MouseArea {
+                            id: actionMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: modelData.invoke()
                         }
                     }
                 }
@@ -245,11 +250,14 @@ Rectangle {
         readonly property real inset: Math.max(Math.round(((card._bl || card._br) ? Theme.notifRadius : 0) * 0.75), 2)
         visible: card.timeout > 0
         anchors {
-            left: parent.left; bottom: parent.bottom
-            leftMargin: inset; bottomMargin: 2
+            left: parent.left
+            bottom: parent.bottom
+            leftMargin: inset
+            bottomMargin: 2
         }
         width: Math.max(0, (parent.width - inset * 2) * card.remaining)
-        height: 2; radius: 1
-        color: card.headerFill; opacity: 0.75
+        height: 2
+        radius: 1
+        color: Qt.alpha(card.fg, 0.42)
     }
 }

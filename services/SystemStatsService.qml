@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// CPU / RAM usage & CPU temp from /proc and sysfs (FileView), NVIDIA GPU from `nvidia-smi`.
+// CPU / RAM usage & CPU temp from /proc and sysfs (FileView), root disk from `df`, NVIDIA GPU from `nvidia-smi`.
 Singleton {
     id: root
 
@@ -14,6 +14,9 @@ Singleton {
     readonly property real ram: _memTotal > 0 ? Math.max(0, Math.min(100, (_memTotal - _memAvail) / _memTotal * 100)) : 0
     readonly property real ramUsedGiB: Math.max(0, (_memTotal - _memAvail) / 1048576)
     readonly property real ramTotalGiB: Math.max(0, _memTotal / 1048576)
+    readonly property real diskUsedGiB: _diskUsedGiB
+    readonly property real diskTotalGiB: _diskTotalGiB
+    readonly property real disk: _diskTotalGiB > 0 ? Math.max(0, Math.min(100, _diskUsedGiB / _diskTotalGiB * 100)) : 0
     readonly property bool gpuAvailable: !_gpuMissing
     readonly property bool gpuSleeping: _gpuSleeping
     readonly property real gpu: _gpuSleeping ? 0 : _gpuUtil
@@ -33,6 +36,9 @@ Singleton {
     property real _prevIdle: 0
     property real _memTotal: 0
     property real _memAvail: 0
+    property real _diskUsedGiB: 0
+    property real _diskTotalGiB: 0
+    property real _lastDiskAt: 0
     property real _gpuUtil: 0
     property int _gpuMemUsed: 0
     property int _gpuMemTotal: 0
@@ -43,15 +49,18 @@ Singleton {
     property int _gpuFails: 0
     property int _cpuUsers: 0
     property int _ramUsers: 0
+    property int _diskUsers: 0
     property int _gpuUsers: 0
 
     function acquire(kind) {
         const needCpu = (kind === "cpu" || kind === "all") && root._cpuUsers === 0;
         const needRam = (kind === "ram" || kind === "all") && root._ramUsers === 0;
+        const needDisk = (kind === "disk" || kind === "all") && root._diskUsers === 0;
         const needGpu = (kind === "gpu" || kind === "all") && root._gpuUsers === 0;
         root._count(kind, 1);
         if (needCpu) root._tick("cpu");
         if (needRam) root._tick("ram");
+        if (needDisk) root._tick("disk");
         if (needGpu) root._tick("gpu");
     }
 
@@ -63,6 +72,7 @@ Singleton {
     function _count(kind, d) {
         if (kind === "cpu" || kind === "all") root._cpuUsers = Math.max(0, root._cpuUsers + d);
         if (kind === "ram" || kind === "all") root._ramUsers = Math.max(0, root._ramUsers + d);
+        if (kind === "disk" || kind === "all") root._diskUsers = Math.max(0, root._diskUsers + d);
         if (kind === "gpu" || kind === "all") root._gpuUsers = Math.max(0, root._gpuUsers + d);
     }
 
@@ -79,6 +89,10 @@ Singleton {
         }
         if (root._ramUsers > 0 && (all || kind === "ram"))
             memFile.reload();
+        if (root._diskUsers > 0 && (all || kind === "disk") && !diskProc.running
+            && (Date.now() - root._lastDiskAt >= 30000 || root._diskTotalGiB <= 0)) {
+            diskProc.running = true;
+        }
         if (root._gpuUsers > 0 && (all || kind === "gpu") && !root._gpuMissing) {
             if (gpuProc.running) {
                 gpuProc.signal(9);
@@ -121,6 +135,19 @@ Singleton {
         const tot = Number((/^MemTotal:\s+(\d+)/m.exec(s) ?? [0, 0])[1]);
         const avail = Number((/^MemAvailable:\s+(\d+)/m.exec(s) ?? [0, 0])[1]);
         if (tot > 0) { root._memTotal = tot; root._memAvail = Math.max(0, Math.min(tot, avail)); }
+    }
+
+    function _parseDisk(text) {
+        const lines = String(text ?? "").trim().split(/\r?\n/).filter(l => l.trim() !== "");
+        if (lines.length < 2) return;
+        const tokens = lines.slice(1).join(" ").trim().split(/\s+/);
+        if (tokens.length < 4) return;
+        const sizeBytes = Number(tokens[1]);
+        const usedBytes = Number(tokens[2]);
+        if (!isFinite(sizeBytes) || sizeBytes <= 0 || !isFinite(usedBytes) || usedBytes < 0) return;
+        root._diskTotalGiB = sizeBytes / 1073741824;
+        root._diskUsedGiB = Math.max(0, Math.min(root._diskTotalGiB, usedBytes / 1073741824));
+        root._lastDiskAt = Date.now();
     }
 
     function _parseGpu(text) {
@@ -185,9 +212,16 @@ Singleton {
         onExited: exitCode => { if (exitCode !== 0) root._noteGpuFail(exitCode === 127); }
     }
 
+    Process {
+        id: diskProc
+        command: ["df", "-B1", "/"]
+        environment: ({ LC_ALL: "C" })
+        stdout: StdioCollector { onStreamFinished: root._parseDisk(this.text) }
+    }
+
     Timer {
         interval: root.interval; repeat: true
-        running: root._cpuUsers > 0 || root._ramUsers > 0 || (root._gpuUsers > 0 && !root._gpuMissing)
+        running: root._cpuUsers > 0 || root._ramUsers > 0 || root._diskUsers > 0 || (root._gpuUsers > 0 && !root._gpuMissing)
         onTriggered: root._tick()
     }
 }
