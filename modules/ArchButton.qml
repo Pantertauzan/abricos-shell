@@ -13,7 +13,7 @@ Rectangle {
     implicitWidth: Math.round(Theme.badgeHeight + 6 * Theme.scale)
     implicitHeight: Theme.badgeHeight
     radius: Theme.barItemRadius
-    color: root.active ? Theme.barPillBg : (area.containsMouse ? Qt.alpha(Theme.text, 0.14) : "transparent")
+    color: root.active ? Qt.alpha(Theme.text, 0.16) : (area.containsMouse ? Qt.alpha(Theme.text, 0.12) : "transparent")
     scale: area.pressed ? 0.92 : 1.0
 
     Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }

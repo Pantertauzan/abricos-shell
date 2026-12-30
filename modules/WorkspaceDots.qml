@@ -51,9 +51,8 @@ Rectangle {
     implicitWidth: dotRow.implicitWidth + hPad * 2
     implicitHeight: Theme.badgeHeight
     radius: Theme.barItemRadius
-    color: Theme.barPillBg
-    border.width: 1
-    border.color: Theme.border
+    color: "transparent"
+    border.width: 0
 
     onActiveIndexChanged: {
         if (root.activeIndex < 0) { ballAnim.stop(); return; }

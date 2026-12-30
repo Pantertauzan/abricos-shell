@@ -21,14 +21,13 @@ Rectangle {
 
     property real _wheelAcc: 0
 
-    implicitWidth: row.implicitWidth + Math.round(14 * Theme.scale)
+    implicitWidth: row.implicitWidth + Math.round(10 * Theme.scale)
     implicitHeight: Theme.badgeHeight
     radius: Theme.barItemRadius
-    color: root.active ? Theme.compositeOver(Theme.barPillBg, Qt.alpha(Theme.text, 0.14))
-         : area.containsMouse ? Theme.barPillHoverBg
-         : Theme.barPillBg
-    border.width: 1
-    border.color: Theme.border
+    color: root.active ? Qt.alpha(Theme.text, 0.16)
+         : area.containsMouse ? Qt.alpha(Theme.text, 0.12)
+         : "transparent"
+    border.width: 0
 
     Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }
 

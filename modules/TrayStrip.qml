@@ -17,9 +17,8 @@ Rectangle {
     implicitWidth: trayRow.implicitWidth + Math.round(8 * Theme.scale)
     implicitHeight: Theme.badgeHeight
     radius: Theme.barItemRadius
-    color: Theme.barPillBg
-    border.width: 1
-    border.color: Theme.border
+    color: "transparent"
+    border.width: 0
 
     function toggleItemMenu(item) {
         if (!item || !item.hasMenu || !item.menu) return;

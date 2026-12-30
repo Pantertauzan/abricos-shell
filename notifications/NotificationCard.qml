@@ -11,7 +11,10 @@ Rectangle {
     property string groupPos: ""
     property bool soleCard: false
     readonly property int timeout: NotificationService.timeoutMs(card.notification)
-    readonly property string iconSource: NotificationService.iconSource(card.notification)
+    readonly property string iconSource: NotificationService.iconSource(card.notification, true)
+    readonly property string fallbackIconSource: NotificationService.appIconSource(card.notification)
+    readonly property bool hasDistinctAppBadge: card.iconSource !== "" && card.fallbackIconSource !== ""
+                                             && card.iconSource !== card.fallbackIconSource
     readonly property bool critical: card.timeout === 0
     readonly property color cardFill: card.critical ? Theme.urgent : Theme.badgeFill
     readonly property color fg: card.critical ? Theme.contrastOn(Theme.urgent) : Theme.badgeFg
@@ -69,9 +72,8 @@ Rectangle {
     }
 
     function defaultAction() {
-        const def = Array.from(card.notification?.actions ?? []).find(a => a.identifier === "default");
-        if (def) def.invoke();
-        else card.beginExit(true);
+        NotificationService.openNotificationApp(card.notification);
+        card.beginExit(true);
     }
 
     implicitHeight: Math.max(Theme.notifMinHeight, layout.implicitHeight + card.pad * 2)
@@ -123,33 +125,78 @@ Rectangle {
         anchors.margins: card.pad
         spacing: Math.round(Theme.menuSpacing * 0.85)
 
-        Rectangle {
-            id: iconBox
+        Item {
+            id: iconSlot
             visible: ConfigService.options.notifShowIcons
             Layout.alignment: Qt.AlignVCenter
             implicitWidth: Math.round(36 * Theme.fontScale)
             implicitHeight: implicitWidth
-            radius: Math.max(6, Math.round(Theme.badgeRadius * 0.7))
-            color: Qt.alpha(card.fg, 0.14)
-            clip: true
 
-            Image {
-                id: appImg
+            Rectangle {
+                id: iconBox
                 anchors.fill: parent
-                anchors.margins: Math.round(4 * Theme.fontScale)
-                visible: ConfigService.options.notifShowIcons && card.iconSource !== "" && status === Image.Ready
-                source: ConfigService.options.notifShowIcons ? card.iconSource : ""
-                sourceSize: Qt.size(iconBox.implicitWidth * 2, iconBox.implicitHeight * 2)
-                fillMode: Image.PreserveAspectFit
-                asynchronous: true
-                cache: false
+                radius: Math.max(6, Math.round(Theme.badgeRadius * 0.7))
+                color: Qt.alpha(card.fg, 0.14)
+                clip: true
+
+                Image {
+                    id: appImg
+                    anchors.fill: parent
+                    anchors.margins: Math.round(3 * Theme.fontScale)
+                    visible: ConfigService.options.notifShowIcons && card.iconSource !== "" && status === Image.Ready
+                    source: ConfigService.options.notifShowIcons ? card.iconSource : ""
+                    sourceSize: Qt.size(iconSlot.implicitWidth * 2, iconSlot.implicitHeight * 2)
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
+                    asynchronous: true
+                    cache: false
+                }
+                Image {
+                    id: fallbackImg
+                    anchors.fill: parent
+                    anchors.margins: Math.round(3 * Theme.fontScale)
+                    visible: !appImg.visible && ConfigService.options.notifShowIcons
+                             && card.fallbackIconSource !== "" && status === Image.Ready
+                    source: (!appImg.visible && ConfigService.options.notifShowIcons
+                             && card.fallbackIconSource !== card.iconSource) ? card.fallbackIconSource : ""
+                    sourceSize: Qt.size(iconSlot.implicitWidth * 2, iconSlot.implicitHeight * 2)
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
+                    asynchronous: true
+                }
+                ThemedIcon {
+                    anchors.centerIn: parent
+                    visible: !appImg.visible && !fallbackImg.visible
+                    name: "bell"
+                    size: Math.round(Theme.menuIconSize * 1.05)
+                    color: card.fg
+                }
             }
-            ThemedIcon {
-                anchors.centerIn: parent
-                visible: !appImg.visible
-                name: "bell"
-                size: Math.round(Theme.menuIconSize * 1.05)
-                color: card.fg
+
+            // Small corner app icon badge when the primary image is a message avatar/thumbnail.
+            Rectangle {
+                visible: appImg.visible && card.hasDistinctAppBadge && badgeImg.status === Image.Ready
+                width: Math.round(16 * Theme.fontScale)
+                height: width
+                radius: Math.round(width * 0.35)
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.rightMargin: -Math.round(3 * Theme.fontScale)
+                anchors.bottomMargin: -Math.round(3 * Theme.fontScale)
+                color: card.cardFill
+                border.width: 1
+                border.color: Qt.alpha(card.fg, 0.25)
+
+                Image {
+                    id: badgeImg
+                    anchors.fill: parent
+                    anchors.margins: 2
+                    source: (ConfigService.options.notifShowIcons && card.hasDistinctAppBadge) ? card.fallbackIconSource : ""
+                    sourceSize: Qt.size(32, 32)
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
+                    asynchronous: true
+                }
             }
         }
 

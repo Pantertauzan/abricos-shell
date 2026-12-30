@@ -50,12 +50,25 @@ MenuCard {
                 return (app !== "" && sum !== "" && app !== sum) ? NotificationService.formatBody(app) : "";
             }
 
+            readonly property string resolvedIcon: item.modelData.iconSource || NotificationService.appIconSource(item.modelData)
+
             width: ListView.view ? ListView.view.width : 0
             implicitHeight: itemRow.implicitHeight + item.pad * 2
             radius: Theme.badgeRadius
-            color: item.cardFill
+            color: rowMouse.containsMouse ? Qt.lighter(item.cardFill, 1.06) : item.cardFill
             border.width: Math.max(1, Theme.thinBorderWidth)
             border.color: Qt.alpha(item.fg, 0.22)
+
+            MouseArea {
+                id: rowMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    NotificationService.openNotificationApp(item.modelData);
+                    PopupService.close();
+                }
+            }
 
             RowLayout {
                 id: itemRow
@@ -76,13 +89,13 @@ MenuCard {
                     Image {
                         id: histImg
                         anchors.fill: parent
-                        anchors.margins: Math.round(4 * Theme.fontScale)
-                        visible: ConfigService.options.notifShowIcons && item.modelData.iconSource !== "" && status === Image.Ready
-                        source: ConfigService.options.notifShowIcons ? item.modelData.iconSource : ""
+                        anchors.margins: Math.round(3 * Theme.fontScale)
+                        visible: ConfigService.options.notifShowIcons && item.resolvedIcon !== "" && status === Image.Ready
+                        source: ConfigService.options.notifShowIcons ? item.resolvedIcon : ""
                         sourceSize: Qt.size(histIconBox.implicitWidth * 2, histIconBox.implicitHeight * 2)
                         fillMode: Image.PreserveAspectFit
+                        smooth: true
                         asynchronous: true
-                        cache: false
                     }
                     ThemedIcon {
                         anchors.centerIn: parent

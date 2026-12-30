@@ -34,6 +34,14 @@ PanelWindow {
     WlrLayershell.namespace: "abricos-bar"
     WlrLayershell.layer: WlrLayer.Top
 
+    component BarDivider: Rectangle {
+        implicitWidth: Math.max(1, Math.round(1.5 * Theme.scale))
+        implicitHeight: Math.round(Theme.badgeHeight * 0.56)
+        radius: implicitWidth / 2
+        color: Qt.alpha(Theme.text, 0.26)
+        Layout.alignment: Qt.AlignVCenter
+    }
+
     Rectangle {
         id: barBg
         anchors.fill: parent
@@ -49,7 +57,7 @@ PanelWindow {
             onPressed: PopupService.close()
         }
 
-        // Left: Arch button (Bar Settings) + Workspace dots + System Tray
+        // Left: Arch button | (Workspaces when tiled) | (System Tray) | (WindowTrigger)
         RowLayout {
             id: leftRow
             anchors.left: parent.left
@@ -57,9 +65,19 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             spacing: Math.round(8 * Theme.scale)
 
-            ArchButton { screenName: bar.screenName }
-            WorkspaceDots { screenName: bar.screenName }
-            TrayStrip { screenName: bar.screenName; barWindow: bar }
+            ArchButton { id: archBtn; screenName: bar.screenName }
+            BarDivider { id: wsDivider; visible: workspaceDots.visible }
+            WorkspaceDots {
+                id: workspaceDots
+                screenName: bar.screenName
+                visible: {
+                    void MangoService.layoutRev;
+                    return !MangoService.isStackingForMonitor(bar.screenName);
+                }
+            }
+            BarDivider { id: trayDivider; visible: trayStrip.visible }
+            TrayStrip { id: trayStrip; screenName: bar.screenName; barWindow: bar }
+            BarDivider { id: windowDivider; visible: windowTrigger.visible }
         }
 
         // Active window title stays permanently on the left next to leftRow, clamped against taskbar/rightRow.
@@ -70,7 +88,15 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             screenName: bar.screenName
             maxWidthOverride: {
-                const startX = leftRow.x + leftRow.width + Math.round(8 * Theme.scale);
+                const gap = Math.round(8 * Theme.scale);
+                const wsPart = workspaceDots.visible
+                    ? (gap + wsDivider.implicitWidth + gap + workspaceDots.implicitWidth)
+                    : 0;
+                const trayPart = trayStrip.visible
+                    ? (gap + trayDivider.implicitWidth + gap + trayStrip.implicitWidth)
+                    : 0;
+                const leftEnd = leftRow.x + archBtn.implicitWidth + wsPart + trayPart + gap + windowDivider.implicitWidth;
+                const startX = leftEnd + gap;
                 const rightLimit = (DockService.inBar && taskbar.width > 0)
                     ? taskbar.x - Math.round(12 * Theme.scale)
                     : rightRow.x - Math.round(12 * Theme.scale);
@@ -87,7 +113,7 @@ PanelWindow {
             screenName: bar.screenName
         }
 
-        // Right: Clock/Date + Windows-style Quick Settings icon cluster
+        // Right: Clock/Date | Windows-style Quick Settings icon cluster
         RowLayout {
             id: rightRow
             anchors.right: parent.right
@@ -96,6 +122,7 @@ PanelWindow {
             spacing: Math.round(8 * Theme.scale)
 
             ClockCluster { screenName: bar.screenName }
+            BarDivider {}
             QuickSettingsTrigger { screenName: bar.screenName }
         }
     }

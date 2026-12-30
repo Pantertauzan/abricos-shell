@@ -5,17 +5,14 @@ import "../components"
 import "start"
 
 // Centered Start Menu attached drawer.
-// Uses the Image-4 top horizontal icon+label tab bar with the exact mirrored legacy tab order:
-//   Dashboard | Wi-Fi | Sound | Bluetooth | Notifications | Login | Theme | Dock   [Power]
+// Top horizontal icon+label tab bar:
+//   Dashboard | Notifications | Login | Theme | Dock   [Power]
 AttachedDrawer {
     id: root
 
-    readonly property var tabOrder: ["home", "wifi", "sound", "bluetooth", "notifications", "display", "theme", "dock"]
+    readonly property var tabOrder: ["home", "notifications", "display", "theme", "dock"]
     readonly property var navItems: [
         { id: "home",          label: "Dashboard",     icon: "dashboard" },
-        { id: "wifi",          label: "Wi-Fi",         icon: "wifi" },
-        { id: "sound",         label: "Sound",         icon: "speaker" },
-        { id: "bluetooth",     label: "Bluetooth",     icon: "bluetooth" },
         { id: "notifications", label: "Notifications", icon: "bell", badgeDot: NotificationService.history.length > 0 },
         { id: "display",       label: "Login",         icon: "lock" },
         { id: "theme",         label: "Theme",         icon: "paintbrush" },
@@ -25,8 +22,6 @@ AttachedDrawer {
     property string activeTab: PopupService.startTab === "login" ? "display" : (PopupService.startTab || "home")
     property int _slideDir: 0
     property bool _holding: false
-    property bool _netHolding: false
-    property bool _btHolding: false
     property bool _audioHolding: false
     property bool _statsHolding: false
     property bool _mediaHolding: false
@@ -46,7 +41,7 @@ AttachedDrawer {
 
     function switchTab(tabId) {
         const nextId = tabId === "login" ? "display" : tabId;
-        if (nextId === root.activeTab) return;
+        if (root.tabOrder.indexOf(nextId) < 0 || nextId === root.activeTab) return;
         const fromIdx = root.tabOrder.indexOf(root.activeTab);
         const toIdx = root.tabOrder.indexOf(nextId);
         root._slideDir = (fromIdx >= 0 && toIdx >= 0) ? (toIdx > fromIdx ? 1 : -1) : 0;
@@ -78,22 +73,14 @@ AttachedDrawer {
 
     function _componentFor(tabId) {
         const map = {
-            wifi: netComp, sound: audioComp, bluetooth: btComp, notifications: notifComp,
+            notifications: notifComp,
             display: displayComp, login: displayComp, theme: themeComp, dock: dockComp
         };
         return map[tabId] ?? homeComp;
     }
 
     function _syncTabHolds(open) {
-        const netOn = open && root.activeTab === "wifi";
-        if (netOn !== root._netHolding) {
-            root._netHolding = netOn;
-            NetworkService.setMenuOpen(netOn);
-            if (netOn && NetworkService.wifiEnabled && !NetworkService.scanning) NetworkService.scan();
-        }
-        const btOn = open && root.activeTab === "bluetooth";
-        if (btOn !== root._btHolding) { root._btHolding = btOn; BluetoothService.setMenuOpen(btOn); }
-        const audioOn = open && (root.activeTab === "home" || root.activeTab === "sound");
+        const audioOn = open && root.activeTab === "home";
         if (audioOn !== root._audioHolding) { root._audioHolding = audioOn; AudioService.setMenuOpen(audioOn); }
         const statsOn = open && root.activeTab === "home";
         if (statsOn !== root._statsHolding) {
@@ -185,9 +172,6 @@ AttachedDrawer {
             onLaunchDone: root.close()
         }
     }
-    Component { id: netComp;     StartNetworkPage { active: root.isOpen || root.visible } }
-    Component { id: audioComp;   StartAudioPage {} }
-    Component { id: btComp;      StartBluetoothPage { active: root.isOpen || root.visible } }
     Component { id: notifComp;   StartNotificationsPage {} }
     Component { id: displayComp; StartDisplayPage { currentScreenName: root.screenName } }
     Component { id: themeComp;   StartThemePage { active: root.isOpen || root.visible } }

@@ -106,6 +106,15 @@ ColumnLayout {
             }
         }
 
+        StyledText {
+            visible: MangoService.isStacking
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            text: "Stacking layout active — Super + 1–9 opens pinned dock apps (./cfg/stacking.conf)."
+            dim: true
+            font.pixelSize: Math.max(9, Theme.menuFontSizeSmall - 1)
+        }
+
         Repeater {
             model: KeybindService.actions
 
@@ -115,6 +124,7 @@ ColumnLayout {
                 readonly property string actionId: modelData.id
                 readonly property bool isEditing: root.editingId === kbRow.actionId
                 readonly property string curBind: KeybindService.currentBind(kbRow.actionId)
+                readonly property string shownBind: KeybindService.effectiveBind(kbRow.actionId)
 
                 Layout.fillWidth: true
                 spacing: Math.round(4 * Theme.fontScale)
@@ -152,8 +162,8 @@ ColumnLayout {
                             StyledText {
                                 id: keyLbl
                                 anchors.centerIn: parent
-                                text: kbRow.isEditing ? "Editing…" : KeybindService.formatCombo(kbRow.curBind)
-                                color: kbRow.isEditing ? Theme.badgeFg : (kbRow.curBind === "" ? Theme.textFaint : Theme.accent)
+                                text: kbRow.isEditing ? "Editing…" : KeybindService.formatCombo(kbRow.shownBind)
+                                color: kbRow.isEditing ? Theme.badgeFg : (kbRow.shownBind === "" ? Theme.textFaint : Theme.accent)
                                 font.pixelSize: Math.max(9, Theme.menuFontSizeSmall - 1)
                                 font.weight: Font.Bold
                             }

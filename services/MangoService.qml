@@ -11,8 +11,12 @@ Singleton {
     readonly property bool available: _available
     readonly property string focusedMonitor: _focusedMonitor
     readonly property string keyboardLayout: _keyboardLayout
+    readonly property string layoutSymbol: _layoutSymbol
+    readonly property string layoutMode: _layoutMode   // "stacking" | "tile" | ""
+    readonly property bool isStacking: _layoutMode === "stacking"
     readonly property int tagsRev: _tagsRev
     readonly property int titlesRev: _titlesRev
+    readonly property int layoutRev: _layoutRev
 
     property bool _available: false
     property bool _legacyMode: false
@@ -20,15 +24,24 @@ Singleton {
     readonly property var _raw: ({ data: ({}) })
     property int _tagsRev: 0
     property int _titlesRev: 0
+    property int _layoutRev: 0
     property string _lastTagsSig: ""
     property string _lastTitlesSig: ""
+    property string _lastLayoutSig: ""
     property string _focusedMonitor: ""
     property string _keyboardLayout: ""
+    property string _layoutSymbol: ""
+    property string _layoutMode: ""
     property int _fallbackActive: 1
     property string _lastLine: ""
     property int _backoff: 3000
     property bool _warnedStop: false
     property bool _warnedParse: false
+
+    function _isStackingSymbol(sym) {
+        const s = String(sym ?? "").trim().toUpperCase();
+        return s === "ST" || s === "STACKING";
+    }
 
     // Non-reactive lookup via constant holder so window title churn never rebuilds TagBar.
     function _monitorRaw(name) {
@@ -44,6 +57,19 @@ Singleton {
         if (keys.length === 1)
             return m[keys[0]];
         return null;
+    }
+
+    function layoutSymbolForMonitor(screenName) {
+        void root._layoutRev;
+        return root._monitorRaw(screenName)?.layoutSymbol ?? root._layoutSymbol;
+    }
+
+    function isStackingForMonitor(screenName) {
+        void root._layoutRev;
+        if (!root.available) return false;
+        const mon = root._monitorRaw(screenName);
+        if (!mon) return root.isStacking;
+        return root._isStackingSymbol(mon.layoutSymbol);
     }
 
     function _tagCount() {
@@ -143,6 +169,7 @@ Singleton {
     //   <mon> selmon <0|1>
     //   <mon> title <window title>
     //   <mon> kb_layout <layout>
+    //   <mon> layout <symbol>
     function _handleLegacyLine(s) {
         const sp1 = s.indexOf(" ");
         if (sp1 <= 0) return;
@@ -156,7 +183,7 @@ Singleton {
         if (!Object.prototype.hasOwnProperty.call(map, monName)) {
             map[monName] = {
                 name: monName, active: false, tagNum: 9, activeTags: [],
-                tagsByIndex: {}, title: "", appId: "", keyboardLayout: ""
+                tagsByIndex: {}, title: "", appId: "", keyboardLayout: "", layoutSymbol: ""
             };
         }
         const mon = map[monName];
@@ -183,7 +210,24 @@ Singleton {
         } else if (kind === "selmon") {
             const isActive = payload.trim() === "1";
             mon.active = isActive;
-            if (isActive) root._focusedMonitor = monName;
+            if (isActive) {
+                root._focusedMonitor = monName;
+                if (mon.layoutSymbol !== "") {
+                    root._layoutSymbol = mon.layoutSymbol;
+                    root._layoutMode = root._isStackingSymbol(mon.layoutSymbol) ? "stacking" : "tile";
+                    root._layoutRev++;
+                }
+            }
+        } else if (kind === "layout") {
+            const sym = payload.trim();
+            if (mon.layoutSymbol !== sym) {
+                mon.layoutSymbol = sym;
+                if (monName === root._focusedMonitor || root._focusedMonitor === "") {
+                    root._layoutSymbol = sym;
+                    root._layoutMode = sym !== "" ? (root._isStackingSymbol(sym) ? "stacking" : "tile") : "";
+                }
+                root._layoutRev++;
+            }
         } else if (kind === "title") {
             if (mon.title !== payload) {
                 mon.title = payload;
@@ -200,39 +244,50 @@ Singleton {
 
     function _applySnapshot(list) {
         const map = {};
-        let focused = "", tagsSig = "", titlesSig = "";
+        let focused = "", tagsSig = "", titlesSig = "", layoutSig = "";
         for (const m of list) {
             if (typeof m?.name !== "string" || m.name === "") continue;
             const rawTags = Array.isArray(m.tags) ? m.tags : [], tagsByIndex = {};
             const tagNum = Number(m.tag_num ?? rawTags.length) || rawTags.length;
             const activeTags = Array.isArray(m.active_tags) ? m.active_tags.map(Number) : [];
             tagsSig += m.name + ":" + tagNum + ":" + activeTags.join(",") + "|";
+            let activeTagLayout = "";
             for (const t of rawTags) {
                 const idx = Number(t?.index ?? 0);
                 if (idx > 0) {
                     const a = !!t?.is_active, u = !!t?.is_urgent, c = Math.max(0, Number(t?.client_count ?? 0) || 0);
                     tagsByIndex[idx] = { index: idx, active: a, urgent: u, clients: c };
                     tagsSig += idx + (a ? "A" : "") + (u ? "U" : "") + ":" + c + ";";
+                    if (a && activeTagLayout === "" && typeof t?.layout === "string")
+                        activeTagLayout = t.layout.trim();
                 }
             }
+            const layoutSym = String(m.layout_symbol ?? m.layout ?? activeTagLayout ?? "").trim();
+            layoutSig += m.name + ":" + layoutSym + "|";
             const client = m.active_client ?? {};
             const title = String(client.title ?? ""), appId = String(client.appid ?? "");
             titlesSig += m.name + "\u0001" + title + "\u0001" + appId + "\u0002";
             map[m.name] = {
                 name: m.name, active: !!m.active, tagNum: tagNum, activeTags: activeTags,
-                tagsByIndex: tagsByIndex, title: title, appId: appId, keyboardLayout: String(m.keyboardlayout ?? "")
+                tagsByIndex: tagsByIndex, title: title, appId: appId,
+                keyboardLayout: String(m.keyboardlayout ?? ""),
+                layoutSymbol: layoutSym
             };
             if (m.active && focused === "") focused = m.name;
         }
         const names = Object.keys(map);
         if (focused === "")
             focused = names.indexOf(root._focusedMonitor) >= 0 ? root._focusedMonitor : (names[0] ?? "");
+        const focusedLayout = map[focused]?.layoutSymbol ?? "";
         root._raw.data = map;
         root._focusedMonitor = focused;
         root._keyboardLayout = map[focused]?.keyboardLayout ?? "";
+        root._layoutSymbol = focusedLayout;
+        root._layoutMode = focusedLayout !== "" ? (root._isStackingSymbol(focusedLayout) ? "stacking" : "tile") : "";
         root._backoff = 3000; root._warnedStop = false; root._available = true;
         if (tagsSig !== root._lastTagsSig) { root._lastTagsSig = tagsSig; root._tagsRev++; }
         if (titlesSig !== root._lastTitlesSig) { root._lastTitlesSig = titlesSig; root._titlesRev++; }
+        if (layoutSig !== root._lastLayoutSig) { root._lastLayoutSig = layoutSig; root._layoutRev++; }
     }
 
     function _onWatcherStopped() {
@@ -251,9 +306,9 @@ Singleton {
         }
 
         root._available = false; root._raw.data = {};
-        root._lastTagsSig = root._lastTitlesSig = "";
-        root._tagsRev++; root._titlesRev++;
-        root._focusedMonitor = root._keyboardLayout = root._lastLine = "";
+        root._lastTagsSig = root._lastTitlesSig = root._lastLayoutSig = "";
+        root._tagsRev++; root._titlesRev++; root._layoutRev++;
+        root._focusedMonitor = root._keyboardLayout = root._layoutSymbol = root._layoutMode = root._lastLine = "";
         if (!watcher.began) {
             if (!root._warnedStop) {
                 console.warn("[MangoService] `mmsg` binary not found; using fallback tags");

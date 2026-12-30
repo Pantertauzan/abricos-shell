@@ -15,7 +15,7 @@ Singleton {
         { id: "launcher",      label: "App Launcher",        cmd: "abricos-mango_stacking ipc call bar toggleMenu launcher",      defaultBind: "SUPER+d" },
         { id: "quickSettings", label: "Quick Settings",      cmd: "abricos-mango_stacking ipc call bar toggleMenu quickSettings", defaultBind: "SUPER+a" },
         { id: "audioControl",  label: "Audio Control",       cmd: "abricos-mango_stacking ipc call bar toggleAudio",              defaultBind: "SUPER+CTRL+v" },
-        { id: "settings",      label: "Bar Settings",        cmd: "abricos-mango_stacking ipc call bar toggleMenu settings",      defaultBind: "SUPER+Escape" },
+        { id: "settings",      label: "Settings",            cmd: "abricos-mango_stacking ipc call bar toggleMenu settings",      defaultBind: "SUPER+Escape" },
         { id: "clipboard",     label: "Clipboard History",   cmd: "abricos-mango_stacking ipc call bar toggleMenu clipboard",     defaultBind: "SUPER+v" },
         { id: "notifications", label: "Notifications",       cmd: "abricos-mango_stacking ipc call bar toggleMenu notifications", defaultBind: "SUPER+h" },
         { id: "power",         label: "Power Overlay",       cmd: "abricos-mango_stacking ipc call bar togglePower",              defaultBind: "SUPER+p" },
@@ -37,7 +37,9 @@ Singleton {
     readonly property string scriptPath: Quickshell.shellPath("scripts/sync-mango-keybinds.sh")
     readonly property var _bindsRef: o.keybinds
     readonly property bool _superTabOn: !!o.superTabWorkspaceScroll
-    readonly property string syncKey: JSON.stringify(root._buildEntries())
+    readonly property string _layoutMode: MangoService.layoutMode
+    readonly property string _entriesJson: JSON.stringify(root._buildEntries())
+    readonly property string syncKey: root._layoutMode + "|" + root._entriesJson
     readonly property bool hasCustom: {
         void root._bindsRef;
         for (let i = 0; i < root.actions.length; i++) {
@@ -91,6 +93,16 @@ Singleton {
         }
         const act = root._actionById(id);
         return act ? act.defaultBind : (Defaults.values.keybinds[id] ?? "");
+    }
+
+    function isDockSlotId(id) {
+        return typeof id === "string" && id.length === 5 && id.startsWith("dock") && id >= "dock1" && id <= "dock9";
+    }
+
+    function effectiveBind(id) {
+        if (root._layoutMode === "stacking" && root.isDockSlotId(id))
+            return "SUPER+" + id.slice(4);
+        return root.currentBind(id);
     }
 
     function normalizeCombo(raw) {
@@ -280,7 +292,7 @@ Singleton {
             const a = root.actions[i];
             if (!root._superTabOn && (a.id === "nextWorkspace" || a.id === "prevWorkspace"))
                 continue;
-            const norm = root.normalizeCombo(root.currentBind(a.id));
+            const norm = root.normalizeCombo(root.effectiveBind(a.id));
             if (!norm) continue;
             const parts = norm.split("+");
             const key = parts.pop();
@@ -299,10 +311,14 @@ Singleton {
 
     function _launch() {
         if (syncProc.running) { root._rerun = true; return; }
+        const payload = root._entriesJson;
+        const mode = root._layoutMode;
         const key = root.syncKey;
         if (key === root._lastApplied) return;
         root._pendingKey = key;
-        syncProc.command = ["bash", root.scriptPath, key];
+        syncProc.command = mode !== ""
+            ? ["bash", root.scriptPath, payload, mode]
+            : ["bash", root.scriptPath, payload];
         syncProc.running = true;
     }
 
@@ -332,6 +348,6 @@ Singleton {
         }
     }
 
-    Timer { id: debounce; interval: 250; onTriggered: root._launch() }
+    Timer { id: debounce; interval: 180; onTriggered: root._launch() }
     Timer { id: errorTimer; interval: 4000; onTriggered: root.lastError = "" }
 }

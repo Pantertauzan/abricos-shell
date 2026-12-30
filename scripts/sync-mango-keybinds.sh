@@ -9,7 +9,8 @@
 set -euo pipefail
 
 json_payload="${1:-}"
-[[ -n "$json_payload" ]] || { echo "Usage: $0 <json_binds_array>" >&2; exit 2; }
+layout_mode="${2:-}"
+[[ -n "$json_payload" ]] || { echo "Usage: $0 <json_binds_array> [stacking|tile]" >&2; exit 2; }
 command -v python3 >/dev/null 2>&1 || { echo "python3 is required for sync-mango-keybinds.sh" >&2; exit 1; }
 
 mango_dir="${XDG_CONFIG_HOME:-$HOME/.config}/mango_conf"
@@ -21,10 +22,14 @@ main_file="$mango_dir/config.conf"
 mkdir -p "$cfg_dir"
 
 changed=0
-if python3 - "$json_payload" "$abricos_file" "$theme_file" "$main_file" "$HOME" <<'PY'
+if python3 - "$json_payload" "$abricos_file" "$theme_file" "$main_file" "$HOME" "$layout_mode" <<'PY'
 import json, os, re, sys, tempfile
 
-raw_json, abricos_file, theme_file, main_file, home = sys.argv[1:6]
+raw_json, abricos_file, theme_file, main_file, home, layout_mode = sys.argv[1:7]
+layout_mode = layout_mode.strip().lower()
+if layout_mode not in ("", "stacking", "tile"):
+    sys.stderr.write(f"Rejected invalid layout mode: {layout_mode}\n")
+    sys.exit(2)
 allowed_mods = {"SUPER", "CTRL", "ALT", "SHIFT"}
 mod_order = ["SUPER", "CTRL", "ALT", "SHIFT"]
 key_re = re.compile(r"^(?:[A-Za-z0-9_]+|code:[0-9]+)$")
@@ -193,32 +198,66 @@ out_lines.append("# END ABRICOS KEYBINDS")
 out_lines.extend(source_lines)
 
 new_abricos = "\n".join(out_lines) + "\n"
-if write_if_changed(abricos_file, new_abricos):
-    any_changed = True
 
-# Ensure config.conf sources abricos-quickshell.conf exactly once (unless cfg/*.conf glob is active).
+# Build updated config.conf:
+#   1) Ensure abricos-quickshell.conf is sourced once (unless cfg/*.conf glob is active).
+#   2) When layout_mode is "stacking" or "tile", toggle existing `source = ./cfg/stacking.conf`
+#      and `source = ./cfg/tile.conf` lines by commenting out the inactive one while preserving
+#      indentation and all other lines (never modifying the contents of stacking.conf / tile.conf).
+tile_src_re = re.compile(
+    r"^(\s*)(?:#+\s*)?((?:source|source_optional)\s*=\s*(?:[^\s#]*/)?tile\.conf(?:\s*(?:#.*)?))$"
+)
+stacking_src_re = re.compile(
+    r"^(\s*)(?:#+\s*)?((?:source|source_optional)\s*=\s*(?:[^\s#]*/)?stacking\.conf(?:\s*(?:#.*)?))$"
+)
+
+new_main = None
 if os.path.isfile(main_file):
     mlines = main_text.splitlines()
     if has_cfg_glob:
-        new_mlines = [ln for ln in mlines if not theme_src_re.match(ln) and not abricos_src_re.match(ln)]
-        if len(new_mlines) != len(mlines):
-            if write_if_changed(main_file, ("\n".join(new_mlines) + "\n") if new_mlines else ""):
-                any_changed = True
+        base_mlines = [ln for ln in mlines if not theme_src_re.match(ln) and not abricos_src_re.match(ln)]
     else:
         filtered_m = [ln for ln in mlines if not theme_src_re.match(ln)]
         seen_src = False
-        dedup_m = []
+        base_mlines = []
         for ln in filtered_m:
             if abricos_src_re.match(ln):
                 if seen_src:
                     continue
                 seen_src = True
-            dedup_m.append(ln)
+            base_mlines.append(ln)
         if not seen_src:
-            dedup_m.append("source = ./cfg/abricos-quickshell.conf")
-        new_m = "\n".join(dedup_m) + "\n"
-        if write_if_changed(main_file, new_m):
-            any_changed = True
+            base_mlines.append("source = ./cfg/abricos-quickshell.conf")
+
+    if layout_mode in ("stacking", "tile"):
+        toggled_mlines = []
+        for ln in base_mlines:
+            mt = tile_src_re.match(ln)
+            if mt:
+                indent, stmt = mt.group(1), mt.group(2)
+                toggled_mlines.append(f"{indent}{stmt}" if layout_mode == "tile" else f"{indent}# {stmt}")
+                continue
+            ms = stacking_src_re.match(ln)
+            if ms:
+                indent, stmt = ms.group(1), ms.group(2)
+                toggled_mlines.append(f"{indent}{stmt}" if layout_mode == "stacking" else f"{indent}# {stmt}")
+                continue
+            toggled_mlines.append(ln)
+        base_mlines = toggled_mlines
+
+    new_main = ("\n".join(base_mlines) + "\n") if base_mlines else ""
+
+# Order writes so tile.conf and abricos-quickshell.conf never simultaneously claim SUPER+1..9.
+if layout_mode == "stacking":
+    if new_main is not None and write_if_changed(main_file, new_main):
+        any_changed = True
+    if write_if_changed(abricos_file, new_abricos):
+        any_changed = True
+else:
+    if write_if_changed(abricos_file, new_abricos):
+        any_changed = True
+    if new_main is not None and write_if_changed(main_file, new_main):
+        any_changed = True
 
 if not any_changed:
     sys.exit(0)
@@ -235,6 +274,6 @@ else
   fi
 fi
 
-if (( changed )) && command -v mmsg >/dev/null 2>&1 && [[ -n "${MANGO_INSTANCE_SIGNATURE:-}" ]]; then
+if (( changed )) && command -v mmsg >/dev/null 2>&1 && [[ -n "${MANGO_INSTANCE_SIGNATURE:-}${WAYLAND_DISPLAY:-}" ]]; then
   mmsg dispatch reload_config >/dev/null 2>&1 || mmsg -d reload_config >/dev/null 2>&1 || true
 fi
