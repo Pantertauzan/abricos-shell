@@ -30,6 +30,17 @@ fi
 try_compositor() {
   local name="$1"
   case "$name" in
+    mango_stacking)
+      if command -v mango_stacking >/dev/null 2>&1 && [[ -r /etc/abricos-greeter/mango.conf ]]; then
+        exec >"$XDG_RUNTIME_DIR/greeter-compositor.log" 2>&1
+        export WLR_SCENE_DISABLE_DIRECT_SCANOUT=1
+        export ABRICOS_GREETER_COMP=mango_stacking
+        export ABRICOS_GREETER_COMP_PID="$$"
+        export ABRICOS_GREETER_MANGO_PID="$$"
+        export QUICKY_GREETER_MANGO_PID="$$"
+        exec mango_stacking -c /etc/abricos-greeter/mango.conf
+      fi
+      ;;
     mango)
       if command -v mango >/dev/null 2>&1 && [[ -r /etc/abricos-greeter/mango.conf ]]; then
         # Park compositor logs off VT1 so wlroots/libseat messages never flash on the console.
@@ -74,7 +85,7 @@ if [[ -n "$preferred" ]]; then
   try_compositor "$preferred"
 fi
 
-for comp in mango wayfire cage; do
+for comp in mango_stacking mango wayfire cage; do
   try_compositor "$comp"
 done
 

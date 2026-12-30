@@ -141,7 +141,7 @@ is_abricos_dispatcher() {
 is_abricos_wrapper() {
   local f="$1"
   [[ -f "$f" && -r "$f" ]] || return 1
-  grep -q 'ABRICOS_VARIANT="wayfire"' "$f" 2>/dev/null && return 1
+  grep -Eq 'ABRICOS_VARIANT="(wayfire|mango_stacking)"' "$f" 2>/dev/null && return 1
   grep -Eq 'ABRICOS_VARIANT="mango"|exec qs -p "\$DIR"|abricos-update\.|abricos-uninstall\.' "$f" 2>/dev/null
 }
 
@@ -165,7 +165,7 @@ is_safe_shell_dir() {
 # (including xdg-desktop-portal & xdg-desktop-portal-wlr for Discord/Wayland screensharing).
 is_protected_pkg() {
   case "$1" in
-    systemd|bash|glibc|coreutils|pacman|sudo|linux|linux-*|filesystem|base|mango|mangowm|wayfire|wayland|wlroots*|xdg-desktop-portal|xdg-desktop-portal-*) return 0 ;;
+    systemd|bash|glibc|coreutils|pacman|sudo|linux|linux-*|filesystem|base|mango|mango_stacking|mangowm|wayfire|wayland|wlroots*|xdg-desktop-portal|xdg-desktop-portal-*) return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -192,21 +192,26 @@ greeter_var="${ROOT}/var/lib/abricos-greeter"
 greeter_dropin="${ROOT}/etc/systemd/system/greetd.service.d/10-abricos-plymouth.conf"
 greetd_toml="${ROOT}/etc/greetd/config.toml"
 
-# Detect sibling `abricos-wayfire` installation so shared dispatcher, greeter & packages are kept.
+# Detect sibling installations (`abricos-mango_stacking` / `abricos-wayfire`) so shared dispatcher,
+# greeter & packages are kept.
 real_install="$(readlink -f "$INSTALL_DIR" 2>/dev/null || printf '%s' "$INSTALL_DIR")"
-sibling_dir="$INSTALL_DIR/../abricos-wayfire"
-real_sibling="$(readlink -f "$sibling_dir" 2>/dev/null || printf '%s' "$sibling_dir")"
 sibling_installed=0
-if [[ "$real_sibling" != "$real_install" ]] && is_safe_shell_dir "$sibling_dir"; then
-  sibling_installed=1
-fi
-sibling_bin_candidates=("${ROOT}/usr/local/bin/abricos-wayfire" "$HOME/.local/bin/abricos-wayfire")
-[[ -n "$BIN_PATH" ]] && sibling_bin_candidates+=("$(dirname "$BIN_PATH")/abricos-wayfire")
-for sb in "${sibling_bin_candidates[@]}"; do
-  if [[ -f "$sb" || -x "$sb" ]]; then
+declare -a sibling_dirs=()
+for sib_name in abricos-mango_stacking abricos-wayfire; do
+  sib_dir="$INSTALL_DIR/../$sib_name"
+  real_sib="$(readlink -f "$sib_dir" 2>/dev/null || printf '%s' "$sib_dir")"
+  if [[ "$real_sib" != "$real_install" ]] && is_safe_shell_dir "$sib_dir"; then
     sibling_installed=1
-    break
+    sibling_dirs+=("$sib_dir")
   fi
+  sib_bins=("${ROOT}/usr/local/bin/$sib_name" "$HOME/.local/bin/$sib_name")
+  [[ -n "$BIN_PATH" ]] && sib_bins+=("$(dirname "$BIN_PATH")/$sib_name")
+  for sb in "${sib_bins[@]}"; do
+    if [[ -f "$sb" || -x "$sb" ]]; then
+      sibling_installed=1
+      break
+    fi
+  done
 done
 
 has_shell=0
@@ -219,7 +224,7 @@ declare -A seen_bin=()
 cli_candidates=("$BIN_PATH" "${ROOT}/usr/local/bin/$CLI_NAME" "$HOME/.local/bin/$CLI_NAME")
 for candidate in "${cli_candidates[@]}"; do
   [[ -n "$candidate" && -f "$candidate" ]] || continue
-  [[ "$(basename "$candidate")" == "abricos-wayfire" ]] && continue
+  [[ "$(basename "$candidate")" == "abricos-wayfire" || "$(basename "$candidate")" == "abricos-mango_stacking" ]] && continue
   real_b="$(readlink -f "$candidate" 2>/dev/null || printf '%s' "$candidate")"
   [[ -n "${seen_bin[$real_b]+x}" ]] && continue
   if ! is_abricos_dispatcher "$candidate" && is_abricos_wrapper "$candidate"; then
@@ -263,18 +268,20 @@ if (( ! sibling_installed )) && [[ -d "$user_greeter_state" ]]; then
   has_user_state=1
 fi
 
-# Read sibling manifest so packages/services shared with abricos-wayfire are excluded from removal.
+# Read sibling manifests so packages/services shared with sibling variants are excluded from removal.
 declare -A sibling_pkgs=()
 declare -A sibling_svcs=()
-if (( sibling_installed )) && [[ "$real_sibling" != "$real_install" && -f "$sibling_dir/.abricos-manifest" && -r "$sibling_dir/.abricos-manifest" ]]; then
-  while IFS='=' read -r k v; do
-    [[ -z "$k" || "$k" == \#* || -z "$v" ]] && continue
-    case "$k" in
-      PKG|DEP) sibling_pkgs["$v"]=1 ;;
-      SVC)     sibling_svcs["$v"]=1 ;;
-    esac
-  done <"$sibling_dir/.abricos-manifest"
-fi
+for sib_dir in "${sibling_dirs[@]+"${sibling_dirs[@]}"}"; do
+  if [[ -f "$sib_dir/.abricos-manifest" && -r "$sib_dir/.abricos-manifest" ]]; then
+    while IFS='=' read -r k v; do
+      [[ -z "$k" || "$k" == \#* || -z "$v" ]] && continue
+      case "$k" in
+        PKG|DEP) sibling_pkgs["$v"]=1 ;;
+        SVC)     sibling_svcs["$v"]=1 ;;
+      esac
+    done <"$sib_dir/.abricos-manifest"
+  fi
+done
 
 # Parse manifests written by install.sh (& install-greeter.sh only when no sibling remains).
 declare -a manifest_pkgs=()

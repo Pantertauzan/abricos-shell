@@ -17,11 +17,13 @@ json_escape() {
 }
 
 # Parse .desktop session files in /usr/share/wayland-sessions and /usr/local/share/wayland-sessions.
+declare -a mango_stacking_json=()
 declare -a wayfire_json=()
 declare -a mango_json=()
 declare -a other_json=()
 declare -a sess_json=()
 declare -A seen_sess=()
+has_mango_stacking=0
 has_wayfire=0
 has_mango=0
 
@@ -80,9 +82,12 @@ scan_dir() {
       "$(json_escape "$stype")" \
       "$(json_escape "$dname")" \
       "$(json_escape "$dnames")"
-    # Keep Wayfire and MangoWM sessions ordered cleanly at the front.
+    # Keep Mango Stacking, Wayfire, and MangoWM sessions ordered cleanly at the front.
     local low_id="${id,,}" low_name="${name,,}" low_exec="${exec_cmd,,}"
-    if [[ "$low_id" == *wayfire* || "$low_name" == *wayfire* || "$low_exec" == *wayfire* ]]; then
+    if [[ "$low_id" == *mango_stacking* || "$low_id" == *mango-stacking* || "$low_name" == *"mango stacking"* || "$low_exec" == *mango_stacking* ]]; then
+      has_mango_stacking=1
+      mango_stacking_json+=("$item")
+    elif [[ "$low_id" == *wayfire* || "$low_name" == *wayfire* || "$low_exec" == *wayfire* ]]; then
       has_wayfire=1
       wayfire_json+=("$item")
     elif [[ "$low_id" == *mango* || "$low_name" == *mango* || "$low_exec" == *mango* ]]; then
@@ -97,7 +102,11 @@ scan_dir() {
 scan_dir "/usr/share/wayland-sessions" "wayland"
 scan_dir "/usr/local/share/wayland-sessions" "wayland"
 
-# Synthesize fallback entries when Wayfire or MangoWM is installed without a .desktop file.
+# Synthesize fallback entries when Mango Stacking, Wayfire, or MangoWM is installed without a .desktop file.
+if (( ! has_mango_stacking )) && command -v mango_stacking >/dev/null 2>&1; then
+  mango_stacking_json+=('{"id":"mango_stacking","name":"Mango Stacking","exec":"mango_stacking","type":"wayland","desktop":"mango_stacking","desktopNames":"mango:wlroots"}')
+  has_mango_stacking=1
+fi
 if (( ! has_wayfire )) && command -v wayfire >/dev/null 2>&1; then
   wayfire_json+=('{"id":"wayfire","name":"Wayfire","exec":"wayfire","type":"wayland","desktop":"wayfire","desktopNames":"wayfire:wlroots"}')
   has_wayfire=1
@@ -108,6 +117,7 @@ if (( ! has_mango )) && command -v mango >/dev/null 2>&1; then
 fi
 
 sess_json=(
+  "${mango_stacking_json[@]+"${mango_stacking_json[@]}"}"
   "${wayfire_json[@]+"${wayfire_json[@]}"}"
   "${mango_json[@]+"${mango_json[@]}"}"
   "${other_json[@]+"${other_json[@]}"}"
@@ -115,7 +125,7 @@ sess_json=(
 
 # Keep a safe fallback entry if no sessions or compositors were discovered.
 if [[ ${#sess_json[@]} -eq 0 ]]; then
-  sess_json+=('{"id":"wayfire","name":"Wayfire","exec":"wayfire","type":"wayland","desktop":"wayfire","desktopNames":"wayfire:wlroots"}')
+  sess_json+=('{"id":"mango_stacking","name":"Mango Stacking","exec":"mango_stacking","type":"wayland","desktop":"mango_stacking","desktopNames":"mango:wlroots"}')
 fi
 
 # Discover human login accounts (UID 1000..65533 with an interactive login shell).

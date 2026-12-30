@@ -57,22 +57,24 @@ fi
 # Wait briefly if the greeter's compositor is still releasing DRM/seat (0ms when already gone).
 if command -v pgrep >/dev/null 2>&1; then
   i=0
-  while (( i < 40 )) && pgrep -u greeter -x 'mango|wayfire|cage' >/dev/null 2>&1; do
+  while (( i < 40 )) && pgrep -u greeter -x 'mango_stacking|mango|wayfire|cage' >/dev/null 2>&1; do
     sleep 0.03
     i=$((i + 1))
   done
   (( i > 0 )) && sleep 0.03
 fi
 
-# Fast-path argv parsing without spawning python3 for standard unquoted Exec= lines (e.g. `wayfire` or `mango`).
+# Fast-path argv parsing without spawning python3 for standard unquoted Exec= lines (e.g. `mango_stacking`, `wayfire`, `mango`).
 declare -a argv=()
 if (( $# == 0 )); then
-  if command -v wayfire >/dev/null 2>&1; then
+  if command -v mango_stacking >/dev/null 2>&1; then
+    argv=(mango_stacking)
+  elif command -v wayfire >/dev/null 2>&1; then
     argv=(wayfire)
   elif command -v mango >/dev/null 2>&1; then
     argv=(mango)
   else
-    argv=(wayfire)
+    argv=(mango_stacking)
   fi
 elif (( $# > 1 )); then
   argv=("$@")
@@ -133,6 +135,10 @@ case "$comp_base" in
     default_current="wayfire:wlroots"
     default_session="wayfire"
     ;;
+  mango_stacking)
+    default_current="mango:wlroots"
+    default_session="mango_stacking"
+    ;;
   mango)
     default_current="mango:wlroots"
     default_session="mango"
@@ -150,10 +156,10 @@ write_log_header
 
 # Cold-boot auto-login skips the greeter, so high-refresh DisplayPort monitors can lock on
 # "Input Not Supported" if MangoWM jumps straight from boot fbcon/KD_TEXT to a custom high-refresh
-# monitor_rule on VT1. Run a brief safe-EDID MangoWM warmup (mirroring the greeter's DRM init)
+# monitor_rule on VT1. Run a brief safe-EDID warmup (mirroring the greeter's DRM init)
 # before starting the full desktop session.
 warmup_sec="${QUICKY_AUTOLOGIN_WARMUP:-0.9}"
-if (( autologin )) && [[ "$warmup_sec" != "0" && "$comp_base" == "mango" ]]; then
+if (( autologin )) && [[ "$warmup_sec" != "0" && ( "$comp_base" == "mango" || "$comp_base" == "mango_stacking" ) ]]; then
   warmup_dir="$(mktemp -d /tmp/abricos-autologin-warmup.XXXXXX 2>/dev/null || true)"
   if [[ -n "$warmup_dir" ]]; then
     printf 'animations=0\nenable_hotarea=0\n' >"$warmup_dir/mango.conf"

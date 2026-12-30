@@ -1258,7 +1258,7 @@ esac
 WRAPPER_TAIL
 } >"$tmp_bin"
 
-# Build the shared session-aware `abricos` dispatcher (matches abricos-wayfire verbatim).
+# Build the shared session-aware `abricos` dispatcher (matches mango_stacking & wayfire verbatim).
 tmp_disp="$(mktemp)"
 cat <<'DISPATCHER' >"$tmp_disp"
 #!/usr/bin/env bash
@@ -1279,42 +1279,50 @@ find_cli() {
 }
 desktop_env="${XDG_CURRENT_DESKTOP:-}:${XDG_SESSION_DESKTOP:-}:${DESKTOP_SESSION:-}"
 desktop_lower="${desktop_env,,}"
+my_uid="$(id -u)"
 chosen=""
 if [[ -n "${ABRICOS_VARIANT:-}" ]]; then
   case "${ABRICOS_VARIANT,,}" in
+    mango_stacking|mango-stacking) chosen="$(find_cli abricos-mango_stacking)" ;;
     mango|wayfire) chosen="$(find_cli "abricos-${ABRICOS_VARIANT,,}")" ;;
   esac
 fi
 if [[ -z "$chosen" ]]; then
   if [[ -n "${WAYFIRE_SOCKET:-}" || "$desktop_lower" == *wayfire* ]]; then
     chosen="$(find_cli abricos-wayfire)"
+  elif [[ -n "${MANGO_QS_SOCKET:-}" || "$desktop_lower" == *mango_stacking* || "$desktop_lower" == *mango-stacking* ]]; then
+    chosen="$(find_cli abricos-mango_stacking)"
+    [[ -z "$chosen" ]] && chosen="$(find_cli abricos-mango)"
   elif [[ -n "${MANGO_INSTANCE_SIGNATURE:-}" || "$desktop_lower" == *mango* ]]; then
-    chosen="$(find_cli abricos-mango)"
+    if command -v pgrep >/dev/null 2>&1 && pgrep -u "$my_uid" -x mango_stacking >/dev/null 2>&1; then
+      chosen="$(find_cli abricos-mango_stacking)"
+    fi
+    [[ -z "$chosen" ]] && chosen="$(find_cli abricos-mango)"
+    [[ -z "$chosen" ]] && chosen="$(find_cli abricos-mango_stacking)"
   fi
 fi
 if [[ -z "$chosen" ]] && command -v pgrep >/dev/null 2>&1; then
-  my_uid="$(id -u)"
   if pgrep -u "$my_uid" -x wayfire >/dev/null 2>&1; then
     chosen="$(find_cli abricos-wayfire)"
+  elif pgrep -u "$my_uid" -x mango_stacking >/dev/null 2>&1; then
+    chosen="$(find_cli abricos-mango_stacking)"
   elif pgrep -u "$my_uid" -x mango >/dev/null 2>&1; then
     chosen="$(find_cli abricos-mango)"
   fi
 fi
 if [[ -z "$chosen" ]]; then
-  wf_cli="$(find_cli abricos-wayfire)"
+  ms_cli="$(find_cli abricos-mango_stacking)"
   mg_cli="$(find_cli abricos-mango)"
-  if [[ -n "$mg_cli" && -z "$wf_cli" ]]; then
-    chosen="$mg_cli"
-  elif [[ -n "$wf_cli" && -z "$mg_cli" ]]; then
-    chosen="$wf_cli"
-  elif [[ -n "$mg_cli" ]]; then
-    chosen="$mg_cli"
-  elif [[ -n "$wf_cli" ]]; then
-    chosen="$wf_cli"
-  fi
+  wf_cli="$(find_cli abricos-wayfire)"
+  for cand in "$ms_cli" "$mg_cli" "$wf_cli"; do
+    if [[ -n "$cand" ]]; then
+      chosen="$cand"
+      break
+    fi
+  done
 fi
 if [[ -z "$chosen" ]]; then
-  echo "Error: no Abricos shell variant installed (expected abricos-mango or abricos-wayfire)." >&2
+  echo "Error: no Abricos shell variant installed (expected abricos-mango_stacking, abricos-mango, or abricos-wayfire)." >&2
   exit 1
 fi
 exec "$chosen" "$@"
@@ -1770,6 +1778,12 @@ is_mango_session() {
   [[ -n "${WAYLAND_DISPLAY:-}" && "${XDG_SESSION_TYPE:-}" != "tty" ]] || return 1
   local desktop_env="${XDG_CURRENT_DESKTOP:-}:${XDG_SESSION_DESKTOP:-}:${DESKTOP_SESSION:-}"
   local desktop_lower="${desktop_env,,}"
+  if [[ -n "${MANGO_QS_SOCKET:-}" || "$desktop_lower" == *mango_stacking* || "$desktop_lower" == *mango-stacking* ]]; then
+    return 1
+  fi
+  if command -v pgrep >/dev/null 2>&1 && pgrep -u "$(id -u)" -x mango_stacking >/dev/null 2>&1; then
+    return 1
+  fi
   if [[ -n "${MANGO_INSTANCE_SIGNATURE:-}" || "$desktop_lower" == *mango* ]]; then
     return 0
   fi
