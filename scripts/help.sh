@@ -119,7 +119,7 @@ printf '  %s%-14s%s %s\n'  "$C_DIM" "Config file:"  "$C_RESET" "$cfg_file"
 
 # ── Section 1: CLI Commands ─────────────────────────────────────
 section "1" "CLI Commands"
-cmd_row "abricos"                                "Session-aware dispatcher (mango_stacking / mango / wayfire)"
+cmd_row "abricos"                                "Session-aware dispatcher (mango_stacking / mango)"
 cmd_row "abricos-mango_stacking"                 "Start Abricos (Mango Stacking) in foreground (Ctrl+C stops)"
 cmd_row "abricos-mango_stacking -d"              "Start in background daemon mode"
 cmd_row "abricos-mango_stacking kill"            "Stop the running Abricos (Mango Stacking) instance"

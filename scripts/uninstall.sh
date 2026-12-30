@@ -3,7 +3,7 @@
 # system to its pre-install state: stops Abricos (Mango Stacking) & its swaybg, removes
 # ~/.config/mango_conf hooks & empty dirs (never touching ~/.config/mango), removes the shared
 # Abricos Login Manager (greetd) & shared `abricos` dispatcher ONLY when no sibling
-# (`abricos-mango` / `abricos-wayfire`) installation remains, disables systemd services enabled by
+# `abricos-mango` installation remains, disables systemd services enabled by
 # Abricos, optionally removes ONLY packages Abricos itself installed (excluding protected packages
 # and any packages listed in a sibling manifest), cleans empty Quickshell cache/state/config
 # directories, and removes the `abricos-mango_stacking` CLI.
@@ -142,7 +142,7 @@ is_abricos_dispatcher() {
 is_abricos_wrapper() {
   local f="$1"
   [[ -f "$f" && -r "$f" ]] || return 1
-  grep -Eq 'ABRICOS_VARIANT="(wayfire|mango)"' "$f" 2>/dev/null && return 1
+  grep -Eq 'ABRICOS_VARIANT="mango"' "$f" 2>/dev/null && return 1
   grep -Eq 'ABRICOS_VARIANT="mango_stacking"|exec qs -p "\$DIR"|abricos-update\.|abricos-uninstall\.' "$f" 2>/dev/null
 }
 
@@ -166,7 +166,7 @@ is_safe_shell_dir() {
 # (including xdg-desktop-portal & xdg-desktop-portal-wlr for Discord/Wayland screensharing).
 is_protected_pkg() {
   case "$1" in
-    systemd|bash|glibc|coreutils|pacman|sudo|linux|linux-*|filesystem|base|mango|mango_stacking|mangowm|wayfire|wayland|wlroots*|xdg-desktop-portal|xdg-desktop-portal-*) return 0 ;;
+    systemd|bash|glibc|coreutils|pacman|sudo|linux|linux-*|filesystem|base|mango|mango_stacking|mangowm|wayland|wlroots*|xdg-desktop-portal|xdg-desktop-portal-*) return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -193,12 +193,11 @@ greeter_var="${ROOT}/var/lib/abricos-greeter"
 greeter_dropin="${ROOT}/etc/systemd/system/greetd.service.d/10-abricos-plymouth.conf"
 greetd_toml="${ROOT}/etc/greetd/config.toml"
 
-# Detect sibling installations (`abricos-mango` / `abricos-wayfire`) so shared dispatcher,
-# greeter & packages are kept.
+# Detect sibling `abricos-mango` installation so shared dispatcher, greeter & packages are kept.
 real_install="$(readlink -f "$INSTALL_DIR" 2>/dev/null || printf '%s' "$INSTALL_DIR")"
 sibling_installed=0
 declare -a sibling_dirs=()
-for sib_name in abricos-mango abricos-wayfire; do
+for sib_name in abricos-mango; do
   sib_dir="$INSTALL_DIR/../$sib_name"
   real_sib="$(readlink -f "$sib_dir" 2>/dev/null || printf '%s' "$sib_dir")"
   if [[ "$real_sib" != "$real_install" ]] && is_safe_shell_dir "$sib_dir"; then
@@ -225,7 +224,7 @@ declare -A seen_bin=()
 cli_candidates=("$BIN_PATH" "${ROOT}/usr/local/bin/$CLI_NAME" "$HOME/.local/bin/$CLI_NAME")
 for candidate in "${cli_candidates[@]}"; do
   [[ -n "$candidate" && -f "$candidate" ]] || continue
-  [[ "$(basename "$candidate")" == "abricos-wayfire" || "$(basename "$candidate")" == "abricos-mango" ]] && continue
+  [[ "$(basename "$candidate")" == "abricos-mango" ]] && continue
   real_b="$(readlink -f "$candidate" 2>/dev/null || printf '%s' "$candidate")"
   [[ -n "${seen_bin[$real_b]+x}" ]] && continue
   if ! is_abricos_dispatcher "$candidate" && is_abricos_wrapper "$candidate"; then

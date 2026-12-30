@@ -48,16 +48,16 @@ Useful installer flags:
 | Portal config | `~/.config/xdg-desktop-portal/mango-portals.conf` |
 | Shared greeter (optional) | `/usr/share/abricos-greeter`, `/etc/abricos-greeter`, `/var/lib/abricos-greeter` |
 
-### Coexistence with `abricos-mango` & `abricos-wayfire`
+### Coexistence with `abricos-mango`
 
-`abricos-mango_stacking`, `abricos-mango`, and `abricos-wayfire` can all be installed side by side without clashing:
-- Separate shell directories: `~/.config/quickshell/abricos-mango_stacking`, `~/.config/quickshell/abricos-mango`, and `~/.config/quickshell/abricos-wayfire`.
-- Separate config files: `~/.config/abricos/mango_stacking/config.json`, `~/.config/abricos/mango/config.json`, and `~/.config/abricos/wayfire/config.json`.
-- Separate compositor config dirs: `~/.config/mango_conf/` vs `~/.config/mango/` vs `~/.config/wayfire/`.
-- Dedicated CLI wrappers (`abricos-mango_stacking` / `abricos-mango` / `abricos-wayfire`) plus a shared session-aware `abricos` dispatcher that detects `ABRICOS_VARIANT`, compositor environment (`MANGO_QS_SOCKET`, `WAYFIRE_SOCKET`, `MANGO_INSTANCE_SIGNATURE`, `XDG_CURRENT_DESKTOP`), or running compositor process (`mango_stacking`, `mango`, `wayfire`).
-- Installing, updating, or starting `abricos-mango_stacking` only stops/restarts `~/.config/quickshell/abricos-mango_stacking` and never kills sibling variants.
-- Uninstalling `abricos-mango_stacking` keeps the shared `abricos` dispatcher, the shared cross-shell `greetd` greeter, and any packages listed in sibling `.abricos-manifest` files while another variant remains installed.
-- The optional **Abricos Login Manager (`greetd`)** is shared across all variants: it discovers and launches `mango_stacking`, `mango`, and `wayfire` sessions and pre-selects the session matching whichever shell last synced it.
+`abricos-mango_stacking` and `abricos-mango` can be installed side by side without clashing:
+- Separate shell directories: `~/.config/quickshell/abricos-mango_stacking` and `~/.config/quickshell/abricos-mango`.
+- Separate config files: `~/.config/abricos/mango_stacking/config.json` and `~/.config/abricos/mango/config.json`.
+- Separate compositor config dirs: `~/.config/mango_conf/` vs `~/.config/mango/`.
+- Dedicated CLI wrappers (`abricos-mango_stacking` / `abricos-mango`) plus a shared session-aware `abricos` dispatcher that detects `ABRICOS_VARIANT`, compositor environment (`MANGO_QS_SOCKET`, `MANGO_INSTANCE_SIGNATURE`, `XDG_CURRENT_DESKTOP`), or running compositor process (`mango_stacking`, `mango`).
+- Installing, updating, or starting `abricos-mango_stacking` only stops/restarts `~/.config/quickshell/abricos-mango_stacking` and never kills `abricos-mango`.
+- Uninstalling `abricos-mango_stacking` keeps the shared `abricos` dispatcher, the shared cross-shell `greetd` greeter, and any packages listed in `abricos-mango`'s `.abricos-manifest` while `abricos-mango` remains installed.
+- The optional **Abricos Login Manager (`greetd`)** is shared across both variants: it discovers and launches `mango_stacking` and `mango` sessions and pre-selects the session matching whichever shell last synced it.
 
 ## CLI Commands
 

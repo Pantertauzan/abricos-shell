@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Entrypoint invoked by greetd ([default_session] command) as the `greeter` user.
-# Starts a supported Wayland compositor (mango, wayfire, or cage) to host run-qs.sh.
+# Starts a supported Wayland compositor (mango_stacking, mango, or cage) to host run-qs.sh.
 
 set -u
 
@@ -55,16 +55,6 @@ try_compositor() {
         exec mango -c /etc/abricos-greeter/mango.conf
       fi
       ;;
-    wayfire)
-      if command -v wayfire >/dev/null 2>&1 && [[ -r /etc/abricos-greeter/wayfire.ini ]]; then
-        exec >"$XDG_RUNTIME_DIR/greeter-compositor.log" 2>&1
-        export WLR_SCENE_DISABLE_DIRECT_SCANOUT=1
-        export ABRICOS_GREETER_COMP=wayfire
-        export ABRICOS_GREETER_COMP_PID="$$"
-        export WAYFIRE_CONFIG_FILE=/etc/abricos-greeter/wayfire.ini
-        exec wayfire -c /etc/abricos-greeter/wayfire.ini
-      fi
-      ;;
     cage)
       if command -v cage >/dev/null 2>&1; then
         exec >"$XDG_RUNTIME_DIR/greeter-compositor.log" 2>&1
@@ -85,7 +75,7 @@ if [[ -n "$preferred" ]]; then
   try_compositor "$preferred"
 fi
 
-for comp in mango_stacking mango wayfire cage; do
+for comp in mango_stacking mango cage; do
   try_compositor "$comp"
 done
 

@@ -1260,7 +1260,7 @@ esac
 WRAPPER_TAIL
 } >"$tmp_bin"
 
-# Build the shared session-aware `abricos` dispatcher (matches mango & wayfire verbatim).
+# Build the shared session-aware `abricos` dispatcher (matches mango verbatim).
 tmp_disp="$(mktemp)"
 cat <<'DISPATCHER' >"$tmp_disp"
 #!/usr/bin/env bash
@@ -1286,13 +1286,11 @@ chosen=""
 if [[ -n "${ABRICOS_VARIANT:-}" ]]; then
   case "${ABRICOS_VARIANT,,}" in
     mango_stacking|mango-stacking) chosen="$(find_cli abricos-mango_stacking)" ;;
-    mango|wayfire) chosen="$(find_cli "abricos-${ABRICOS_VARIANT,,}")" ;;
+    mango) chosen="$(find_cli abricos-mango)" ;;
   esac
 fi
 if [[ -z "$chosen" ]]; then
-  if [[ -n "${WAYFIRE_SOCKET:-}" || "$desktop_lower" == *wayfire* ]]; then
-    chosen="$(find_cli abricos-wayfire)"
-  elif [[ -n "${MANGO_QS_SOCKET:-}" || "$desktop_lower" == *mango_stacking* || "$desktop_lower" == *mango-stacking* ]]; then
+  if [[ -n "${MANGO_QS_SOCKET:-}" || "$desktop_lower" == *mango_stacking* || "$desktop_lower" == *mango-stacking* ]]; then
     chosen="$(find_cli abricos-mango_stacking)"
     [[ -z "$chosen" ]] && chosen="$(find_cli abricos-mango)"
   elif [[ -n "${MANGO_INSTANCE_SIGNATURE:-}" || "$desktop_lower" == *mango* ]]; then
@@ -1304,9 +1302,7 @@ if [[ -z "$chosen" ]]; then
   fi
 fi
 if [[ -z "$chosen" ]] && command -v pgrep >/dev/null 2>&1; then
-  if pgrep -u "$my_uid" -x wayfire >/dev/null 2>&1; then
-    chosen="$(find_cli abricos-wayfire)"
-  elif pgrep -u "$my_uid" -x mango_stacking >/dev/null 2>&1; then
+  if pgrep -u "$my_uid" -x mango_stacking >/dev/null 2>&1; then
     chosen="$(find_cli abricos-mango_stacking)"
   elif pgrep -u "$my_uid" -x mango >/dev/null 2>&1; then
     chosen="$(find_cli abricos-mango)"
@@ -1315,8 +1311,7 @@ fi
 if [[ -z "$chosen" ]]; then
   ms_cli="$(find_cli abricos-mango_stacking)"
   mg_cli="$(find_cli abricos-mango)"
-  wf_cli="$(find_cli abricos-wayfire)"
-  for cand in "$ms_cli" "$mg_cli" "$wf_cli"; do
+  for cand in "$ms_cli" "$mg_cli"; do
     if [[ -n "$cand" ]]; then
       chosen="$cand"
       break
@@ -1324,7 +1319,7 @@ if [[ -z "$chosen" ]]; then
   done
 fi
 if [[ -z "$chosen" ]]; then
-  echo "Error: no Abricos shell variant installed (expected abricos-mango_stacking, abricos-mango, or abricos-wayfire)." >&2
+  echo "Error: no Abricos shell variant installed (expected abricos-mango_stacking or abricos-mango)." >&2
   exit 1
 fi
 exec "$chosen" "$@"
@@ -1851,7 +1846,7 @@ box_line "$C_GREEN" "$C_GREEN$C_BOLD" "$SYM_OK  Abricos (Mango Stacking) install
 printf '%s%s%s%s%s\n' "$C_GREEN" "$BOX_BL" "$rule" "$BOX_BR" "$C_RESET"
 echo
 printf '  %sCommands:%s\n' "$C_BOLD" "$C_RESET"
-printf '    %s%-37s%s %s\n' "$C_CYAN" "abricos"                                "$C_RESET" "session-aware dispatcher (mango_stacking / mango / wayfire)"
+printf '    %s%-37s%s %s\n' "$C_CYAN" "abricos"                                "$C_RESET" "session-aware dispatcher (mango_stacking / mango)"
 printf '    %s%-37s%s %s\n' "$C_CYAN" "abricos-mango_stacking"                 "$C_RESET" "start in foreground (Ctrl+C stops it)"
 printf '    %s%-37s%s %s\n' "$C_CYAN" "abricos-mango_stacking -d"              "$C_RESET" "start in background (stop with: abricos-mango_stacking kill)"
 printf '    %s%-37s%s %s\n' "$C_CYAN" "abricos-mango_stacking update"          "$C_RESET" "pull updates (mango_stacking), install, and restart"
@@ -1873,7 +1868,7 @@ echo
 printf '  %sNotes:%s\n' "$C_BOLD" "$C_RESET"
 printf '    %s Stop other bars or notification daemons (mako, dunst, waybar) first.\n' "$SYM_BULLET"
 printf '    %s All settings & custom themes live in 1 shareable file: %s\n' "$SYM_BULLET" "$USER_CFG_FILE"
-printf '    %s Coexists cleanly with abricos-mango & abricos-wayfire (separate dirs/configs + shared dispatcher/greeter).\n' "$SYM_BULLET"
+printf '    %s Coexists cleanly with abricos-mango (separate dirs/configs + shared dispatcher/greeter).\n' "$SYM_BULLET"
 if [[ ( "$installed_bin" == "$HOME/.local/bin/abricos-mango_stacking" || "$installed_disp" == "$HOME/.local/bin/abricos" ) && ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
   warn "Add \$HOME/.local/bin to your PATH to run 'abricos-mango_stacking' / 'abricos' from anywhere."
 fi

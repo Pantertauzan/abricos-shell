@@ -44,14 +44,12 @@ Singleton {
         }
         const dirName = normParts.length > 0 ? normParts[normParts.length - 1].toLowerCase() : "";
         const dirVariant = (dirName === "abricos-mango_stacking" || dirName === "abricos-mango-stacking") ? "mango_stacking"
-            : (dirName === "abricos-wayfire" ? "wayfire"
-            : (dirName === "abricos-mango" ? "mango" : ""));
+            : (dirName === "abricos-mango" ? "mango" : "");
         if (xdg !== "" && dirVariant !== "")
             pushUnique(xdg + "/abricos/" + dirVariant + "/config.json");
 
         if (xdg !== "") {
             pushUnique(xdg + "/abricos/mango_stacking/config.json");
-            pushUnique(xdg + "/abricos/wayfire/config.json");
             pushUnique(xdg + "/abricos/mango/config.json");
             pushUnique(xdg + "/abricos/config.json");
         }

@@ -57,20 +57,18 @@ fi
 # Wait briefly if the greeter's compositor is still releasing DRM/seat (0ms when already gone).
 if command -v pgrep >/dev/null 2>&1; then
   i=0
-  while (( i < 40 )) && pgrep -u greeter -x 'mango_stacking|mango|wayfire|cage' >/dev/null 2>&1; do
+  while (( i < 40 )) && pgrep -u greeter -x 'mango_stacking|mango|cage' >/dev/null 2>&1; do
     sleep 0.03
     i=$((i + 1))
   done
   (( i > 0 )) && sleep 0.03
 fi
 
-# Fast-path argv parsing without spawning python3 for standard unquoted Exec= lines (e.g. `mango_stacking`, `wayfire`, `mango`).
+# Fast-path argv parsing without spawning python3 for standard unquoted Exec= lines (e.g. `mango_stacking`, `mango`).
 declare -a argv=()
 if (( $# == 0 )); then
   if command -v mango_stacking >/dev/null 2>&1; then
     argv=(mango_stacking)
-  elif command -v wayfire >/dev/null 2>&1; then
-    argv=(wayfire)
   elif command -v mango >/dev/null 2>&1; then
     argv=(mango)
   else
@@ -131,10 +129,6 @@ fi
 
 comp_base="$(basename "$resolved")"
 case "$comp_base" in
-  wayfire)
-    default_current="wayfire:wlroots"
-    default_session="wayfire"
-    ;;
   mango_stacking)
     default_current="mango:wlroots"
     default_session="mango_stacking"
