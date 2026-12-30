@@ -124,7 +124,7 @@ install_greeter_files() {
     run_root install -m 644 "$shell_dir/assets/mascot-cupcake.png" "$SHARE_DIR/assets/mascot-cupcake.png"
   fi
 
-  local tmp_mango tmp_wayfire
+  local tmp_mango
   tmp_mango="$(make_tmp)"
   cat >"$tmp_mango" <<'MANGO_GREETER'
 # Minimal MangoWM configuration dedicated to Abricos Login Manager (greetd).
@@ -135,20 +135,6 @@ cursor_size=24
 exec_once=/usr/share/abricos-greeter/run-qs.sh
 MANGO_GREETER
   run_root install -m 644 "$tmp_mango" "$ETC_ABRICOS/mango.conf"
-
-  tmp_wayfire="$(make_tmp)"
-  cat >"$tmp_wayfire" <<'WAYFIRE_GREETER'
-# Minimal Wayfire configuration dedicated to Abricos Login Manager (greetd).
-[core]
-plugins = autostart
-xwayland = false
-background_color = 0.05 0.06 0.09 1.0
-
-[autostart]
-autostart_wf_shell = false
-greeter = /usr/share/abricos-greeter/run-qs.sh
-WAYFIRE_GREETER
-  run_root install -m 644 "$tmp_wayfire" "$ETC_ABRICOS/wayfire.ini"
 }
 
 seed_initial_theme() {
@@ -164,25 +150,18 @@ seed_initial_theme() {
     sbase="$(basename "$shell_dir")"
     case "${sbase,,}" in
       abricos-mango_stacking|abricos-mango-stacking) variant="mango_stacking" ;;
-      abricos-wayfire) variant="wayfire" ;;
       abricos-mango)   variant="mango" ;;
       *)
         if [[ -f "$shell_dir/services/GreeterSyncService.qml" ]] && grep -q 'defaultSession:[[:space:]]*"mango_stacking"' "$shell_dir/services/GreeterSyncService.qml" 2>/dev/null; then
           variant="mango_stacking"
         elif [[ -f "$shell_dir/services/GreeterSyncService.qml" ]] && grep -q 'defaultSession:[[:space:]]*"mango"' "$shell_dir/services/GreeterSyncService.qml" 2>/dev/null; then
           variant="mango"
-        elif [[ -f "$shell_dir/services/GreeterSyncService.qml" ]] && grep -q 'defaultSession:[[:space:]]*"wayfire"' "$shell_dir/services/GreeterSyncService.qml" 2>/dev/null; then
-          variant="wayfire"
         elif [[ -f "${XDG_CONFIG_HOME:-$user_home/.config}/abricos/mango_stacking/config.json" ]]; then
           variant="mango_stacking"
-        elif [[ -f "${XDG_CONFIG_HOME:-$user_home/.config}/abricos/wayfire/config.json" ]]; then
-          variant="wayfire"
         elif [[ -f "${XDG_CONFIG_HOME:-$user_home/.config}/abricos/mango/config.json" ]]; then
           variant="mango"
         elif command -v mango_stacking >/dev/null 2>&1; then
           variant="mango_stacking"
-        elif command -v wayfire >/dev/null 2>&1; then
-          variant="wayfire"
         elif command -v mango >/dev/null 2>&1; then
           variant="mango"
         else

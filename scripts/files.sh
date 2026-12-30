@@ -6,9 +6,9 @@ set -euo pipefail
 
 variant="${1:-mango}"
 case "$variant" in
-  wayfire|mango|mango_stacking) ;;
+  mango|mango_stacking) ;;
   *)
-    printf 'Unknown variant: %s (expected wayfire, mango, or mango_stacking)\n' "$variant" >&2
+    printf 'Unknown variant: %s (expected mango or mango_stacking)\n' "$variant" >&2
     exit 2
     ;;
 esac
@@ -30,10 +30,7 @@ row() {
 
 row "Shell dir:" "$shell_dir"
 row "User config:" "$cfg_file"
-if [[ "$variant" == "wayfire" ]]; then
-  row "Wayfire config:" "$xdg_cfg/wayfire/wayfire.ini"
-  row "Portal config:" "$xdg_cfg/xdg-desktop-portal/wayfire-portals.conf"
-elif [[ "$variant" == "mango_stacking" ]]; then
+if [[ "$variant" == "mango_stacking" ]]; then
   row "Mango config:" "$xdg_cfg/mango_conf/config.conf"
   row "Mango shell config:" "$xdg_cfg/mango_conf/cfg/abricos-quickshell.conf"
   row "Mango theme config:" "$xdg_cfg/mango_conf/cfg/abricos-theme.conf"

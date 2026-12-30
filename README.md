@@ -45,15 +45,15 @@ Useful installer flags:
 | MangoWM theme sync | `~/.config/mango/cfg/abricos-theme.conf` |
 | Shared greeter (optional) | `/usr/share/abricos-greeter`, `/etc/abricos-greeter`, `/var/lib/abricos-greeter` |
 
-### Coexistence with `abricos-wayfire`
+### Coexistence with `abricos-mango_stacking`
 
-`abricos-mango` and `abricos-wayfire` can be installed side by side without clashing:
-- Separate shell directories: `~/.config/quickshell/abricos-mango` and `~/.config/quickshell/abricos-wayfire`.
-- Separate config files: `~/.config/abricos/mango/config.json` and `~/.config/abricos/wayfire/config.json` (existing `~/.config/abricos/config.json` or `~/.config/quickshell/abricos/config.json` is copied into `~/.config/abricos/mango/config.json` on first install without deleting the legacy file).
-- Dedicated CLI wrappers (`abricos-mango` / `abricos-wayfire`) plus a shared session-aware `abricos` dispatcher that detects `ABRICOS_VARIANT`, compositor environment (`WAYFIRE_SOCKET`, `MANGO_INSTANCE_SIGNATURE`, `XDG_CURRENT_DESKTOP`), or running compositor process.
-- Installing, updating, or starting `abricos-mango` only stops/restarts `~/.config/quickshell/abricos-mango` and never kills `abricos-wayfire`.
-- Uninstalling `abricos-mango` keeps the shared `abricos` dispatcher, the shared cross-shell `greetd` greeter, and any packages listed in `abricos-wayfire`'s `.abricos-manifest` while `abricos-wayfire` remains installed.
-- The optional **Abricos Login Manager (`greetd`)** is shared across both variants: it supports launching `mango` and `wayfire` sessions and pre-selects the session matching the variant that synced the theme.
+`abricos-mango` and `abricos-mango_stacking` can be installed side by side without clashing:
+- Separate shell directories: `~/.config/quickshell/abricos-mango` and `~/.config/quickshell/abricos-mango_stacking`.
+- Separate config files: `~/.config/abricos/mango/config.json` and `~/.config/abricos/mango_stacking/config.json` (existing `~/.config/abricos/config.json` or `~/.config/quickshell/abricos/config.json` is copied into `~/.config/abricos/mango/config.json` on first install without deleting the legacy file).
+- Dedicated CLI wrappers (`abricos-mango` / `abricos-mango_stacking`) plus a shared session-aware `abricos` dispatcher that detects `ABRICOS_VARIANT`, compositor environment (`MANGO_QS_SOCKET`, `MANGO_INSTANCE_SIGNATURE`, `XDG_CURRENT_DESKTOP`), or running compositor process (`mango`, `mango_stacking`).
+- Installing, updating, or starting `abricos-mango` only stops/restarts `~/.config/quickshell/abricos-mango` and never kills `abricos-mango_stacking`.
+- Uninstalling `abricos-mango` keeps the shared `abricos` dispatcher, the shared cross-shell `greetd` greeter, and any packages listed in `abricos-mango_stacking`'s `.abricos-manifest` while `abricos-mango_stacking` remains installed.
+- The optional **Abricos Login Manager (`greetd`)** is shared across both variants: it supports launching `mango` and `mango_stacking` sessions and pre-selects the session matching the variant that synced the theme.
 
 ## CLI Commands
 

@@ -1258,7 +1258,7 @@ esac
 WRAPPER_TAIL
 } >"$tmp_bin"
 
-# Build the shared session-aware `abricos` dispatcher (matches mango_stacking & wayfire verbatim).
+# Build the shared session-aware `abricos` dispatcher (matches mango_stacking verbatim).
 tmp_disp="$(mktemp)"
 cat <<'DISPATCHER' >"$tmp_disp"
 #!/usr/bin/env bash
@@ -1284,13 +1284,11 @@ chosen=""
 if [[ -n "${ABRICOS_VARIANT:-}" ]]; then
   case "${ABRICOS_VARIANT,,}" in
     mango_stacking|mango-stacking) chosen="$(find_cli abricos-mango_stacking)" ;;
-    mango|wayfire) chosen="$(find_cli "abricos-${ABRICOS_VARIANT,,}")" ;;
+    mango) chosen="$(find_cli abricos-mango)" ;;
   esac
 fi
 if [[ -z "$chosen" ]]; then
-  if [[ -n "${WAYFIRE_SOCKET:-}" || "$desktop_lower" == *wayfire* ]]; then
-    chosen="$(find_cli abricos-wayfire)"
-  elif [[ -n "${MANGO_QS_SOCKET:-}" || "$desktop_lower" == *mango_stacking* || "$desktop_lower" == *mango-stacking* ]]; then
+  if [[ -n "${MANGO_QS_SOCKET:-}" || "$desktop_lower" == *mango_stacking* || "$desktop_lower" == *mango-stacking* ]]; then
     chosen="$(find_cli abricos-mango_stacking)"
     [[ -z "$chosen" ]] && chosen="$(find_cli abricos-mango)"
   elif [[ -n "${MANGO_INSTANCE_SIGNATURE:-}" || "$desktop_lower" == *mango* ]]; then
@@ -1302,9 +1300,7 @@ if [[ -z "$chosen" ]]; then
   fi
 fi
 if [[ -z "$chosen" ]] && command -v pgrep >/dev/null 2>&1; then
-  if pgrep -u "$my_uid" -x wayfire >/dev/null 2>&1; then
-    chosen="$(find_cli abricos-wayfire)"
-  elif pgrep -u "$my_uid" -x mango_stacking >/dev/null 2>&1; then
+  if pgrep -u "$my_uid" -x mango_stacking >/dev/null 2>&1; then
     chosen="$(find_cli abricos-mango_stacking)"
   elif pgrep -u "$my_uid" -x mango >/dev/null 2>&1; then
     chosen="$(find_cli abricos-mango)"
@@ -1313,8 +1309,7 @@ fi
 if [[ -z "$chosen" ]]; then
   ms_cli="$(find_cli abricos-mango_stacking)"
   mg_cli="$(find_cli abricos-mango)"
-  wf_cli="$(find_cli abricos-wayfire)"
-  for cand in "$ms_cli" "$mg_cli" "$wf_cli"; do
+  for cand in "$ms_cli" "$mg_cli"; do
     if [[ -n "$cand" ]]; then
       chosen="$cand"
       break
@@ -1322,7 +1317,7 @@ if [[ -z "$chosen" ]]; then
   done
 fi
 if [[ -z "$chosen" ]]; then
-  echo "Error: no Abricos shell variant installed (expected abricos-mango_stacking, abricos-mango, or abricos-wayfire)." >&2
+  echo "Error: no Abricos shell variant installed (expected abricos-mango_stacking or abricos-mango)." >&2
   exit 1
 fi
 exec "$chosen" "$@"
@@ -1787,9 +1782,6 @@ is_mango_session() {
   if [[ -n "${MANGO_INSTANCE_SIGNATURE:-}" || "$desktop_lower" == *mango* ]]; then
     return 0
   fi
-  if [[ -n "${WAYFIRE_SOCKET:-}" || "$desktop_lower" == *wayfire* ]]; then
-    return 1
-  fi
   if command -v pgrep >/dev/null 2>&1 && pgrep -u "$(id -u)" -x mango >/dev/null 2>&1; then
     return 0
   fi
@@ -1853,7 +1845,7 @@ box_line "$C_GREEN" "$C_GREEN$C_BOLD" "$SYM_OK  Abricos (MangoWM) installed succ
 printf '%s%s%s%s%s\n' "$C_GREEN" "$BOX_BL" "$rule" "$BOX_BR" "$C_RESET"
 echo
 printf '  %sCommands:%s\n' "$C_BOLD" "$C_RESET"
-printf '    %s%-28s%s %s\n' "$C_CYAN" "abricos"                       "$C_RESET" "session-aware dispatcher (abricos-mango / abricos-wayfire)"
+printf '    %s%-28s%s %s\n' "$C_CYAN" "abricos"                       "$C_RESET" "session-aware dispatcher (abricos-mango / abricos-mango_stacking)"
 printf '    %s%-28s%s %s\n' "$C_CYAN" "abricos-mango"                 "$C_RESET" "start in foreground (Ctrl+C stops it)"
 printf '    %s%-28s%s %s\n' "$C_CYAN" "abricos-mango -d"              "$C_RESET" "start in background (stop with: abricos-mango kill)"
 printf '    %s%-28s%s %s\n' "$C_CYAN" "abricos-mango update"          "$C_RESET" "pull updates (mango), install, and restart"
@@ -1875,7 +1867,7 @@ echo
 printf '  %sNotes:%s\n' "$C_BOLD" "$C_RESET"
 printf '    %s Stop other bars or notification daemons (mako, dunst, waybar) first.\n' "$SYM_BULLET"
 printf '    %s All settings & custom themes live in 1 shareable file: %s\n' "$SYM_BULLET" "$USER_CFG_FILE"
-printf '    %s Coexists cleanly with abricos-wayfire (separate dirs/configs + shared dispatcher/greeter).\n' "$SYM_BULLET"
+printf '    %s Coexists cleanly with abricos-mango_stacking (separate dirs/configs + shared dispatcher/greeter).\n' "$SYM_BULLET"
 if [[ ( "$installed_bin" == "$HOME/.local/bin/abricos-mango" || "$installed_disp" == "$HOME/.local/bin/abricos" ) && ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
   warn "Add \$HOME/.local/bin to your PATH to run 'abricos-mango' / 'abricos' from anywhere."
 fi
