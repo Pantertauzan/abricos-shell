@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Syncs Abricos theme colors to MangoWM borders via scripts/sync-mango-theme.sh.
+// Syncs Abricos theme colors to mango_stacking borders & SSD titlebars via scripts/sync-mango-theme.sh.
 Singleton {
     id: root
 
@@ -12,7 +12,8 @@ Singleton {
     readonly property bool enabled: o.syncMangoBorders
     readonly property string scriptPath: Quickshell.shellPath("scripts/sync-mango-theme.sh")
     readonly property string syncKey: enabled
-        ? [o.colorBadgeFill, o.colorBorder, o.colorUrgent].join("|")
+        ? [o.colorBadgeFill, o.colorBorder, o.colorUrgent,
+           o.colorIslandBg, o.colorCardBg, o.colorText, o.colorForeground].join("|")
         : "off"
 
     property bool _ready: false
@@ -41,7 +42,9 @@ Singleton {
             return;
         root._pendingKey = key;
         syncProc.command = root.enabled
-            ? ["bash", root.scriptPath, "apply", o.colorBadgeFill, o.colorBorder, o.colorUrgent]
+            ? ["bash", root.scriptPath, "apply",
+               o.colorBadgeFill, o.colorBorder, o.colorUrgent,
+               o.colorIslandBg, o.colorCardBg, o.colorText, o.colorForeground]
             : ["bash", root.scriptPath, "clear"];
         syncProc.running = true;
     }

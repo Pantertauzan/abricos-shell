@@ -168,6 +168,7 @@ PY
   if [[ -n "$def_session" && "$def_session" =~ $session_re && "$def_session" != -* ]]; then
     case "${def_session,,}" in
       wayfire) session_exec="wayfire" ;;
+      mango_stacking|mango-stacking|"mango stacking") session_exec="mango_stacking" ;;
       mango|mangowm) session_exec="mango" ;;
       *) session_exec="$def_session" ;;
     esac
@@ -175,12 +176,22 @@ PY
   if [[ -n "$session_exec" ]]; then
     local_bin="${session_exec%% *}"
     if ! command -v -- "$local_bin" >/dev/null 2>&1; then
-      if [[ "${local_bin,,}" == "wayfire" ]] && command -v mango >/dev/null 2>&1; then
+      if [[ "${local_bin,,}" == "mango_stacking" ]] && command -v mango >/dev/null 2>&1; then
         session_exec="mango"
+      elif [[ "${local_bin,,}" == "mango_stacking" ]] && command -v wayfire >/dev/null 2>&1; then
+        session_exec="wayfire"
+      elif [[ "${local_bin,,}" == "wayfire" ]] && command -v mango_stacking >/dev/null 2>&1; then
+        session_exec="mango_stacking"
+      elif [[ "${local_bin,,}" == "wayfire" ]] && command -v mango >/dev/null 2>&1; then
+        session_exec="mango"
+      elif [[ "${local_bin,,}" == "mango" ]] && command -v mango_stacking >/dev/null 2>&1; then
+        session_exec="mango_stacking"
       elif [[ "${local_bin,,}" == "mango" ]] && command -v wayfire >/dev/null 2>&1; then
         session_exec="wayfire"
       elif [[ -z "${ABRICOS_GREETD_TOML:-}" ]]; then
-        if command -v wayfire >/dev/null 2>&1; then
+        if command -v mango_stacking >/dev/null 2>&1; then
+          session_exec="mango_stacking"
+        elif command -v wayfire >/dev/null 2>&1; then
           session_exec="wayfire"
         elif command -v mango >/dev/null 2>&1; then
           session_exec="mango"
@@ -189,12 +200,14 @@ PY
     fi
   fi
   if [[ -z "$session_exec" ]]; then
-    if command -v wayfire >/dev/null 2>&1; then
+    if command -v mango_stacking >/dev/null 2>&1; then
+      session_exec="mango_stacking"
+    elif command -v wayfire >/dev/null 2>&1; then
       session_exec="wayfire"
     elif command -v mango >/dev/null 2>&1; then
       session_exec="mango"
     else
-      session_exec="wayfire"
+      session_exec="mango_stacking"
     fi
   fi
 

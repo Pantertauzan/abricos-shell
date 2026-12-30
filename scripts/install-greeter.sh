@@ -163,23 +163,30 @@ seed_initial_theme() {
     local sbase
     sbase="$(basename "$shell_dir")"
     case "${sbase,,}" in
+      abricos-mango_stacking|abricos-mango-stacking) variant="mango_stacking" ;;
       abricos-wayfire) variant="wayfire" ;;
       abricos-mango)   variant="mango" ;;
       *)
-        if [[ -f "$shell_dir/services/GreeterSyncService.qml" ]] && grep -q 'defaultSession:[[:space:]]*"mango"' "$shell_dir/services/GreeterSyncService.qml" 2>/dev/null; then
+        if [[ -f "$shell_dir/services/GreeterSyncService.qml" ]] && grep -q 'defaultSession:[[:space:]]*"mango_stacking"' "$shell_dir/services/GreeterSyncService.qml" 2>/dev/null; then
+          variant="mango_stacking"
+        elif [[ -f "$shell_dir/services/GreeterSyncService.qml" ]] && grep -q 'defaultSession:[[:space:]]*"mango"' "$shell_dir/services/GreeterSyncService.qml" 2>/dev/null; then
           variant="mango"
         elif [[ -f "$shell_dir/services/GreeterSyncService.qml" ]] && grep -q 'defaultSession:[[:space:]]*"wayfire"' "$shell_dir/services/GreeterSyncService.qml" 2>/dev/null; then
           variant="wayfire"
+        elif [[ -f "${XDG_CONFIG_HOME:-$user_home/.config}/abricos/mango_stacking/config.json" ]]; then
+          variant="mango_stacking"
         elif [[ -f "${XDG_CONFIG_HOME:-$user_home/.config}/abricos/wayfire/config.json" ]]; then
           variant="wayfire"
         elif [[ -f "${XDG_CONFIG_HOME:-$user_home/.config}/abricos/mango/config.json" ]]; then
           variant="mango"
+        elif command -v mango_stacking >/dev/null 2>&1; then
+          variant="mango_stacking"
         elif command -v wayfire >/dev/null 2>&1; then
           variant="wayfire"
         elif command -v mango >/dev/null 2>&1; then
           variant="mango"
         else
-          variant="wayfire"
+          variant="mango_stacking"
         fi
         ;;
     esac

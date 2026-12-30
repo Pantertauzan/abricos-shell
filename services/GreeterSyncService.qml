@@ -30,7 +30,7 @@ Singleton {
         o.fontFamily, o.fontScale, o.islandRadius, o.badgeRadius,
         o.borderWidth, o.borderOpacity, o.windowOpacity, o.iconPack,
         o.animationsEnabled,
-        o.greeterMonitor, o.greeterAutoLogin, root._defaultUser, "mango", o.dateLanguage, root._resolvedWall
+        o.greeterMonitor, o.greeterAutoLogin, root._defaultUser, "mango_stacking", o.dateLanguage, root._resolvedWall
     ].join("|")
 
     property bool _ready: false
@@ -84,7 +84,7 @@ Singleton {
             loginMonitor: String(o.greeterMonitor ?? "").trim(),
             autoLogin: !!o.greeterAutoLogin,
             defaultUser: root._defaultUser,
-            defaultSession: "mango"
+            defaultSession: "mango_stacking"
         }, null, 2);
     }
 

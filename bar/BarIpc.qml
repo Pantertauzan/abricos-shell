@@ -3,20 +3,20 @@ import Quickshell
 import Quickshell.Io
 import "../services"
 
-// `abricos-mango ipc call bar <function> [args]`
-// Default MangoWM binds:
-//   bindr=SUPER,Super_L,spawn,abricos-mango ipc call bar toggleMenu start
-//   bind=SUPER,a,spawn,abricos-mango ipc call bar toggleMenu quickSettings
-//   bind=SUPER+CTRL,v,spawn,abricos-mango ipc call bar toggleAudio
-//   bind=SUPER,Escape,spawn,abricos-mango ipc call bar toggleMenu settings
-//   bind=SUPER,d,spawn,abricos-mango ipc call bar toggleMenu launcher
-//   bind=SUPER,v,spawn,abricos-mango ipc call bar toggleMenu clipboard
-//   bind=SUPER,h,spawn,abricos-mango ipc call bar toggleMenu notifications
-//   bind=SUPER,p,spawn,abricos-mango ipc call bar togglePower
-//   bind=SUPER+SHIFT,s,spawn,abricos-mango screenshot
-//   bind=SUPER,Tab,spawn,abricos-mango ipc call bar nextWorkspace
-//   bind=SUPER+SHIFT,Tab,spawn,abricos-mango ipc call bar prevWorkspace
-//   bind=CTRL+SHIFT,1..9,spawn,abricos-mango ipc call bar launchDock 1..9
+// `abricos-mango_stacking ipc call bar <function> [args]`
+// Default mango_stacking binds:
+//   bindr=SUPER,Super_L,spawn,abricos-mango_stacking ipc call bar toggleMenu start
+//   bind=SUPER,a,spawn,abricos-mango_stacking ipc call bar toggleMenu quickSettings
+//   bind=SUPER+CTRL,v,spawn,abricos-mango_stacking ipc call bar toggleAudio
+//   bind=SUPER,Escape,spawn,abricos-mango_stacking ipc call bar toggleMenu settings
+//   bind=SUPER,d,spawn,abricos-mango_stacking ipc call bar toggleMenu launcher
+//   bind=SUPER,v,spawn,abricos-mango_stacking ipc call bar toggleMenu clipboard
+//   bind=SUPER,h,spawn,abricos-mango_stacking ipc call bar toggleMenu notifications
+//   bind=SUPER,p,spawn,abricos-mango_stacking ipc call bar togglePower
+//   bind=SUPER+SHIFT,s,spawn,abricos-mango_stacking screenshot
+//   bind=SUPER,Tab,spawn,abricos-mango_stacking ipc call bar nextWorkspace
+//   bind=SUPER+SHIFT,Tab,spawn,abricos-mango_stacking ipc call bar prevWorkspace
+//   bind=CTRL+SHIFT,1..9,spawn,abricos-mango_stacking ipc call bar launchDock 1..9
 IpcHandler {
     target: "bar"
 

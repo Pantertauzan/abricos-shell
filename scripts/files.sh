@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Print key file and directory paths for Abricos Shell (MangoWM).
+# Print key file and directory paths for Abricos Shell (mango_stacking).
 # Usage: files.sh [variant] [shell_dir] [cfg_file]
 
 set -euo pipefail
 
-variant="${1:-mango}"
+variant="${1:-mango_stacking}"
 case "$variant" in
-  wayfire|mango) ;;
+  wayfire|mango|mango_stacking) ;;
   *)
-    printf 'Unknown variant: %s (expected wayfire or mango)\n' "$variant" >&2
+    printf 'Unknown variant: %s (expected wayfire, mango, or mango_stacking)\n' "$variant" >&2
     exit 2
     ;;
 esac
@@ -33,6 +33,11 @@ row "User config:" "$cfg_file"
 if [[ "$variant" == "wayfire" ]]; then
   row "Wayfire config:" "$xdg_cfg/wayfire/wayfire.ini"
   row "Portal config:" "$xdg_cfg/xdg-desktop-portal/wayfire-portals.conf"
+elif [[ "$variant" == "mango_stacking" ]]; then
+  row "Mango config:" "$xdg_cfg/mango_conf/config.conf"
+  row "Mango shell config:" "$xdg_cfg/mango_conf/cfg/abricos-quickshell.conf"
+  row "Mango theme config:" "$xdg_cfg/mango_conf/cfg/abricos-theme.conf"
+  row "Portal config:" "$xdg_cfg/xdg-desktop-portal/mango-portals.conf"
 else
   row "Mango config:" "$xdg_cfg/mango/config.conf"
   row "Mango shell config:" "$xdg_cfg/mango/cfg/abricos-quickshell.conf"

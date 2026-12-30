@@ -71,7 +71,7 @@ ColumnLayout {
 
     MenuCard {
         groupPos: "bottom"
-        SectionHeader { text: "Icons & Borders" }
+        SectionHeader { text: "Icons, Borders & Titlebars" }
 
         TabStrip {
             model: ["Minimal", "Default"]
@@ -80,8 +80,8 @@ ColumnLayout {
         }
 
         SwitchRow {
-            label: "Sync MangoWM Borders"
-            description: "Match window borders to active theme"
+            label: "Sync Mango Stacking Theme"
+            description: "Match window borders & titlebars to active theme"
             checked: ConfigService.options.syncMangoBorders
             onToggled: c => ConfigService.set("syncMangoBorders", c)
         }

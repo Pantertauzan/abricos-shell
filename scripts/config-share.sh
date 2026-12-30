@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Single-file user settings helper for Abricos MangoWM (~/.config/abricos/mango/config.json).
+# Single-file user settings helper for Abricos mango_stacking (~/.config/abricos/mango_stacking/config.json).
 # Manages one-time legacy migration, portable export for sharing, and safe import.
 #
 # Usage:
@@ -17,7 +17,7 @@ default_config_path() {
   if [[ -n "${ABRICOS_CONFIG:-}" ]]; then
     printf '%s\n' "$ABRICOS_CONFIG"
   else
-    printf '%s/abricos/mango/config.json\n' "${XDG_CONFIG_HOME:-$HOME/.config}"
+    printf '%s/abricos/mango_stacking/config.json\n' "${XDG_CONFIG_HOME:-$HOME/.config}"
   fi
 }
 

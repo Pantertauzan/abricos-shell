@@ -1,75 +1,79 @@
-# abricos-shell
+# abricos-shell (`mango_stacking` branch)
 
-A Quickshell desktop shell for **MangoWM** with attached curved drawers, a bento Start Menu dashboard, smart frameless app dock, draggable desktop widgets, RAM-only clipboard history, and an optional `greetd` login manager.
+A Quickshell desktop shell for **[mango_stacking](https://github.com/Pantertauzan/mango_stacking)** (stacking + tiling MangoWM fork) with attached curved drawers, a bento Start Menu dashboard, smart frameless app dock / bar taskbar, live border & SSD titlebar theme sync, draggable desktop widgets, RAM-only clipboard history, and an optional cross-shell `greetd` login manager.
 
 ## Features
 
-- **Attached Full-Width Top Bar** with solid curved drop-down drawers fused into the bar edge via inverse concave corners (zero overlap, no roll-up fadeaway, full no-animation mode):
-  - **Left (Arch icon)** -> **Bar Settings** drawer with horizontal icon+label sliding tabs (`General`, `Theme`, `Layout`, `System`), including `Box Radius`, `Box Padding`, `Ear Fillet`, `Animation Speed`, and customizable shell keybinds.
-  - **Center (Current window / Desktop)** -> **Start Menu** bento drawer (`Dashboard | Wi-Fi | Sound | Bluetooth | Notifications | Display | Theme | Dock` + trailing Power button) with an integrated app search bar and theme/wallpaper picker.
+- **Attached Full-Width Top / Bottom Bar** with solid curved drop-down drawers fused into the bar edge via inverse concave corners (zero overlap, no roll-up fadeaway, full no-animation mode):
+  - **Left (Arch icon + Active Window + Tray)** -> **Bar Settings** drawer with horizontal icon+label sliding tabs (`General`, `Theme`, `Layout`, `Notifications`, `System`), including `Box Radius`, `Bar Box Radius`, `Box Padding`, `Ear Fillet`, `Animation Speed`, and customizable shell keybinds.
+  - **Center (Workspaces / Taskbar)** -> **Start Menu** bento drawer (`Dashboard | Wi-Fi | Sound | Bluetooth | Notifications | Login | Theme | Dock` + trailing Power button) with an integrated app search bar and theme/wallpaper picker.
   - **Right (Clock & Status icons)** -> Clickable **Clock / Calendar** dropdown and **Quick Settings** panel with split toggle tiles, inline drill-down subviews (Wi-Fi, Bluetooth, Clipboard), expandable inline Audio Control under the volume slider, brightness/volume sliders, and screenshot trigger.
-- **Bento Dashboard** combining Weather, System Info (fastfetch-style card), Vertical Clock, Compact Monday-first Calendar, Vertical CPU/RAM/GPU meters, and a tall Media card with rotating circular artwork, progress ring, and Cava visualizer.
-- **Smart Frameless Bottom App Dock** supporting **Hidden** (`off`), **Smart** (`start` / empty desktop), and **Always** (`always`) visibility modes. Clicking an icon focuses the running window/workspace (`Ctrl+Click` opens a new instance), and `Ctrl+Shift+1..9` activates or launches pinned apps by slot.
+- **Live `mango_stacking` Border & SSD Titlebar Theme Sync** -> Syncs `focus_color`, `maximized_screen_color`, `border_color`, `urgent_color`, and server-side titlebar colors (`titlebar_bg_active`, `titlebar_bg_inactive`, `titlebar_fg_active`, `titlebar_fg_inactive`) directly into `~/.config/mango_conf/cfg/abricos-theme.conf` with live `inotify` / `mmsg` hot-reload (toggleable in **Bar Settings → Theme**).
+- **Bento Dashboard** combining Weather + Clock/Date, System Info (fastfetch-style card), Compact Monday-first Calendar, Circular CPU/RAM/GPU gauges, and a 1-row Spotify card with Cava visualizer.
+- **Smart Frameless App Dock / Bar Taskbar** supporting **Hidden** (`off`), **Smart** (`start` / empty desktop), and **Always** (`always`) visibility modes, plus **Island** or **In-Bar** placement. Clicking an icon focuses/unminimizes the running window (`Ctrl+Click` opens a new instance), and `Ctrl+Shift+1..9` activates or launches pinned apps by slot.
 - **Automatic Daemon Detection & Installation**:
   - Automatically detects and works with **NetworkManager** (`nmcli`), **iwd** (`iwctl`), **wpa_supplicant** (`wpa_cli`), and **ConnMan** (`connmanctl`).
   - Automatically detects **BlueZ** (`bluetoothd`, `bluetooth.service`, `bluetoothctl`) and handles `rfkill` unblocking + A2DP/HFP pairing agent.
   - `install.sh` installs a missing Wi-Fi or Bluetooth daemon automatically if none is present (without replacing existing daemons).
-- **Included Subsystems & Helpers**: Screenshots (`grim` + `slurp` + `hyprpicker`), RAM-only Clipboard history (text + images via `wl-clipboard`), Desktop Notifications, Level OSD, Draggable Desktop Widgets, MangoWM Border Sync, Wallpaper Switcher (`swaybg`), USB Auto-mount (`udisks2`), Single-file Config Export/Import (pinned `dockApps` stay local), and standalone cross-shell `greetd` Login Manager (`abricos-mango greeter`).
+- **Included Subsystems & Helpers**: Screenshots (`grim` + `slurp` + `hyprpicker`), RAM-only Clipboard history (text + images via `wl-clipboard`), Desktop Notifications, Level OSD, Draggable Desktop Widgets, `mango_stacking` Border & SSD Titlebar Sync, Wallpaper Switcher (`swaybg`), USB Auto-mount (`udisks2`), Single-file Config Export/Import (pinned `dockApps` stay local), and standalone cross-shell `greetd` Login Manager (`abricos-mango_stacking greeter`).
 
 ## Install (Arch-based Linux)
 
 ```bash
-git clone https://github.com/Pantertauzan/abricos-shell.git
+git clone -b mango_stacking https://github.com/Pantertauzan/abricos-shell.git
 cd abricos-shell
 bash install.sh
 ```
 
-The default branch is `mango`. On install, Abricos writes its MangoWM config to `~/.config/mango/cfg/abricos-quickshell.conf` (including `xwayland_persistence=0` for on-demand XWayland, layer rules for Abricos/Quickshell surfaces, and default `abricos-mango` keybinds).
+On install, Abricos writes its `mango_stacking` config to `~/.config/mango_conf/cfg/abricos-quickshell.conf` and `~/.config/mango_conf/cfg/abricos-theme.conf` (sourcing it from `~/.config/mango_conf/config.conf` — **never touching `~/.config/mango/`**). It configures `xwayland_persistence=0` for on-demand XWayland, layer rules for Abricos/Quickshell surfaces, and default `abricos-mango_stacking` keybinds.
 
 Useful installer flags:
 - `bash install.sh --check` — inspect hardware, detected Wi-Fi/Bluetooth daemons, and dependencies without changing anything.
 - `bash install.sh --required` — install required packages only (still ensures Wi-Fi & Bluetooth daemons if absent).
 - `bash install.sh --deps-only` — install dependencies only without copying files.
 - `bash install.sh --yes` — non-interactive install.
-- `bash install.sh --greeter` — also configure the Abricos `greetd` login screen.
+- `bash install.sh --greeter` — also configure the cross-shell Abricos `greetd` login screen.
 
 ### Paths
 
 | Item | Path |
 | --- | --- |
-| Shell files | `~/.config/quickshell/abricos-mango` |
-| User config (single shareable file) | `~/.config/abricos/mango/config.json` |
-| Dedicated CLI wrapper | `/usr/local/bin/abricos-mango` (fallback `~/.local/bin/abricos-mango`) |
+| Shell files | `~/.config/quickshell/abricos-mango_stacking` |
+| User config (single shareable file) | `~/.config/abricos/mango_stacking/config.json` |
+| Dedicated CLI wrapper | `/usr/local/bin/abricos-mango_stacking` (fallback `~/.local/bin/abricos-mango_stacking`) |
 | Session-aware dispatcher | `/usr/local/bin/abricos` (fallback `~/.local/bin/abricos`) |
-| MangoWM config | `~/.config/mango/cfg/abricos-quickshell.conf` |
-| MangoWM theme sync | `~/.config/mango/cfg/abricos-theme.conf` |
+| `mango_stacking` config | `~/.config/mango_conf/config.conf` |
+| `mango_stacking` shell hooks | `~/.config/mango_conf/cfg/abricos-quickshell.conf` |
+| `mango_stacking` theme sync | `~/.config/mango_conf/cfg/abricos-theme.conf` |
+| Portal config | `~/.config/xdg-desktop-portal/mango-portals.conf` |
 | Shared greeter (optional) | `/usr/share/abricos-greeter`, `/etc/abricos-greeter`, `/var/lib/abricos-greeter` |
 
-### Coexistence with `abricos-wayfire`
+### Coexistence with `abricos-mango` & `abricos-wayfire`
 
-`abricos-mango` and `abricos-wayfire` can be installed side by side without clashing:
-- Separate shell directories: `~/.config/quickshell/abricos-mango` and `~/.config/quickshell/abricos-wayfire`.
-- Separate config files: `~/.config/abricos/mango/config.json` and `~/.config/abricos/wayfire/config.json` (existing `~/.config/abricos/config.json` or `~/.config/quickshell/abricos/config.json` is copied into `~/.config/abricos/mango/config.json` on first install without deleting the legacy file).
-- Dedicated CLI wrappers (`abricos-mango` / `abricos-wayfire`) plus a shared session-aware `abricos` dispatcher that detects `ABRICOS_VARIANT`, compositor environment (`WAYFIRE_SOCKET`, `MANGO_INSTANCE_SIGNATURE`, `XDG_CURRENT_DESKTOP`), or running compositor process.
-- Installing, updating, or starting `abricos-mango` only stops/restarts `~/.config/quickshell/abricos-mango` and never kills `abricos-wayfire`.
-- Uninstalling `abricos-mango` keeps the shared `abricos` dispatcher, the shared cross-shell `greetd` greeter, and any packages listed in `abricos-wayfire`'s `.abricos-manifest` while `abricos-wayfire` remains installed.
-- The optional **Abricos Login Manager (`greetd`)** is shared across both variants: it supports launching `mango` and `wayfire` sessions and pre-selects the session matching the variant that synced the theme.
+`abricos-mango_stacking`, `abricos-mango`, and `abricos-wayfire` can all be installed side by side without clashing:
+- Separate shell directories: `~/.config/quickshell/abricos-mango_stacking`, `~/.config/quickshell/abricos-mango`, and `~/.config/quickshell/abricos-wayfire`.
+- Separate config files: `~/.config/abricos/mango_stacking/config.json`, `~/.config/abricos/mango/config.json`, and `~/.config/abricos/wayfire/config.json`.
+- Separate compositor config dirs: `~/.config/mango_conf/` vs `~/.config/mango/` vs `~/.config/wayfire/`.
+- Dedicated CLI wrappers (`abricos-mango_stacking` / `abricos-mango` / `abricos-wayfire`) plus a shared session-aware `abricos` dispatcher that detects `ABRICOS_VARIANT`, compositor environment (`MANGO_QS_SOCKET`, `WAYFIRE_SOCKET`, `MANGO_INSTANCE_SIGNATURE`, `XDG_CURRENT_DESKTOP`), or running compositor process (`mango_stacking`, `mango`, `wayfire`).
+- Installing, updating, or starting `abricos-mango_stacking` only stops/restarts `~/.config/quickshell/abricos-mango_stacking` and never kills sibling variants.
+- Uninstalling `abricos-mango_stacking` keeps the shared `abricos` dispatcher, the shared cross-shell `greetd` greeter, and any packages listed in sibling `.abricos-manifest` files while another variant remains installed.
+- The optional **Abricos Login Manager (`greetd`)** is shared across all variants: it discovers and launches `mango_stacking`, `mango`, and `wayfire` sessions and pre-selects the session matching whichever shell last synced it.
 
 ## CLI Commands
 
-Use `abricos-mango` directly, or `abricos` (dispatches to the active compositor variant, e.g. `abricos files`):
+Use `abricos-mango_stacking` directly, or `abricos` (dispatches to the active compositor variant, e.g. `abricos files`):
 
-- `abricos-mango` / `abricos-mango -d` / `abricos-mango kill` / `abricos-mango log -f`
-- `abricos-mango update` — pull latest from `mango` and reinstall in place
-- `abricos-mango screenshot [region|copy|full|all|window|edit]`
-- `abricos-mango config` / `abricos-mango files` / `abricos-mango export [file]` / `abricos-mango import <file>` (excludes pinned `dockApps` by default)
-- `abricos-mango greeter [--disable]` / `abricos-mango greeter-preview`
-- `abricos-mango uninstall [--keep-config] [--keep-packages] [-y]`
-- `abricos-mango help`
+- `abricos-mango_stacking` / `abricos-mango_stacking -d` / `abricos-mango_stacking kill` / `abricos-mango_stacking log -f`
+- `abricos-mango_stacking update` — pull latest from `mango_stacking` and reinstall in place
+- `abricos-mango_stacking screenshot [region|copy|full|all|window|edit]`
+- `abricos-mango_stacking config` / `abricos-mango_stacking files` / `abricos-mango_stacking export [file]` / `abricos-mango_stacking import <file>` (excludes pinned `dockApps` by default)
+- `abricos-mango_stacking greeter [--disable]` / `abricos-mango_stacking greeter-preview`
+- `abricos-mango_stacking uninstall [--keep-config] [--keep-packages] [-y]`
+- `abricos-mango_stacking help`
 
-## Default MangoWM Keybinds
+## Default `mango_stacking` Keybinds
 
-All shell keybinds can be customized in **Bar Settings → System → Keybinds** and are included in `abricos-mango export` / `abricos-mango import`.
+All shell keybinds can be customized in **Bar Settings → System → Keybinds** and are included in `abricos-mango_stacking export` / `import`.
 
 | Keybind | Action |
 | --- | --- |
@@ -87,6 +91,6 @@ All shell keybinds can be customized in **Bar Settings → System → Keybinds**
 
 ## Requirements
 
-Required runtime & core tools: `quickshell` (>= 0.3.0), `qt6-declarative`, `qt6-svg`, `xkeyboard-config`, `mmsg` (MangoWM), `systemd`, `udisks2`, `xdg-desktop-portal`, `xdg-desktop-portal-wlr`, `wireplumber` (or native PulseAudio `libpulse`), `pipewire-audio` / `pipewire-pulse`, a Wi-Fi daemon (`networkmanager` or `iwd`, auto-installed if absent), and `bluez` + `bluez-utils` (auto-installed if absent).
+Required runtime & core tools: `quickshell` (>= 0.3.0), `qt6-declarative`, `qt6-svg`, `xkeyboard-config`, [`mango_stacking`](https://github.com/Pantertauzan/mango_stacking) + `mmsg`, `systemd`, `udisks2`, `xdg-desktop-portal`, `xdg-desktop-portal-wlr`, `wireplumber` (or native PulseAudio `libpulse`), `pipewire-audio` / `pipewire-pulse`, a Wi-Fi daemon (`networkmanager` or `iwd`, auto-installed if absent), and `bluez` + `bluez-utils` (auto-installed if absent).
 
 Optional tools: `wl-clipboard`, `libnotify`, `grim`, `slurp`, `hyprpicker`, `noto-fonts`, `fontconfig`, `cava`, `swaybg`, `curl`, `power-profiles-daemon` (laptops), `brightnessctl` (laptops), `upower` (laptops), `nvidia-utils` (NVIDIA GPUs).

@@ -56,7 +56,7 @@ MenuCard {
         }
         StyledText {
             Layout.fillWidth: true
-            text: SystemInfoService.wm || "MangoWM"
+            text: SystemInfoService.wm || "Mango Stacking"
             color: Theme.text
             font.pixelSize: Theme.menuFontSizeSmall
             font.weight: Font.Bold
