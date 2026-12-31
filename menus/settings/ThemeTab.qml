@@ -80,10 +80,17 @@ ColumnLayout {
         }
 
         SwitchRow {
-            label: "Sync Mango Stacking Theme"
-            description: "Match window borders & titlebars to active theme"
+            label: "Sync Mango Border"
+            description: "Match window borders to active theme (off disables borders)"
             checked: ConfigService.options.syncMangoBorders
             onToggled: c => ConfigService.set("syncMangoBorders", c)
+        }
+
+        SwitchRow {
+            label: "Sync Mango Titlebars"
+            description: "Match window titlebar colors to active theme"
+            checked: ConfigService.options.syncMangoTitlebars
+            onToggled: c => ConfigService.set("syncMangoTitlebars", c)
         }
     }
 }

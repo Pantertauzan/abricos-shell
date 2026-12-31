@@ -111,6 +111,7 @@ Singleton {
             property string colorCapsule: Defaults.values.colorCapsule
             property var customThemes: Defaults.clone(Defaults.values.customThemes)
             property bool syncMangoBorders: Defaults.values.syncMangoBorders
+            property bool syncMangoTitlebars: Defaults.values.syncMangoTitlebars
             property string themeWallpaper: Defaults.values.themeWallpaper
             property string greeterMonitor: Defaults.values.greeterMonitor
             property bool greeterAutoLogin: Defaults.values.greeterAutoLogin

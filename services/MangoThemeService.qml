@@ -4,17 +4,23 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Syncs Abricos theme colors to mango_stacking borders & SSD titlebars via scripts/sync-mango-theme.sh.
+// Independently syncs Abricos theme colors to mango_stacking window borders and SSD titlebars
+// via scripts/sync-mango-theme.sh. When border sync is disabled, sets border_px=0 to disable borders fully.
 Singleton {
     id: root
 
     readonly property var o: ConfigService.options
-    readonly property bool enabled: o.syncMangoBorders
+    readonly property bool syncBorders: !!o.syncMangoBorders
+    readonly property bool syncTitlebars: !!o.syncMangoTitlebars
+    readonly property string tbInactiveFg: String(Theme.compositeOver(Theme.cardBg, Theme.textDim))
     readonly property string scriptPath: Quickshell.shellPath("scripts/sync-mango-theme.sh")
-    readonly property string syncKey: enabled
-        ? [o.colorBadgeFill, o.colorBorder, o.colorUrgent,
-           o.colorIslandBg, o.colorCardBg, o.colorText, o.colorForeground].join("|")
-        : "off"
+    readonly property string _borderKey: syncBorders
+        ? ["1", o.colorBadgeFill, o.colorBorder, o.colorUrgent].join("|")
+        : "0"
+    readonly property string _titlebarKey: syncTitlebars
+        ? ["1", o.colorIslandBg, o.colorCardBg, o.colorText, root.tbInactiveFg].join("|")
+        : "0"
+    readonly property string syncKey: root._borderKey + "::" + root._titlebarKey
 
     property bool _ready: false
     property string _lastApplied: ""
@@ -23,8 +29,7 @@ Singleton {
 
     Component.onCompleted: {
         root._ready = true;
-        if (root.enabled)
-            debounce.restart();
+        debounce.restart();
     }
 
     onSyncKeyChanged: {
@@ -41,11 +46,13 @@ Singleton {
         if (key === root._lastApplied)
             return;
         root._pendingKey = key;
-        syncProc.command = root.enabled
-            ? ["bash", root.scriptPath, "apply",
-               o.colorBadgeFill, o.colorBorder, o.colorUrgent,
-               o.colorIslandBg, o.colorCardBg, o.colorText, o.colorForeground]
-            : ["bash", root.scriptPath, "clear"];
+        syncProc.command = [
+            "bash", root.scriptPath, "sync",
+            root.syncBorders ? "1" : "0",
+            root.syncTitlebars ? "1" : "0",
+            o.colorBadgeFill, o.colorBorder, o.colorUrgent,
+            o.colorIslandBg, o.colorCardBg, o.colorText, root.tbInactiveFg
+        ];
         syncProc.running = true;
     }
 

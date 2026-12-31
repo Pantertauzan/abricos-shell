@@ -35,6 +35,7 @@ var values = {
     colorCapsule: "#152040",
     customThemes: [],
     syncMangoBorders: true,
+    syncMangoTitlebars: true,
     themeWallpaper: "assets/wallpapers/blue.png",
     greeterMonitor: "",
     greeterAutoLogin: false,
