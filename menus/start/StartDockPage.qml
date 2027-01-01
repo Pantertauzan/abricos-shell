@@ -43,7 +43,12 @@ ColumnLayout {
         }
     }
 
-    SectionBar { groupPos: "top"; title: "App Dock"; badge: root.modeBadge }
+    MenuBanner {
+        groupPos: "top"
+        icon: "dock"
+        title: "App Dock"
+        subtitle: root.modeBadge + " · " + DockService.entries.length + " pinned"
+    }
 
     MenuCard {
         groupPos: "middle"

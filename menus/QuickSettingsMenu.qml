@@ -280,6 +280,30 @@ AttachedDrawer {
                     }
                 }
 
+                Rectangle {
+                    implicitHeight: Math.round(32 * Theme.fontScale)
+                    implicitWidth: layLbl.implicitWidth + Math.round(20 * Theme.fontScale)
+                    radius: Math.round(implicitHeight / 2)
+                    color: layArea.containsMouse ? Theme.surfaceHover : Theme.surface
+
+                    Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }
+
+                    StyledText {
+                        id: layLbl
+                        anchors.centerIn: parent
+                        text: LayoutService.currentLabel || "ENG"
+                        font.pixelSize: Theme.menuFontSizeSmall
+                        font.weight: Font.Bold
+                    }
+                    MouseArea {
+                        id: layArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: LayoutService.next()
+                    }
+                }
+
                 CircleIconButton {
                     icon: "dashboard"
                     size: Math.round(32 * Theme.fontScale)
@@ -577,8 +601,9 @@ AttachedDrawer {
                 }
             }
 
-            // ── Bottom status pills (Battery on laptops, Layout, USB) ──
+            // ── Bottom status pills (Battery on laptops, USB when connected) ──
             RowLayout {
+                visible: BatteryService.available || UsbService.hasUsb
                 Layout.fillWidth: true
                 spacing: Math.round(6 * Theme.fontScale)
 
@@ -621,30 +646,6 @@ AttachedDrawer {
                     icon: "usb"
                     size: Math.round(30 * Theme.fontScale)
                     onClicked: { UsbService.openFileManager(""); root.close(); }
-                }
-
-                Rectangle {
-                    implicitHeight: Math.round(30 * Theme.fontScale)
-                    implicitWidth: layLbl.implicitWidth + Math.round(18 * Theme.fontScale)
-                    radius: Math.round(implicitHeight / 2)
-                    color: layArea.containsMouse ? Theme.surfaceHover : Theme.cardBg
-
-                    Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }
-
-                    StyledText {
-                        id: layLbl
-                        anchors.centerIn: parent
-                        text: LayoutService.currentLabel || "ENG"
-                        font.pixelSize: Theme.menuFontSizeSmall
-                        font.weight: Font.Bold
-                    }
-                    MouseArea {
-                        id: layArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: LayoutService.next()
-                    }
                 }
             }
         }

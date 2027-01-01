@@ -3,6 +3,7 @@ import "../services"
 
 // Material 3 Expressive scalloped "cookie" play/pause button:
 // morphs smoothly between a 10-lobe scalloped shape (playing) and a crisp circle (paused).
+// Uses GPU rotation on the Canvas item instead of per-frame Canvas repaints to avoid RAM/CPU churn.
 Item {
     id: root
 
@@ -15,7 +16,6 @@ Item {
     signal clicked()
 
     property real amp: root.playing ? 0.085 : 0.0
-    property real _spin: 0
 
     implicitWidth: root.size
     implicitHeight: root.size
@@ -31,18 +31,19 @@ Item {
         NumberAnimation { duration: Theme.durFast; easing.type: Theme.easing }
     }
 
-    FrameAnimation {
-        running: root.visible && root.playing && Theme.animEnabled
-        onTriggered: {
-            root._spin = (root._spin + frameTime * 0.35) % (Math.PI * 2);
-            cookie.requestPaint();
-        }
-    }
-
     Canvas {
         id: cookie
         anchors.fill: parent
         antialiasing: true
+        transformOrigin: Item.Center
+
+        RotationAnimation on rotation {
+            running: root.visible && root.playing && Theme.animEnabled
+            from: cookie.rotation
+            to: cookie.rotation + 360
+            duration: 18000
+            loops: Animation.Infinite
+        }
 
         onWidthChanged: requestPaint()
         onHeightChanged: requestPaint()
@@ -74,7 +75,7 @@ Item {
             ctx.beginPath();
             for (let i = 0; i <= steps; i++) {
                 const theta = (i / steps) * Math.PI * 2;
-                const r = baseR * (1 + amp * Math.cos(lobes * (theta + root._spin)));
+                const r = baseR * (1 + amp * Math.cos(lobes * theta));
                 const x = cx + Math.cos(theta) * r;
                 const y = cy + Math.sin(theta) * r;
                 if (i === 0) ctx.moveTo(x, y);

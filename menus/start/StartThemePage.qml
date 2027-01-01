@@ -29,7 +29,11 @@ ColumnLayout {
             width: parent.width
             spacing: Theme.menuSpacing
 
-            SectionBar { title: "Theme"; badge: ConfigService.options.themePreset }
+            MenuBanner {
+                icon: "paintbrush"
+                title: "Theme"
+                subtitle: "Active · " + ConfigService.options.themePreset
+            }
 
             GridLayout {
                 Layout.fillWidth: true
@@ -58,7 +62,7 @@ ColumnLayout {
                         color: Theme.cardBg
                         border.width: selected ? 2 : Math.max(1, Theme.thinBorderWidth)
                         border.color: selected ? Theme.badgeFill : tileArea.containsMouse ? Theme.textDim : Theme.cardBorder
-                        scale: tileArea.pressed ? 0.97 : tileArea.containsMouse ? 1.015 : 1.0
+                        scale: tileArea.pressed ? 0.98 : 1.0
                         Behavior on border.color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }
                         Behavior on scale { enabled: Theme.animEnabled; NumberAnimation { duration: Theme.durFast; easing.type: Theme.easing } }
 

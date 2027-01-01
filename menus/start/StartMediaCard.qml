@@ -63,6 +63,7 @@ MenuCard {
                 id: bgArt
                 anchors.fill: parent
                 source: root.active ? (SpotifyService.artUrl || "") : ""
+                sourceSize: Qt.size(160, 160)
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
                 cache: false
@@ -145,6 +146,7 @@ MenuCard {
                     anchors.fill: parent
                     visible: status === Image.Ready
                     source: root.active ? (SpotifyService.artUrl || "") : ""
+                    sourceSize: Qt.size(root.artSize * 2, root.artSize * 2)
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     cache: false

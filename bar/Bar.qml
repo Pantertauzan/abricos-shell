@@ -237,8 +237,6 @@ PanelWindow {
     LazyMenu {
         menuName: "settings"
         screenName: bar.screenName
-        keepAlive: true
-        prewarm: true
         popup: Component { BarSettingsMenu { menuName: "settings"; screenName: bar.screenName; barWindow: bar } }
     }
 
@@ -261,8 +259,6 @@ PanelWindow {
     LazyMenu {
         menuName: "calendar"
         screenName: bar.screenName
-        keepAlive: true
-        prewarm: true
         popup: Component { CalendarMenu { menuName: "calendar"; screenName: bar.screenName; barWindow: bar } }
     }
 
@@ -281,8 +277,6 @@ PanelWindow {
     LazyMenu {
         menuName: "clipboard"
         screenName: bar.screenName
-        keepAlive: true
-        prewarm: true
         popup: Component { ClipboardMenu { menuName: "clipboard"; screenName: bar.screenName; barWindow: bar } }
     }
 

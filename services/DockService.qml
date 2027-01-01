@@ -126,13 +126,14 @@ Singleton {
     }
 
     readonly property int tileSize: Math.round(iconSize * Theme.fontScale)
-    readonly property int pillPad: Math.round(10 * Theme.fontScale)
-    readonly property int tileGap: Math.round(10 * Theme.fontScale)
+    readonly property int pillPad: Math.round(14 * Theme.fontScale)
+    readonly property int pillPadX: Math.round(18 * Theme.fontScale)
+    readonly property int tileGap: Math.round(12 * Theme.fontScale)
     readonly property int bottomMargin: 0
     readonly property int pillWidth: hasApps
-        ? entries.length * tileSize + Math.max(0, entries.length - 1) * tileGap + pillPad * 2 : 0
+        ? entries.length * tileSize + Math.max(0, entries.length - 1) * tileGap + pillPadX * 2 : 0
     readonly property int pillHeight: hasApps ? tileSize + pillPad * 2 : 0
-    readonly property int reservedBottom: active ? pillHeight + Math.round(6 * Theme.fontScale) : 0
+    readonly property int reservedBottom: active ? pillHeight + Math.round(8 * Theme.fontScale) : 0
 
     function normalizeId(raw) {
         return String(raw ?? "").trim().replace(/\.desktop$/i, "").toLowerCase();
@@ -435,10 +436,7 @@ Singleton {
 
     function activateSlot(slot) {
         const idx = Math.floor(Number(slot)) - 1;
-        if (!isFinite(idx) || idx < 0 || idx >= root.entries.length)
-            return false;
-        root.activateOrLaunch(root.entries[idx], false, true);
-        return true;
+        return root.activateTaskbarIndex(idx, false, true);
     }
 
     function launch(entry) {

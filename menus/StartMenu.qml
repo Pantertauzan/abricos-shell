@@ -148,7 +148,7 @@ AttachedDrawer {
             property real slideY: 0
             width: pageViewport.width
             height: pageViewport.height
-            active: true
+            active: root.isOpen || root.visible || root.activeTab === "home"
             sourceComponent: root._componentFor(root.activeTab)
             transform: Translate { x: pageLoader.slideX; y: pageLoader.slideY }
             onLoaded: {

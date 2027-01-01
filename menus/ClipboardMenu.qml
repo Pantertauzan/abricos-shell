@@ -75,11 +75,12 @@ AttachedDrawer {
         Layout.fillWidth: true
         spacing: Theme.joinedGap
 
-        // ── 1. Header bar (joined flush to main card) ───────────────
-        SectionBar {
+        // ── 1. Hero Header Banner (matching LauncherMenu) ───────────
+        MenuBanner {
             groupPos: "top"
+            icon: "clipboard"
             title: "Clipboard"
-            badge: ClipboardService.count + " in RAM · " + ClipboardService.formatBytes(ClipboardService.totalBytes)
+            subtitle: ClipboardService.count + " in RAM · " + ClipboardService.formatBytes(ClipboardService.totalBytes)
         }
 
         // ── 2. Unified Search, Filter & History Card ────────────────

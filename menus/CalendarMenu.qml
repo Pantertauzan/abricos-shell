@@ -10,7 +10,7 @@ AttachedDrawer {
 
     edge: "right"
     panelWidth: Math.round(345 * Theme.fontScale)
-    showTopDivider: true
+    showTopDivider: false
     bodyPad: Math.round(Theme.menuPadding * 0.9)
 
     onIsOpenChanged: if (root.isOpen) calCard.goToday()
@@ -19,57 +19,19 @@ AttachedDrawer {
         Layout.fillWidth: true
         spacing: Theme.joinedGap
 
-        MenuCard {
+        MenuBanner {
             groupPos: "top"
-            pad: Math.round(Theme.menuPadding * 0.85)
-            spacing: 0
-
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Math.round(10 * Theme.fontScale)
-
-                Rectangle {
-                    implicitWidth: Math.round(34 * Theme.fontScale)
-                    implicitHeight: implicitWidth
-                    radius: Math.round(implicitHeight / 2)
-                    color: Theme.surface
-
-                    ThemedIcon {
-                        anchors.centerIn: parent
-                        name: "calendar"
-                        size: Math.round(18 * Theme.fontScale)
-                        color: Theme.accent
-                    }
-                }
-
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: 1
-
-                    StyledText {
-                        Layout.fillWidth: true
-                        text: TimeService.format("dddd, d MMMM")
-                        font.pixelSize: Theme.menuFontSize
-                        font.weight: Font.Bold
-                        color: Theme.text
-                        elide: Text.ElideRight
-                    }
-
-                    StyledText {
-                        Layout.fillWidth: true
-                        text: TimeService.format("yyyy · HH:mm")
-                        font.pixelSize: Theme.menuFontSizeSmall
-                        dim: true
-                        elide: Text.ElideRight
-                    }
-                }
-
+            icon: "calendar"
+            title: TimeService.format("dddd, d MMMM")
+            uppercase: false
+            subtitle: TimeService.format("yyyy · HH:mm")
+            trailing: [
                 Rectangle {
                     visible: !calCard.isCurrentMonth
-                    implicitWidth: todayLbl.implicitWidth + Math.round(14 * Theme.fontScale)
-                    implicitHeight: Math.round(24 * Theme.fontScale)
+                    implicitWidth: todayLbl.implicitWidth + Math.round(16 * Theme.fontScale)
+                    implicitHeight: Math.round(26 * Theme.fontScale)
                     radius: Math.round(implicitHeight / 2)
-                    color: todayArea.containsMouse ? Theme.badgeHover : Theme.badgeFill
+                    color: todayArea.containsMouse ? Qt.alpha(Theme.badgeFg, 0.28) : Qt.alpha(Theme.badgeFg, 0.16)
 
                     StyledText {
                         id: todayLbl
@@ -88,7 +50,7 @@ AttachedDrawer {
                         onClicked: calCard.goToday()
                     }
                 }
-            }
+            ]
         }
 
         StartCalendarCard {

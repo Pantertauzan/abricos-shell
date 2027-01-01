@@ -10,24 +10,65 @@ ColumnLayout {
     property bool active: true
     signal back()
     signal done()
-    spacing: Theme.menuSpacing
+    spacing: Theme.joinedGap
 
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: Math.round(6 * Theme.fontScale)
+    MenuBanner {
+        groupPos: "top"
+        icon: "clipboard"
+        title: "Clipboard"
+        subtitle: ClipboardService.count + " in RAM · " + ClipboardService.formatBytes(ClipboardService.totalBytes)
+        trailing: [
+            Rectangle {
+                visible: ClipboardService.count > 0
+                implicitWidth: clearLbl.implicitWidth + Math.round(14 * Theme.fontScale)
+                implicitHeight: Math.round(28 * Theme.fontScale)
+                radius: implicitHeight / 2
+                color: clearArea.containsMouse ? Theme.urgent : Qt.alpha(Theme.badgeFg, 0.16)
 
-        CircleIconButton { icon: "chevron-left"; onClicked: root.back() }
-        StyledText { Layout.fillWidth: true; text: "Clipboard History"; font.weight: Font.Bold }
-        MenuButton {
-            visible: ClipboardService.count > 0
-            text: "Clear"
-            danger: true
-            implicitHeight: Math.round(28 * Theme.fontScale)
-            onClicked: ClipboardService.clear()
-        }
+                StyledText {
+                    id: clearLbl
+                    anchors.centerIn: parent
+                    text: "Clear"
+                    font.pixelSize: Theme.menuFontSizeSmall
+                    font.weight: Font.Bold
+                    color: clearArea.containsMouse ? Theme.contrastOn(Theme.urgent) : Theme.badgeFg
+                }
+
+                MouseArea {
+                    id: clearArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: ClipboardService.clear()
+                }
+            },
+            Rectangle {
+                implicitWidth: Math.round(28 * Theme.fontScale)
+                implicitHeight: implicitWidth
+                radius: implicitHeight / 2
+                color: backArea.containsMouse ? Qt.alpha(Theme.badgeFg, 0.28) : Qt.alpha(Theme.badgeFg, 0.16)
+
+                ThemedIcon {
+                    anchors.centerIn: parent
+                    name: "chevron-left"
+                    size: Math.round(14 * Theme.fontScale)
+                    color: Theme.badgeFg
+                }
+
+                MouseArea {
+                    id: backArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.back()
+                }
+            }
+        ]
     }
 
     MenuCard {
+        groupPos: "bottom"
+
         StyledText {
             visible: ClipboardService.count === 0
             Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; dim: true

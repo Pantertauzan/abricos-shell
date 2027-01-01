@@ -3,6 +3,8 @@ import QtQuick.Layouts
 import "../services"
 
 // Borderless tonal pill navigation strip with a sliding full-pill active tab highlight.
+// Hover highlight sits strictly below the active indicator (z: 0 < z: 1 < z: 2) so
+// switching tabs never leaves a ghost/shadow overlap over the sliding pill.
 Item {
     id: root
 
@@ -17,6 +19,7 @@ Item {
     signal trailingClicked()
 
     property bool _ready: false
+    property int _hoveredIndex: -1
     readonly property int tabHeight: Math.round((compact ? 42 : 46) * Theme.fontScale)
     readonly property int activeIndex: {
         for (let i = 0; i < model.length; i++)
@@ -24,11 +27,14 @@ Item {
         return -1;
     }
     readonly property Item activeItem: activeIndex >= 0 && activeIndex < rep.count ? rep.itemAt(activeIndex) : null
+    readonly property Item hoveredItem: _hoveredIndex >= 0 && _hoveredIndex < rep.count && _hoveredIndex !== activeIndex
+        ? rep.itemAt(_hoveredIndex) : null
 
     Layout.fillWidth: true
     implicitHeight: tabHeight
 
     Component.onCompleted: Qt.callLater(() => { if (root) root._ready = true; })
+    onActiveTabChanged: root._hoveredIndex = -1
 
     RowLayout {
         id: row
@@ -42,9 +48,22 @@ Item {
             radius: height / 2
             color: Theme.cardBg
 
+            // Hover pill strictly behind the sliding active indicator (zero ghost overlap)
+            Rectangle {
+                z: 0
+                visible: root.hoveredItem !== null && root.hoveredItem.width > 0
+                y: 4
+                height: parent.height - 8
+                radius: height / 2
+                color: Theme.surfaceHover
+                width: root.hoveredItem ? root.hoveredItem.width : 0
+                x: root.hoveredItem ? (innerRow.x + root.hoveredItem.x) : 0
+            }
+
             // Sliding tonal active pill highlight
             Rectangle {
                 id: indicator
+                z: 1
                 visible: root.activeItem !== null && root.activeItem.width > 0
                 y: 4
                 height: parent.height - 8
@@ -65,6 +84,7 @@ Item {
 
             RowLayout {
                 id: innerRow
+                z: 2
                 anchors.fill: parent
                 anchors.margins: 4
                 spacing: Math.round(2 * Theme.fontScale)
@@ -73,18 +93,15 @@ Item {
                     id: rep
                     model: root.model
 
-                    delegate: Rectangle {
+                    delegate: Item {
                         id: tabBtn
                         required property var modelData
+                        required property int index
                         readonly property bool selected: root.activeTab === modelData.id
 
                         Layout.fillWidth: true
                         Layout.preferredWidth: 1
                         Layout.fillHeight: true
-                        radius: height / 2
-                        color: !tabBtn.selected && tabArea.containsMouse ? Theme.surfaceHover : "transparent"
-
-                        Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }
 
                         RowLayout {
                             anchors.centerIn: parent
@@ -128,7 +145,12 @@ Item {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: root.tabSelected(tabBtn.modelData.id)
+                            onEntered: root._hoveredIndex = tabBtn.index
+                            onExited: if (root._hoveredIndex === tabBtn.index) root._hoveredIndex = -1
+                            onClicked: {
+                                root._hoveredIndex = -1;
+                                root.tabSelected(tabBtn.modelData.id);
+                            }
                         }
                     }
                 }

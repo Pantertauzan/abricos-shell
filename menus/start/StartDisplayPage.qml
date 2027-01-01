@@ -70,46 +70,52 @@ ColumnLayout {
             width: parent.width
             spacing: Theme.joinedGap
 
-            // ── Card 1: Login overview & manual sync ────────────
-            MenuCard {
+            // ── Card 1: Login Hero Banner & manual sync ─────────
+            MenuBanner {
                 groupPos: "top"
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: Math.round(Theme.menuPadding * 1.1)
-
+                icon: root.autoLogin ? "lock" : "monitor"
+                title: "Login"
+                subtitle: root.autoLogin
+                    ? ("Auto-login · " + (root.effectiveUser || "user"))
+                    : ("Login monitor · " + (root.selectedMonitor || "Auto"))
+                trailing: [
                     Rectangle {
-                        implicitWidth: Math.round(64 * Theme.fontScale); implicitHeight: implicitWidth
-                        radius: Theme.menuRadius; color: Theme.surface
+                        enabled: !GreeterSyncService.syncing
+                        implicitWidth: syncRow.implicitWidth + Math.round(18 * Theme.fontScale)
+                        implicitHeight: Math.round(30 * Theme.fontScale)
+                        radius: implicitHeight / 2
+                        color: syncArea.containsMouse ? Qt.alpha(Theme.badgeFg, 0.28) : Qt.alpha(Theme.badgeFg, 0.16)
+                        opacity: enabled ? 1.0 : 0.55
 
-                        ThemedIcon {
+                        RowLayout {
+                            id: syncRow
                             anchors.centerIn: parent
-                            name: root.autoLogin ? "lock" : "monitor"
-                            size: Math.round(32 * Theme.fontScale)
-                            color: (root.autoLogin || root.selectedMonitor !== "") ? Theme.badgeFill : Theme.text
+                            spacing: Math.round(6 * Theme.fontScale)
+
+                            ThemedIcon {
+                                name: "refresh"
+                                size: Math.round(14 * Theme.fontScale)
+                                color: Theme.badgeFg
+                            }
+                            StyledText {
+                                text: GreeterSyncService.syncing ? "Syncing…"
+                                    : GreeterSyncService.syncCount > 0 ? "Synced" : "Sync"
+                                font.pixelSize: Theme.menuFontSizeSmall
+                                font.weight: Font.Bold
+                                color: Theme.badgeFg
+                            }
                         }
-                    }
 
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: Math.round(Theme.menuSpacing * 0.6)
-
-                        StyledText {
-                            Layout.fillWidth: true; font.weight: Font.Bold; elide: Text.ElideRight
-                            text: root.autoLogin
-                                ? "Auto-login · " + (root.effectiveUser || "user")
-                                : "Login monitor · " + (root.selectedMonitor || "Auto")
-                        }
-
-                        MenuButton {
-                            Layout.fillWidth: true
-                            enabled: !GreeterSyncService.syncing
-                            icon: "refresh"; text: "Sync to login screen"
-                            trailingText: GreeterSyncService.syncing ? "Syncing…"
-                                        : GreeterSyncService.syncCount > 0 ? "Synced" : ""
+                        MouseArea {
+                            id: syncArea
+                            anchors.fill: parent
+                            enabled: parent.enabled
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
                             onClicked: GreeterSyncService.applyAutoLogin()
                         }
                     }
-                }
+                ]
             }
 
             // ── Card 2: Auto-Login & Default User ───────────────

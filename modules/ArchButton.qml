@@ -11,7 +11,7 @@ Rectangle {
     readonly property bool active: PopupService.isOpen(root.menuId)
     readonly property bool hovered: area.containsMouse
 
-    implicitWidth: Theme.floatingBar ? Theme.barHeight : Math.round(Theme.badgeHeight + 6 * Theme.scale)
+    implicitWidth: Theme.barHeight
     implicitHeight: Theme.floatingBar ? Theme.barHeight : Theme.badgeHeight
     radius: Theme.barItemRadius
     color: Theme.floatingBar ? "transparent"
