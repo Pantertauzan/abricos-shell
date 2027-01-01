@@ -8,10 +8,9 @@ import "../notifications"
 ColumnLayout {
     id: root
 
-    spacing: Theme.joinedGap
+    spacing: Theme.menuSpacing
 
     MenuBanner {
-        groupPos: "top"
         icon: "bell"
         title: "Notification Center"
         subtitle: NotificationService.history.length > 0
@@ -45,15 +44,21 @@ ColumnLayout {
         ]
     }
 
-    MenuCard {
-        groupPos: "middle"
-        SwitchRow {
-            label: "Do Not Disturb"
-            description: "Silence popups while still logging notifications here"
-            checked: NotificationService.dnd
-            onToggled: c => NotificationService.dnd = c
-        }
-    }
+    ColumnLayout {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        spacing: Theme.joinedGap
 
-    NotificationHistoryList { groupPos: "bottom"; Layout.fillHeight: true }
+        MenuCard {
+            groupPos: "top"
+            SwitchRow {
+                label: "Do Not Disturb"
+                description: "Silence popups while still logging notifications here"
+                checked: NotificationService.dnd
+                onToggled: c => NotificationService.dnd = c
+            }
+        }
+
+        NotificationHistoryList { groupPos: "bottom"; Layout.fillHeight: true }
+    }
 }

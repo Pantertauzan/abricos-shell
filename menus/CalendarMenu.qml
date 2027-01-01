@@ -17,10 +17,9 @@ AttachedDrawer {
 
     ColumnLayout {
         Layout.fillWidth: true
-        spacing: Theme.joinedGap
+        spacing: Theme.menuSpacing
 
         MenuBanner {
-            groupPos: "top"
             icon: "calendar"
             title: TimeService.format("dddd, d MMMM")
             uppercase: false
@@ -55,7 +54,6 @@ AttachedDrawer {
 
         StartCalendarCard {
             id: calCard
-            groupPos: "bottom"
             active: true
             monthFormat: "MMMM yyyy"
             cellSize: Math.round(32 * Theme.fontScale)

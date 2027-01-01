@@ -10,10 +10,9 @@ ColumnLayout {
     property bool active: true
     signal back()
     signal done()
-    spacing: Theme.joinedGap
+    spacing: Theme.menuSpacing
 
     MenuBanner {
-        groupPos: "top"
         icon: "clipboard"
         title: "Clipboard"
         subtitle: ClipboardService.count + " in RAM · " + ClipboardService.formatBytes(ClipboardService.totalBytes)
@@ -67,7 +66,6 @@ ColumnLayout {
     }
 
     MenuCard {
-        groupPos: "bottom"
 
         StyledText {
             visible: ClipboardService.count === 0

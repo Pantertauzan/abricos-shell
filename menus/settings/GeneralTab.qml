@@ -101,6 +101,7 @@ ColumnLayout {
         }
 
         SliderRow {
+            visible: !Theme.floatingBar
             label: "Bar Box Radius"
             from: 0; to: 8; stepSize: 1
             formatter: v => Math.round(v) + " px"

@@ -73,11 +73,10 @@ AttachedDrawer {
 
     ColumnLayout {
         Layout.fillWidth: true
-        spacing: Theme.joinedGap
+        spacing: Theme.menuSpacing
 
         // ── 1. Hero Header Banner (matching LauncherMenu) ───────────
         MenuBanner {
-            groupPos: "top"
             icon: "clipboard"
             title: "Clipboard"
             subtitle: ClipboardService.count + " in RAM · " + ClipboardService.formatBytes(ClipboardService.totalBytes)
@@ -85,7 +84,6 @@ AttachedDrawer {
 
         // ── 2. Unified Search, Filter & History Card ────────────────
         MenuCard {
-            groupPos: "bottom"
             spacing: Math.round(Theme.menuSpacing * 0.8)
 
             SearchField {

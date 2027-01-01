@@ -89,6 +89,79 @@ make_tmp() {
   printf '%s' "$f"
 }
 
+emit_mango_greeter_conf() {
+  cat <<'MANGO_GREETER'
+# Minimal MangoWM configuration dedicated to Quicky Login Manager (greetd).
+animations=0
+xwayland_persistence=0
+enable_hotarea=0
+cursor_size=24
+exec_once=/usr/share/quicky-greeter/run-qs.sh
+MANGO_GREETER
+}
+
+emit_greetd_dropin() {
+  cat <<'PLYMOUTH_DROPIN'
+# Managed by quicky-shell: wait for Plymouth and DRM card nodes before starting the greeter compositor.
+[Unit]
+After=plymouth-quit-wait.service
+
+[Service]
+ExecStartPre=/usr/bin/sh -c 'command -v plymouth >/dev/null 2>&1 && plymouth quit >/dev/null 2>&1 || true; i=0; while [ -e /run/plymouth/pid ] && [ "$i" -lt 50 ]; do sleep 0.1; i=$((i+1)); done; i=0; while [ ! -e /dev/dri/card0 ] && [ ! -e /dev/dri/card1 ] && [ "$i" -lt 40 ]; do sleep 0.1; i=$((i+1)); done'
+PLYMOUTH_DROPIN
+}
+
+greeter_needs_update() {
+  local shell_dir="$1"
+  [[ -f "$shell_dir/greeter/shell.qml" ]] || return 1
+  [[ -d "$SHARE_DIR" ]] || return 0
+
+  # Stale QML files in installed greeter dir?
+  local old
+  for old in "$SHARE_DIR"/*.qml; do
+    [[ -f "$old" ]] || continue
+    [[ -f "$shell_dir/greeter/$(basename "$old")" ]] || return 0
+  done
+
+  # QML files & qmldir
+  local f base dst
+  for f in "$shell_dir/greeter"/*.qml "$shell_dir/greeter/qmldir"; do
+    [[ -f "$f" ]] || continue
+    dst="$SHARE_DIR/$(basename "$f")"
+    [[ -f "$dst" ]] && cmp -s "$f" "$dst" || return 0
+  done
+
+  # Greeter launcher scripts
+  for base in list-env.sh launch.sh run-qs.sh launch-session.sh; do
+    f="$shell_dir/greeter/$base"
+    [[ -f "$f" ]] || continue
+    dst="$SHARE_DIR/$base"
+    [[ -f "$dst" && -x "$dst" ]] && cmp -s "$f" "$dst" || return 0
+  done
+
+  # Assets (icons, wallpapers, mascot)
+  if [[ -d "$shell_dir/assets/icons" ]]; then
+    [[ -d "$SHARE_DIR/assets/icons" ]] && diff -qr "$shell_dir/assets/icons" "$SHARE_DIR/assets/icons" >/dev/null 2>&1 || return 0
+  fi
+  if [[ -d "$shell_dir/assets/wallpapers" ]]; then
+    [[ -d "$SHARE_DIR/assets/wallpapers" ]] && diff -qr "$shell_dir/assets/wallpapers" "$SHARE_DIR/assets/wallpapers" >/dev/null 2>&1 || return 0
+  fi
+  if [[ -f "$shell_dir/assets/mascot-cupcake.png" ]]; then
+    [[ -f "$SHARE_DIR/assets/mascot-cupcake.png" ]] && cmp -s "$shell_dir/assets/mascot-cupcake.png" "$SHARE_DIR/assets/mascot-cupcake.png" || return 0
+  fi
+
+  # Generated mango greeter config & greetd Plymouth drop-in
+  local tmp_cmp
+  tmp_cmp="$(make_tmp)"
+  emit_mango_greeter_conf >"$tmp_cmp"
+  [[ -f "$ETC_QUICKY/mango.conf" ]] && cmp -s "$tmp_cmp" "$ETC_QUICKY/mango.conf" || return 0
+
+  emit_greetd_dropin >"$tmp_cmp"
+  [[ -f "$DROPIN_DIR/10-quicky-plymouth.conf" ]] && cmp -s "$tmp_cmp" "$DROPIN_DIR/10-quicky-plymouth.conf" || return 0
+
+  return 1
+}
+
 install_greeter_files() {
   local shell_dir="$1"
   [[ -f "$shell_dir/greeter/shell.qml" ]] || { echo "Error: $shell_dir/greeter/shell.qml not found." >&2; exit 1; }
@@ -126,14 +199,7 @@ install_greeter_files() {
 
   local tmp_mango
   tmp_mango="$(make_tmp)"
-  cat >"$tmp_mango" <<'MANGO_GREETER'
-# Minimal MangoWM configuration dedicated to Quicky Login Manager (greetd).
-animations=0
-xwayland_persistence=0
-enable_hotarea=0
-cursor_size=24
-exec_once=/usr/share/quicky-greeter/run-qs.sh
-MANGO_GREETER
+  emit_mango_greeter_conf >"$tmp_mango"
   run_root install -m 644 "$tmp_mango" "$ETC_QUICKY/mango.conf"
 }
 
@@ -315,14 +381,7 @@ write_greetd_dropin() {
   # Prevent Plymouth/wlroots DRM race on boot (especially dual-GPU & high-refresh DP Arch/CachyOS systems).
   local tmp_dropin
   tmp_dropin="$(make_tmp)"
-  cat >"$tmp_dropin" <<'PLYMOUTH_DROPIN'
-# Managed by quicky-shell: wait for Plymouth and DRM card nodes before starting the greeter compositor.
-[Unit]
-After=plymouth-quit-wait.service
-
-[Service]
-ExecStartPre=/usr/bin/sh -c 'command -v plymouth >/dev/null 2>&1 && plymouth quit >/dev/null 2>&1 || true; i=0; while [ -e /run/plymouth/pid ] && [ "$i" -lt 50 ]; do sleep 0.1; i=$((i+1)); done; i=0; while [ ! -e /dev/dri/card0 ] && [ ! -e /dev/dri/card1 ] && [ "$i" -lt 40 ]; do sleep 0.1; i=$((i+1)); done'
-PLYMOUTH_DROPIN
+  emit_greetd_dropin >"$tmp_dropin"
   run_root install -m 644 "$tmp_dropin" "$DROPIN_DIR/10-quicky-plymouth.conf"
 }
 
@@ -456,6 +515,11 @@ case "$mode" in
     record_greeter_manifest "$shell_dir"
     echo "  Quicky Login Manager installed. Recovery tip: press Ctrl+Alt+F2 for a TTY if needed."
     ;;
+  --needs-update)
+    shell_dir="${2:-}"
+    [[ -n "$shell_dir" ]] || { echo "Usage: $0 --needs-update <shell_dir>" >&2; exit 2; }
+    greeter_needs_update "$shell_dir"
+    ;;
   --update-files)
     shell_dir="${2:-}"
     target_user="${3:-$default_target_user}"
@@ -493,7 +557,7 @@ case "$mode" in
     fi
     ;;
   *)
-    echo "Usage: $0 --detect-only | --install <shell_dir> [user] [--yes] | --update-files <shell_dir> [user] | --disable" >&2
+    echo "Usage: $0 --detect-only | --needs-update <shell_dir> | --install <shell_dir> [user] [--yes] | --update-files <shell_dir> [user] | --disable" >&2
     exit 2
     ;;
 esac

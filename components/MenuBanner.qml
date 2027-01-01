@@ -20,6 +20,11 @@ MenuCard {
 
     fill: Theme.badgeFill
     showBorder: false
+    groupPos: ""
+    topLeftRadius: root.cardRadius
+    topRightRadius: root.cardRadius
+    bottomLeftRadius: root.cardRadius
+    bottomRightRadius: root.cardRadius
     pad: Math.round(Theme.menuPadding * 0.9)
 
     RowLayout {

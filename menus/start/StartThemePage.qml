@@ -138,9 +138,12 @@ ColumnLayout {
                 font.pixelSize: Theme.menuFontSizeSmall; wrapMode: Text.WordWrap
             }
 
-            SectionBar {
+            MenuBanner {
+                icon: "dashboard"
                 title: "Widgets"
-                badge: !WidgetService.enabled ? "Off" : WidgetService.locked ? "Locked" : "Unlocked"
+                subtitle: !WidgetService.enabled ? "Disabled"
+                        : WidgetService.locked ? "Locked · click-through"
+                        : "Unlocked · drag to move"
             }
 
             StartWidgetsSection {}

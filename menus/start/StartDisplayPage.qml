@@ -68,11 +68,10 @@ ColumnLayout {
         ColumnLayout {
             id: body
             width: parent.width
-            spacing: Theme.joinedGap
+            spacing: Theme.menuSpacing
 
             // ── Card 1: Login Hero Banner & manual sync ─────────
             MenuBanner {
-                groupPos: "top"
                 icon: root.autoLogin ? "lock" : "monitor"
                 title: "Login"
                 subtitle: root.autoLogin
@@ -118,77 +117,82 @@ ColumnLayout {
                 ]
             }
 
-            // ── Card 2: Auto-Login & Default User ───────────────
-            MenuCard {
-                groupPos: root.autoLogin ? "bottom" : "middle"
-                SectionHeader { text: "Login & User" }
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: Theme.joinedGap
 
-                SwitchRow {
-                    Layout.fillWidth: true
-                    label: "Skip login screen (auto-login)"
-                    description: "Boot straight into your Wayland session as the default user"
-                    checked: root.autoLogin
-                    onToggled: c => root.setAutoLogin(c)
-                }
+                // ── Card 2: Auto-Login & Default User ───────────────
+                MenuCard {
+                    groupPos: root.autoLogin ? "" : "top"
+                    SectionHeader { text: "Login & User" }
 
-                SettingsTextField {
-                    id: userField
-                    label: "Default user"
-                    placeholder: root.currentUser !== "" ? ("e.g. " + root.currentUser) : "username"
-                    text: root.defaultUser
-                    onCommitted: t => root.commitDefaultUser(t)
-                }
+                    SwitchRow {
+                        Layout.fillWidth: true
+                        label: "Skip login screen (auto-login)"
+                        description: "Boot straight into your Wayland session as the default user"
+                        checked: root.autoLogin
+                        onToggled: c => root.setAutoLogin(c)
+                    }
 
-                MenuButton {
-                    visible: root.currentUser !== "" && root.defaultUser !== root.currentUser
-                    Layout.fillWidth: true; icon: "check"
-                    text: "Use current user (" + root.currentUser + ")"
-                    onClicked: root.commitDefaultUser(root.currentUser)
-                }
+                    SettingsTextField {
+                        id: userField
+                        label: "Default user"
+                        placeholder: root.currentUser !== "" ? ("e.g. " + root.currentUser) : "username"
+                        text: root.defaultUser
+                        onCommitted: t => root.commitDefaultUser(t)
+                    }
 
-                StyledText {
-                    visible: GreeterSyncService.lastNote !== ""
-                    Layout.fillWidth: true; wrapMode: Text.WordWrap
-                    text: GreeterSyncService.lastNote
-                    font.pixelSize: Theme.menuFontSizeSmall
-                    color: GreeterSyncService.lastNote.indexOf("Permission") >= 0
-                        || GreeterSyncService.lastNote.indexOf("requires") >= 0
-                        ? Theme.urgent : Theme.accent
-                }
-            }
+                    MenuButton {
+                        visible: root.currentUser !== "" && root.defaultUser !== root.currentUser
+                        Layout.fillWidth: true; icon: "check"
+                        text: "Use current user (" + root.currentUser + ")"
+                        onClicked: root.commitDefaultUser(root.currentUser)
+                    }
 
-            // ── Card 3: Monitor selection list (hidden when auto-login skips the login screen)
-            MenuCard {
-                groupPos: "bottom"
-                visible: !root.autoLogin
-                SectionHeader { text: "Login Screen Display" }
-
-                MenuButton {
-                    Layout.fillWidth: true; icon: "monitor"; text: "Auto (first detected)"
-                    trailingText: root.selectedMonitor === "" ? "Active" : ""
-                    highlighted: root.selectedMonitor === ""
-                    onClicked: root.pickMonitor("")
-                }
-
-                Repeater {
-                    model: Quickshell.screens
-
-                    delegate: MenuButton {
-                        required property var modelData
-                        readonly property bool isPicked: root.selectedMonitor === modelData.name
-
-                        Layout.fillWidth: true; icon: "monitor"
-                        text: root.screenLabel(modelData); trailingText: root.screenMeta(modelData)
-                        highlighted: isPicked
-                        onClicked: root.pickMonitor(modelData.name)
+                    StyledText {
+                        visible: GreeterSyncService.lastNote !== ""
+                        Layout.fillWidth: true; wrapMode: Text.WordWrap
+                        text: GreeterSyncService.lastNote
+                        font.pixelSize: Theme.menuFontSizeSmall
+                        color: GreeterSyncService.lastNote.indexOf("Permission") >= 0
+                            || GreeterSyncService.lastNote.indexOf("requires") >= 0
+                            ? Theme.urgent : Theme.accent
                     }
                 }
 
-                MenuButton {
-                    visible: root.selectedMonitor !== "" && !root.selectedConnected
-                    Layout.fillWidth: true; icon: "monitor"; text: root.selectedMonitor
-                    trailingText: "Disconnected"; highlighted: true
-                    onClicked: root.pickMonitor("")
+                // ── Card 3: Monitor selection list (hidden when auto-login skips the login screen)
+                MenuCard {
+                    groupPos: "bottom"
+                    visible: !root.autoLogin
+                    SectionHeader { text: "Login Screen Display" }
+
+                    MenuButton {
+                        Layout.fillWidth: true; icon: "monitor"; text: "Auto (first detected)"
+                        trailingText: root.selectedMonitor === "" ? "Active" : ""
+                        highlighted: root.selectedMonitor === ""
+                        onClicked: root.pickMonitor("")
+                    }
+
+                    Repeater {
+                        model: Quickshell.screens
+
+                        delegate: MenuButton {
+                            required property var modelData
+                            readonly property bool isPicked: root.selectedMonitor === modelData.name
+
+                            Layout.fillWidth: true; icon: "monitor"
+                            text: root.screenLabel(modelData); trailingText: root.screenMeta(modelData)
+                            highlighted: isPicked
+                            onClicked: root.pickMonitor(modelData.name)
+                        }
+                    }
+
+                    MenuButton {
+                        visible: root.selectedMonitor !== "" && !root.selectedConnected
+                        Layout.fillWidth: true; icon: "monitor"; text: root.selectedMonitor
+                        trailingText: "Disconnected"; highlighted: true
+                        onClicked: root.pickMonitor("")
+                    }
                 }
             }
         }

@@ -1751,18 +1751,20 @@ if [[ -f "$greeter_script" ]]; then
     bash "$greeter_script" --install "$INSTALL_DIR" "$CURRENT_USER" "${g_flags[@]+"${g_flags[@]}"}" \
       || warn "Greeter setup failed; retry later with 'quicky-mango_stacking greeter'."
   elif (( UPDATE_MODE )) && [[ -d "${GREETER_ROOT:-}/usr/share/quicky-greeter" ]]; then
-    if [[ -t 0 ]] && (( ! YES )); then
-      echo
-      if ask_yn "Quicky Login Manager is installed — update system greeter files now?" "y"; then
+    if bash "$greeter_script" --needs-update "$INSTALL_DIR"; then
+      if [[ -t 0 ]] && (( ! YES )); then
+        echo
+        if ask_yn "Quicky Login Manager files changed — update system greeter files now?" "y"; then
+          bash "$greeter_script" --update-files "$INSTALL_DIR" "$CURRENT_USER" \
+            || warn "Could not update greeter files; run 'quicky-mango_stacking greeter' to retry."
+        fi
+      elif (( YES )) && { [[ -n "${GREETER_ROOT:-}" ]] || sudo -n true 2>/dev/null; }; then
+        info "Updating Quicky Login Manager system files..."
         bash "$greeter_script" --update-files "$INSTALL_DIR" "$CURRENT_USER" \
           || warn "Could not update greeter files; run 'quicky-mango_stacking greeter' to retry."
+      else
+        info "Quicky Login Manager files changed; run 'quicky-mango_stacking greeter' to refresh system greeter files."
       fi
-    elif (( YES )) && { [[ -n "${GREETER_ROOT:-}" ]] || sudo -n true 2>/dev/null; }; then
-      info "Updating Quicky Login Manager system files..."
-      bash "$greeter_script" --update-files "$INSTALL_DIR" "$CURRENT_USER" \
-        || warn "Could not update greeter files; run 'quicky-mango_stacking greeter' to retry."
-    else
-      info "Quicky Login Manager is installed; run 'quicky-mango_stacking greeter' to refresh system greeter files."
     fi
   elif (( ! YES && ! UPDATE_MODE )) && [[ -t 0 ]]; then
     echo
