@@ -223,18 +223,19 @@ PanelWindow {
 
         Rectangle {
             id: frame
+            readonly property real borderW: Math.max(1, Theme.thinBorderWidth)
+            readonly property real innerR: Math.max(0, Theme.drawerRadius - borderW)
+
             anchors.fill: parent
             radius: Theme.drawerRadius
             color: Theme.drawerBg
-            border.width: Math.max(1, Theme.thinBorderWidth)
-            border.color: Theme.menuBorder
-            clip: true
 
             // Swallow clicks inside the settings window so catcher never dismisses it.
             MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
 
             ColumnLayout {
                 anchors.fill: parent
+                anchors.margins: frame.borderW
                 spacing: 0
 
                 // ── Draggable Titlebar ──────────────────────────────────────
@@ -242,6 +243,10 @@ PanelWindow {
                     id: titleBar
                     Layout.fillWidth: true
                     implicitHeight: Math.round(44 * Theme.fontScale)
+                    topLeftRadius: frame.innerR
+                    topRightRadius: frame.innerR
+                    bottomLeftRadius: 0
+                    bottomRightRadius: 0
                     color: Theme.cardBg
 
                     MouseArea {
@@ -328,6 +333,10 @@ PanelWindow {
                         id: sidebar
                         Layout.preferredWidth: Math.round(182 * Theme.fontScale)
                         Layout.fillHeight: true
+                        topLeftRadius: 0
+                        topRightRadius: 0
+                        bottomLeftRadius: frame.innerR
+                        bottomRightRadius: 0
                         color: Theme.cardBg
 
                         ColumnLayout {
@@ -471,6 +480,15 @@ PanelWindow {
                         }
                     }
                 }
+            }
+
+            Rectangle {
+                anchors.fill: parent
+                radius: frame.radius
+                color: "transparent"
+                border.width: frame.borderW
+                border.color: Theme.menuBorder
+                z: 10
             }
         }
     }

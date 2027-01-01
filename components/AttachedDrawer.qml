@@ -29,6 +29,7 @@ PanelWindow {
     readonly property real barBottom: Theme.barOuterHeight
     readonly property bool _floating: Theme.floatingDrawers
     readonly property real _floatGap: popup._floating ? Theme.floatingGap : 0
+    readonly property real _barGap: popup._floating ? Theme.drawerBarGap : 0
     readonly property bool _dockCutout: popup.isOpen && !popup.dim && popup.screenName !== ""
                                         && DockService.shownOnScreen(popup.screenName)
     readonly property real _ear: popup._floating ? 0 : Theme.earRadius
@@ -38,7 +39,7 @@ PanelWindow {
             : ((popup.edge === "center" || popup.edge === "anchor") ? Math.max(_ear * 2 + 12, 16) : _ear + 8))))
         : popup.panelWidth
     readonly property real _bottomReserve: popup._dockCutout ? DockService.reservedBottom + 8 : Math.round(16 * Theme.scale)
-    readonly property real _availHeight: stage.height > 0 ? Math.max(120, stage.height - popup._bottomReserve - popup._floatGap) : 800
+    readonly property real _availHeight: stage.height > 0 ? Math.max(120, stage.height - popup._bottomReserve - popup._barGap) : 800
     readonly property real _targetMaxH: popup.maxHeight > 0 ? Math.min(popup.maxHeight, popup._availHeight) : popup._availHeight
 
     property real _anchorCenterX: 0
@@ -167,8 +168,8 @@ PanelWindow {
                 return Math.round((stage.width - width) / 2);
             }
             y: Theme.barAtBottom
-                ? (stage.height - (height + popup._floatGap) * openProgress)
-                : (-height + (height + popup._floatGap) * openProgress)
+                ? (stage.height - (height + popup._barGap) * openProgress)
+                : (-height + (height + popup._barGap) * openProgress)
             opacity: 1
             focus: true
 

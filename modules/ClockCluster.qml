@@ -9,6 +9,7 @@ Rectangle {
     property string screenName: ""
     readonly property string menuId: PopupService.makeId("calendar", root.screenName)
     readonly property bool active: PopupService.isOpen(root.menuId)
+    readonly property bool hovered: area.containsMouse
     readonly property string formatted: TimeService.format(ConfigService.options.clockFormat || "HH:mm dd/MM/yyyy")
     readonly property var parsed: parseClock(formatted)
 
@@ -48,12 +49,13 @@ Rectangle {
         };
     }
 
-    implicitWidth: contentRow.implicitWidth + Math.round(10 * Theme.scale)
-    implicitHeight: Theme.badgeHeight
+    implicitWidth: contentRow.implicitWidth + (Theme.floatingBar ? Math.round(18 * Theme.scale) : Math.round(10 * Theme.scale))
+    implicitHeight: Theme.floatingBar ? Theme.barHeight : Theme.badgeHeight
     radius: Theme.barItemRadius
-    color: root.active ? Qt.alpha(Theme.text, 0.16)
-         : area.containsMouse ? Qt.alpha(Theme.text, 0.12)
-         : "transparent"
+    color: Theme.floatingBar ? "transparent"
+         : (root.active ? Qt.alpha(Theme.text, 0.16)
+          : area.containsMouse ? Qt.alpha(Theme.text, 0.12)
+          : "transparent")
     border.width: 0
 
     Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }

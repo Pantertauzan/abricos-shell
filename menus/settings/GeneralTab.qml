@@ -17,6 +17,7 @@ ColumnLayout {
             spacing: Theme.menuSpacing
 
             StyledText {
+                Layout.preferredWidth: Math.round(86 * Theme.fontScale)
                 text: "Bar Position"
                 font.pixelSize: Theme.menuFontSizeSmall
                 dim: true
@@ -35,6 +36,7 @@ ColumnLayout {
             spacing: Theme.menuSpacing
 
             StyledText {
+                Layout.preferredWidth: Math.round(86 * Theme.fontScale)
                 text: "Bar Style"
                 font.pixelSize: Theme.menuFontSizeSmall
                 dim: true
@@ -60,6 +62,7 @@ ColumnLayout {
             spacing: Theme.menuSpacing
 
             StyledText {
+                Layout.preferredWidth: Math.round(86 * Theme.fontScale)
                 text: "Drawer Style"
                 font.pixelSize: Theme.menuFontSizeSmall
                 dim: true

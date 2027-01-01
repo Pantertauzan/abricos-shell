@@ -18,13 +18,16 @@ Rectangle {
     readonly property string displayTitle: rawTitle !== "" ? rawTitle : "Desktop"
     readonly property string startMenuId: PopupService.makeId("start", root.screenName)
     readonly property bool startOpen: PopupService.isOpen(root.startMenuId)
+    readonly property bool hovered: area.containsMouse
     readonly property real cfgMaxW: Math.max(60, Math.round(ConfigService.options.windowTitleMaxWidth * Theme.fontScale))
     readonly property real maxW: root.maxWidthOverride > 0 ? Math.min(root.cfgMaxW, root.maxWidthOverride) : root.cfgMaxW
+    readonly property real padX: Theme.floatingBar ? Math.round(12 * Theme.scale) : Math.round(8 * Theme.scale)
 
-    implicitWidth: Math.min(root.maxW, row.implicitWidth + Math.round(16 * Theme.scale))
-    implicitHeight: Theme.badgeHeight
+    implicitWidth: Math.min(root.maxW, row.implicitWidth + root.padX * 2)
+    implicitHeight: Theme.floatingBar ? Theme.barHeight : Theme.badgeHeight
     radius: Theme.barItemRadius
-    color: root.startOpen ? Qt.alpha(Theme.text, 0.16) : (area.containsMouse ? Qt.alpha(Theme.text, 0.12) : "transparent")
+    color: Theme.floatingBar ? "transparent"
+         : (root.startOpen ? Qt.alpha(Theme.text, 0.16) : (area.containsMouse ? Qt.alpha(Theme.text, 0.12) : "transparent"))
     clip: true
 
     Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }
@@ -32,8 +35,8 @@ Rectangle {
     RowLayout {
         id: row
         anchors.fill: parent
-        anchors.leftMargin: Math.round(8 * Theme.scale)
-        anchors.rightMargin: Math.round(8 * Theme.scale)
+        anchors.leftMargin: root.padX
+        anchors.rightMargin: root.padX
         spacing: Math.round(6 * Theme.scale)
 
         ThemedIcon {
