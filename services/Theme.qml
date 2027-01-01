@@ -24,8 +24,9 @@ Singleton {
     readonly property bool squareJoinedCorners: o.joinedBoxesSquare !== false
     readonly property int barHeight: Math.round(Math.max(28, Math.min(44, o.barHeight)) * scale)
     readonly property int edgeMargin: floatingBar ? Math.round(6 * scale) : 0
-    readonly property int barOuterHeight: barHeight + edgeMargin
-    readonly property int floatingGap: floatingDrawers ? Math.round(8 * scale) : 0
+    readonly property int barOuterHeight: barHeight + edgeMargin * 2
+    readonly property int floatingGap: floatingDrawers ? (floatingBar ? edgeMargin : Math.round(8 * scale)) : 0
+    readonly property int drawerBarGap: floatingDrawers ? (floatingBar ? 0 : floatingGap) : 0
     readonly property int islandSpacing: Math.round(Math.max(0, o.islandSpacing) * scale)
     readonly property int sliderThickness: Math.max(6, Math.min(24, o.sliderThickness))
     readonly property int islandPadding: Math.max(2, Math.round(barHeight * 0.10))

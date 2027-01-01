@@ -51,8 +51,8 @@ Rectangle {
     implicitWidth: dotRow.implicitWidth + hPad * 2
     implicitHeight: Theme.badgeHeight
     radius: Theme.barItemRadius
-    color: Theme.barPillBg
-    border.width: 1
+    color: Theme.floatingBar ? "transparent" : Theme.barPillBg
+    border.width: Theme.floatingBar ? 0 : 1
     border.color: Theme.border
 
     onActiveIndexChanged: {

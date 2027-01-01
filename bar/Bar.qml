@@ -36,17 +36,22 @@ PanelWindow {
 
     component BarIsland: Rectangle {
         property real padX: Math.round(4 * Theme.scale)
+        property bool activeHighlight: false
+        property bool hoverHighlight: false
         default property alias content: innerRow.data
 
         implicitWidth: innerRow.implicitWidth + (Theme.floatingBar ? padX * 2 : 0)
         implicitHeight: Theme.floatingBar ? Theme.barHeight : Theme.badgeHeight
         radius: Theme.floatingBar ? Theme.barIslandRadius : 0
-        color: Theme.floatingBar ? Theme.barBg : "transparent"
+        color: !Theme.floatingBar ? "transparent"
+             : activeHighlight ? Theme.compositeOver(Theme.barBg, Qt.alpha(Theme.text, 0.16))
+             : hoverHighlight ? Theme.compositeOver(Theme.barBg, Qt.alpha(Theme.text, 0.10))
+             : Theme.barBg
         border.width: Theme.floatingBar ? Math.max(1, Theme.thinBorderWidth) : 0
         border.color: Theme.islandBorder
         Layout.alignment: Qt.AlignVCenter
 
-        Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durNormal } }
+        Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }
 
         Row {
             id: innerRow
@@ -58,10 +63,7 @@ PanelWindow {
         id: barBg
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.top: Theme.barAtBottom ? undefined : parent.top
-        anchors.bottom: Theme.barAtBottom ? parent.bottom : undefined
-        anchors.topMargin: Theme.barAtBottom ? 0 : Theme.edgeMargin
-        anchors.bottomMargin: Theme.barAtBottom ? Theme.edgeMargin : 0
+        anchors.verticalCenter: parent.verticalCenter
         height: Theme.barHeight
         color: Theme.floatingBar ? "transparent" : Theme.barBg
 
@@ -79,14 +81,16 @@ PanelWindow {
         RowLayout {
             id: leftRow
             anchors.left: parent.left
-            anchors.leftMargin: Theme.floatingBar ? Math.round(8 * Theme.scale) : Math.round(10 * Theme.scale)
+            anchors.leftMargin: Theme.floatingBar ? Theme.edgeMargin : Math.round(10 * Theme.scale)
             anchors.verticalCenter: parent.verticalCenter
             spacing: Math.round(8 * Theme.scale)
 
             BarIsland {
                 id: archIsland
-                padX: Math.round(3 * Theme.scale)
-                ArchButton { screenName: bar.screenName }
+                padX: 0
+                activeHighlight: archBtn.active
+                hoverHighlight: archBtn.hovered
+                ArchButton { id: archBtn; screenName: bar.screenName }
             }
             BarIsland {
                 id: wsIsland
@@ -105,7 +109,9 @@ PanelWindow {
         BarIsland {
             id: windowIsland
             readonly property bool centered: !DockService.inBar
-            padX: Math.round(6 * Theme.scale)
+            padX: 0
+            activeHighlight: windowTrigger.startOpen
+            hoverHighlight: windowTrigger.hovered
             anchors.verticalCenter: parent.verticalCenter
             x: {
                 if (centered)
@@ -121,7 +127,6 @@ PanelWindow {
                 screenName: bar.screenName
                 maxWidthOverride: {
                     const gap = Math.round(8 * Theme.scale);
-                    const islandPad = Theme.floatingBar ? windowIsland.padX * 2 : 0;
                     const trayPart = trayIsland.visible ? (gap + trayIsland.implicitWidth) : 0;
                     const baseLeftEnd = leftRow.x + archIsland.implicitWidth + gap + wsIsland.implicitWidth + trayPart;
                     if (!DockService.inBar) {
@@ -129,13 +134,13 @@ PanelWindow {
                         const rightBound = rightRow.x - Math.round(12 * Theme.scale);
                         const centerX = barBg.width / 2;
                         const halfRoom = Math.max(0, Math.min(centerX - leftBound, rightBound - centerX));
-                        return Math.max(0, Math.round(halfRoom * 2 - islandPad));
+                        return Math.max(0, Math.round(halfRoom * 2));
                     }
                     const startX = baseLeftEnd + gap;
                     const rightLimit = (taskbarIsland.visible && taskbarIsland.width > 0)
                         ? taskbarIsland.x - Math.round(12 * Theme.scale)
                         : rightRow.x - Math.round(12 * Theme.scale);
-                    return Math.max(0, Math.round(rightLimit - startX - islandPad));
+                    return Math.max(0, Math.round(rightLimit - startX));
                 }
             }
         }
@@ -157,17 +162,21 @@ PanelWindow {
         RowLayout {
             id: rightRow
             anchors.right: parent.right
-            anchors.rightMargin: Theme.floatingBar ? Math.round(8 * Theme.scale) : Math.round(10 * Theme.scale)
+            anchors.rightMargin: Theme.floatingBar ? Theme.edgeMargin : Math.round(10 * Theme.scale)
             anchors.verticalCenter: parent.verticalCenter
             spacing: Math.round(8 * Theme.scale)
 
             BarIsland {
-                padX: Math.round(4 * Theme.scale)
-                ClockCluster { screenName: bar.screenName }
+                padX: 0
+                activeHighlight: clockCluster.active
+                hoverHighlight: clockCluster.hovered
+                ClockCluster { id: clockCluster; screenName: bar.screenName }
             }
             BarIsland {
-                padX: Math.round(4 * Theme.scale)
-                QuickSettingsTrigger { screenName: bar.screenName }
+                padX: 0
+                activeHighlight: qsTrigger.active
+                hoverHighlight: qsTrigger.hovered
+                QuickSettingsTrigger { id: qsTrigger; screenName: bar.screenName }
             }
         }
     }

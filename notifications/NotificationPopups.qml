@@ -107,8 +107,8 @@ PanelWindow {
     anchors.bottom: win.atBottom
     anchors.left: !win.atRight
     anchors.right: win.atRight
-    margins.top: win.atBottom ? 0 : (Theme.barAtBottom ? win.floatGap : (Theme.barOuterHeight + win.floatGap))
-    margins.bottom: win.atBottom ? (Theme.barAtBottom ? (Theme.barOuterHeight + win.floatGap) : win.floatGap) : 0
+    margins.top: win.atBottom ? 0 : (Theme.barAtBottom ? win.floatGap : (Theme.barOuterHeight + Theme.drawerBarGap))
+    margins.bottom: win.atBottom ? (Theme.barAtBottom ? (Theme.barOuterHeight + Theme.drawerBarGap) : win.floatGap) : 0
     margins.left: win.atRight ? 0 : win.floatGap
     margins.right: win.atRight ? win.floatGap : 0
     implicitWidth: Math.round(win.drawerWidth + win.earR)
