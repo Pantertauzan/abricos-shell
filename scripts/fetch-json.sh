@@ -25,10 +25,10 @@ trap 'cleanup; exit 143' INT TERM HUP
 do_fetch() {
   local extra=("$@")
   local rc=0
-  tmp_out="$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/abricos-fetch.XXXXXX")"
+  tmp_out="$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/quicky-fetch.XXXXXX")"
   curl -sS -L --proto '=https,http' --proto-redir '=https,http' \
     --connect-timeout 8 --max-time 15 \
-    -A "abricos-shell/1.0" -H "Accept: application/json" \
+    -A "quicky-shell/1.0" -H "Accept: application/json" \
     "${extra[@]}" -w $'\n%{http_code}' -- "$url" >"$tmp_out" 2>/dev/null &
   curl_pid=$!
   wait "$curl_pid" || rc=$?

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Syncs Abricos's active visual theme, wallpaper, login monitor, default user,
-# date language, and greetd auto-login ([initial_session]) into /var/lib/abricos-greeter/ and /etc/greetd/config.toml.
+# Syncs Quicky's active visual theme, wallpaper, login monitor, default user,
+# date language, and greetd auto-login ([initial_session]) into /var/lib/quicky-greeter/ and /etc/greetd/config.toml.
 set -euo pipefail
 
 strict=0
@@ -13,8 +13,8 @@ while [[ "${1:-}" == --* ]]; do
   esac
 done
 
-state_dir="${ABRICOS_GREETER_STATE:-/var/lib/abricos-greeter}"
-greetd_toml="${ABRICOS_GREETD_TOML:-/etc/greetd/config.toml}"
+state_dir="${QUICKY_GREETER_STATE:-/var/lib/quicky-greeter}"
+greetd_toml="${QUICKY_GREETD_TOML:-/etc/greetd/config.toml}"
 payload="${1:-}"
 wall_src="${2:-}"
 
@@ -138,8 +138,8 @@ PY
   rm -f -- "$state_dir/monitors.conf" 2>/dev/null || true
 fi
 
-# Sync greetd [initial_session] auto-login when /etc/greetd/config.toml is managed by abricos-shell.
-if [[ -f "$greetd_toml" ]] && grep -q "Managed by abricos-shell" "$greetd_toml" 2>/dev/null; then
+# Sync greetd [initial_session] auto-login when /etc/greetd/config.toml is managed by quicky-shell.
+if [[ -f "$greetd_toml" ]] && grep -q "Managed by quicky-shell" "$greetd_toml" 2>/dev/null; then
   auto_on="0"
   def_user=""
   def_session=""
@@ -179,7 +179,7 @@ PY
         session_exec="mango"
       elif [[ "${local_bin,,}" == "mango" ]] && command -v mango_stacking >/dev/null 2>&1; then
         session_exec="mango_stacking"
-      elif [[ -z "${ABRICOS_GREETD_TOML:-}" ]]; then
+      elif [[ -z "${QUICKY_GREETD_TOML:-}" ]]; then
         if command -v mango_stacking >/dev/null 2>&1; then
           session_exec="mango_stacking"
         elif command -v mango >/dev/null 2>&1; then
@@ -200,22 +200,22 @@ PY
 
   valid_user=0
   if [[ -n "$def_user" && "$def_user" =~ ^[A-Za-z_][A-Za-z0-9_.-]*[$]?$ ]]; then
-    if [[ -n "${ABRICOS_GREETD_TOML:-}" ]] || id -u "$def_user" >/dev/null 2>&1; then
+    if [[ -n "${QUICKY_GREETD_TOML:-}" ]] || id -u "$def_user" >/dev/null 2>&1; then
       valid_user=1
     fi
   fi
 
   tmp_g="$(mktemp)"
   {
-    printf '# Managed by abricos-shell (Abricos Login Manager)\n'
+    printf '# Managed by quicky-shell (Quicky Login Manager)\n'
     printf '[terminal]\nvt = 1\n\n'
     if [[ "$auto_on" == "1" ]] && (( valid_user )); then
       printf '[initial_session]\n'
-      printf 'command = "/usr/share/abricos-greeter/launch-session.sh --autologin %s"\n' "$session_exec"
+      printf 'command = "/usr/share/quicky-greeter/launch-session.sh --autologin %s"\n' "$session_exec"
       printf 'user = "%s"\n\n' "$def_user"
     fi
     printf '[default_session]\n'
-    printf 'command = "/usr/share/abricos-greeter/launch.sh"\n'
+    printf 'command = "/usr/share/quicky-greeter/launch.sh"\n'
     printf 'user = "greeter"\n'
   } >"$tmp_g"
   chmod 644 "$tmp_g"
@@ -235,7 +235,7 @@ PY
         printf 'Login screen enabled on next boot.\n'
       fi
     elif (( apply_autologin )); then
-      printf "Permission denied on /etc/greetd/config.toml — run 'abricos greeter' once in terminal to enable auto-login.\n"
+      printf "Permission denied on /etc/greetd/config.toml — run 'quicky greeter' once in terminal to enable auto-login.\n"
     fi
   elif (( apply_autologin )); then
     if [[ "$auto_on" == "1" && "$valid_user" != "1" ]]; then
@@ -249,7 +249,7 @@ PY
   rm -f "$tmp_g"
   tmp_g=""
 elif (( apply_autologin )); then
-  printf "Auto-login requires Abricos Login Manager (run 'abricos greeter' in terminal first).\n"
+  printf "Auto-login requires Quicky Login Manager (run 'quicky greeter' in terminal first).\n"
 fi
 
 if (( ! state_ok )); then

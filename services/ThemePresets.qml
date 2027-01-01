@@ -7,7 +7,7 @@ import "ConfigDefaults.js" as Defaults
 import "ThemeStore.js" as Store
 
 // Color presets: built-in themes from <shell>/themes/*.json + user custom themes stored
-// inside the single ~/.config/abricos/config.json (`customThemes`) so everything shares in 1 file.
+// inside the single ~/.config/quicky/config.json (`customThemes`) so everything shares in 1 file.
 Singleton {
     id: root
 

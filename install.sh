@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Abricos (Quickshell bar for mango_stacking) — interactive installer for Arch-based systems.
+# Quicky (Quickshell bar for mango_stacking) — interactive installer for Arch-based systems.
 #
 # What it does:
 #   1. Scans system hardware and checks required/optional dependencies (already-installed
 #      packages are ignored; laptop-only & NVIDIA-only tools are auto-skipped when not needed).
 #   2. Explains every change it will make and asks for your confirmation before installing
 #      missing packages or modifying files.
-#   3. Installs into ~/.config/quickshell/abricos-mango_stacking (preserving config.json & custom themes),
-#      adds `abricos-mango_stacking` + session-aware `abricos` launcher to PATH, configures
+#   3. Installs into ~/.config/quickshell/quicky-mango_stacking (preserving config.json & custom themes),
+#      adds `quicky-mango_stacking` + session-aware `quicky` launcher to PATH, configures
 #      ~/.config/mango_conf autostart/keybinds/theme sync (never touching ~/.config/mango), and cleans up.
 #
 # RULE: when a feature starts using a new program, add a line to DEPS (and to README "Requirements").
@@ -22,8 +22,8 @@
 #   bash install.sh --laptop        force laptop mode   (default: auto-detected from battery/chassis)
 #   bash install.sh --desktop       force desktop mode  (skips power-profiles-daemon, brightnessctl, upower)
 #   bash install.sh -y, --yes       non-interactive: auto-accept missing deps and installation
-#   bash install.sh --update        update mode (used by `abricos-mango_stacking update`; skips file re-confirm)
-#   bash install.sh --greeter       also set up Abricos Login Manager (greetd) non-interactively
+#   bash install.sh --update        update mode (used by `quicky-mango_stacking update`; skips file re-confirm)
+#   bash install.sh --greeter       also set up Quicky Login Manager (greetd) non-interactively
 #   bash install.sh --no-color      disable ANSI colors
 #   INSTALL_DIR=/other/path bash install.sh     install somewhere else
 
@@ -34,11 +34,11 @@ SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CURRENT_USER="${USER:-$(id -un)}"
 CFG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 VARIANT="mango_stacking"
-CLI_NAME="abricos-mango_stacking"
-INSTALL_DIR="${INSTALL_DIR:-$CFG_HOME/quickshell/abricos-mango_stacking}"
-USER_CFG_FILE="${ABRICOS_CONFIG:-$CFG_HOME/abricos/mango_stacking/config.json}"
+CLI_NAME="quicky-mango_stacking"
+INSTALL_DIR="${INSTALL_DIR:-$CFG_HOME/quickshell/quicky-mango_stacking}"
+USER_CFG_FILE="${QUICKY_CONFIG:-$CFG_HOME/quicky/mango_stacking/config.json}"
 BIN_DIR="${BIN_DIR:-/usr/local/bin}"
-MARKER=".abricos-shell"      # marks a folder created by this installer
+MARKER=".quicky-shell"      # marks a folder created by this installer
 
 # Normalize trailing slashes (without turning "/" into "").
 [[ "$INSTALL_DIR" != "/" ]] && INSTALL_DIR="${INSTALL_DIR%/}"
@@ -98,7 +98,7 @@ for arg in "$@"; do
     --all) WITH_OPT=1 ;;
     --deps-only) COPY_FILES=0 ;;
     --keep-source) KEEP_SRC=1 ;;
-    --restart) ;; # accepted for compatibility with older abricos wrappers (graphical sessions always restart)
+    --restart) ;; # accepted for compatibility with older quicky wrappers (graphical sessions always restart)
     --rebuild) MODE="rebuild" ;;
     --laptop) IS_LAPTOP=1 ;;
     --desktop) IS_LAPTOP=0 ;;
@@ -250,13 +250,13 @@ DEPS=(
   "net_nm|nmcli|networkmanager|Wi-Fi + Ethernet daemon (auto-selected when no Wi-Fi daemon is active)"
   "net_iwd|iwctl|iwd|Wi-Fi daemon alongside systemd-networkd / dhcpcd"
   "lap|powerprofilesctl|power-profiles-daemon|laptop power profiles (Power Saver / Balanced / Performance)"
-  "lap|brightnessctl|brightnessctl|screen brightness badge/menu (laptops)"
-  "lap|upower|upower|laptop battery badge (UPower daemon over DBus)"
+  "lap|brightnessctl|brightnessctl|screen & keyboard backlight sliders in Quick Settings (laptops)"
+  "lap|upower|upower|laptop battery icon & charge readout (UPower daemon over DBus)"
   "nv|nvidia-smi|nvidia-utils|GPU usage badge (NVIDIA)"
   "opt|wl-paste|wl-clipboard|RAM-only clipboard manager + screenshot copy (text + images)"
   "opt|notify-send|libnotify|screenshot notifications + \"Send a test notification\" button"
-  "opt|grim|grim|screenshots (abricos-mango_stacking screenshot)"
-  "opt|slurp|slurp|region selection for screenshots (abricos-mango_stacking screenshot)"
+  "opt|grim|grim|screenshots (quicky-mango_stacking screenshot)"
+  "opt|slurp|slurp|region selection for screenshots (quicky-mango_stacking screenshot)"
   "opt|hyprpicker|hyprpicker|freeze screen during region screenshot (official Arch extra alternative to wayfreeze)"
   "bt|-|bluez|Bluetooth daemon over DBus (auto-installed if absent; needs bluetooth.service)"
   "bt|bluetoothctl|bluez-utils|Bluetooth pairing & A2DP audio profile agent (auto-installed if absent)"
@@ -264,7 +264,7 @@ DEPS=(
   "opt|fc-list|fontconfig|font list in Settings -> Size (hides bitmap and non-Latin fonts)"
   "opt|cava|cava|audio visualizer in the Spotify popup & widget"
   "opt|swaybg|swaybg|desktop wallpaper switcher in the Start Menu Theme tab"
-  "opt|curl|curl|weather forecast (Calendar) + abricos-mango_stacking update"
+  "opt|curl|curl|weather forecast (Calendar) + quicky-mango_stacking update"
 )
 
 # ── Preflight checks ────────────────────────────────────────────
@@ -290,10 +290,10 @@ if ! command -v pacman >/dev/null 2>&1; then
   exit 1
 fi
 
-# Guard against running a stray copy of install.sh outside the actual abricos-shell tree.
+# Guard against running a stray copy of install.sh outside the actual quicky-shell tree.
 if [[ "$MODE" != "rebuild" ]] && (( COPY_FILES )); then
   if [[ ! -f "$SRC/shell.qml" || ! -d "$SRC/bar" || ! -d "$SRC/services" ]]; then
-    die "Source directory '$SRC' does not look like abricos-shell (missing shell.qml / bar / services)."
+    die "Source directory '$SRC' does not look like quicky-shell (missing shell.qml / bar / services)."
   fi
 fi
 
@@ -339,7 +339,7 @@ rebuild_quickshell() {
 }
 
 if [[ "$MODE" == "rebuild" ]]; then
-  print_banner "Abricos  -  Quickshell Rebuild" "Rebuilding quickshell against your current Qt libraries"
+  print_banner "Quicky  -  Quickshell Rebuild" "Rebuilding quickshell against your current Qt libraries"
   rebuild_quickshell
   ok_msg "Quickshell rebuild finished."
   exit 0
@@ -409,7 +409,7 @@ if (( HAS_PACTL && ! HAS_WPCTL )) && ! have_pkg pipewire; then
   NATIVE_PA_ONLY=1
 fi
 
-# Detect active/enabled Wi-Fi & network daemons so Abricos works alongside the existing stack.
+# Detect active/enabled Wi-Fi & network daemons so Quicky works alongside the existing stack.
 svc_on() {
   [[ -d /run/systemd/system ]] && command -v systemctl >/dev/null 2>&1 || return 1
   systemctl is-active --quiet "$1" 2>/dev/null || systemctl is-enabled --quiet "$1" 2>/dev/null
@@ -502,8 +502,8 @@ real_src="$(readlink -f "$SRC" 2>/dev/null || echo "$SRC")"
 
 mango_dir="$CFG_HOME/mango_conf"
 mango_cfg_dir="$mango_dir/cfg"
-mango_abricos="$mango_cfg_dir/abricos-quickshell.conf"
-mango_theme="$mango_cfg_dir/abricos-theme.conf"
+mango_quicky="$mango_cfg_dir/quicky-quickshell.conf"
+mango_theme="$mango_cfg_dir/quicky-theme.conf"
 mango_main="$mango_dir/config.conf"
 
 is_safe_to_remove_src() {
@@ -530,11 +530,11 @@ fi
 
 # ── Banner & system overview ────────────────────────────────────
 if [[ "$MODE" == "check" ]]; then
-  print_banner "Abricos (Mango Stacking)  -  System & Dependency Check" "Dry-run mode: inspecting system without making changes"
+  print_banner "Quicky (Mango Stacking)  -  System & Dependency Check" "Dry-run mode: inspecting system without making changes"
 elif (( UPDATE_MODE )); then
-  print_banner "Abricos (Mango Stacking)  -  Updater" "Updating your Abricos Quickshell bar for mango_stacking"
+  print_banner "Quicky (Mango Stacking)  -  Updater" "Updating your Quicky Quickshell bar for mango_stacking"
 else
-  print_banner "Abricos (Mango Stacking)  -  Quickshell Bar" "Interactive installer for Arch-based Linux"
+  print_banner "Quicky (Mango Stacking)  -  Quickshell Bar" "Interactive installer for Arch-based Linux"
 fi
 
 audio_label="none detected (will install PipeWire + WirePlumber)"
@@ -568,9 +568,9 @@ if (( COPY_FILES )); then
   printf '  %s%-14s%s %s\n' "$C_DIM" "Install dir:" "$C_RESET" "$INSTALL_DIR"
   printf '  %s%-14s%s %s\n' "$C_DIM" "Config file:" "$C_RESET" "$USER_CFG_FILE"
   printf '  %s%-14s%s %s %s(fallback: %s)%s\n' \
-    "$C_DIM" "Launcher:" "$C_RESET" "$BIN_DIR/abricos-mango_stacking" "$C_DIM" "$HOME/.local/bin/abricos-mango_stacking" "$C_RESET"
+    "$C_DIM" "Launcher:" "$C_RESET" "$BIN_DIR/quicky-mango_stacking" "$C_DIM" "$HOME/.local/bin/quicky-mango_stacking" "$C_RESET"
   printf '  %s%-14s%s %s %s(session-aware; fallback: %s)%s\n' \
-    "$C_DIM" "Dispatcher:" "$C_RESET" "$BIN_DIR/abricos" "$C_DIM" "$HOME/.local/bin/abricos" "$C_RESET"
+    "$C_DIM" "Dispatcher:" "$C_RESET" "$BIN_DIR/quicky" "$C_DIM" "$HOME/.local/bin/quicky" "$C_RESET"
 fi
 
 TOTAL_STEPS=4
@@ -596,19 +596,21 @@ printf '  %s%s%s\n' "$C_DIM" "$(hr_line 72)" "$C_RESET"
 for entry in "${DEPS[@]}"; do
   IFS='|' read -r kind cmd pkg desc <<<"$entry"
   ok=0
-  if [[ "$cmd" == "-" ]]; then
-    have_pkg "$pkg" && ok=1
+  skip_reason=""
+  if [[ "$kind" == "lap" && "$IS_LAPTOP" -eq 0 ]]; then
+    skip_reason="skipped: desktop"
   else
-    command -v "$cmd" >/dev/null 2>&1 && ok=1
+    if [[ "$cmd" == "-" ]]; then
+      have_pkg "$pkg" && ok=1
+    else
+      command -v "$cmd" >/dev/null 2>&1 && ok=1
+    fi
   fi
 
-  skip_reason=""
-  if (( ! ok )); then
+  if (( ! ok )) && [[ -z "$skip_reason" ]]; then
     case "$kind" in
       lap)
-        if (( ! IS_LAPTOP )); then
-          skip_reason="skipped: desktop"
-        elif [[ "$pkg" == "power-profiles-daemon" ]] && have_pkg tlp; then
+        if [[ "$pkg" == "power-profiles-daemon" ]] && have_pkg tlp; then
           skip_reason="skipped: TLP installed (left as is)"
         fi
         ;;
@@ -647,7 +649,7 @@ for entry in "${DEPS[@]}"; do
     st_color="$C_RED$C_BOLD"
     st_sym="$SYM_WARN"
     manual+=("$cmd ($desc)")
-  elif [[ "$kind" == "req" || "$kind" == "pw" || "$kind" == "bt" || "$kind" == "net_nm" || "$kind" == "net_iwd" ]]; then
+  elif [[ "$kind" == "req" || "$kind" == "pw" || "$kind" == "bt" || "$kind" == "net_nm" || "$kind" == "net_iwd" || "$kind" == "lap" ]]; then
     st_color="$C_RED$C_BOLD"
     st_sym="$SYM_ERR"
     if [[ -z "${seen_req[$pkg]+x}" ]]; then
@@ -679,7 +681,7 @@ for entry in "${DEPS[@]}"; do
     case "$kind" in
       opt|alt) note=" ${C_DIM}[optional]${C_RESET}" ;;
       bt|net_nm|net_iwd) note=" ${C_DIM}[auto-required if absent]${C_RESET}" ;;
-      lap)                    note=" ${C_DIM}[optional, laptop]${C_RESET}" ;;
+      lap)                    note=" ${C_DIM}[required, laptop]${C_RESET}" ;;
       nv)                     note=" ${C_DIM}[optional, NVIDIA]${C_RESET}" ;;
       *)                      note="" ;;
     esac
@@ -748,12 +750,12 @@ if (( COPY_FILES )); then
   fi
   (( ++step_n ))
 
-  printf '  %s%d. Launcher CLI:%s Install %sabricos-mango_stacking%s + session-aware %sabricos%s dispatcher to %s (fallback: ~/.local/bin).\n' \
+  printf '  %s%d. Launcher CLI:%s Install %squicky-mango_stacking%s + session-aware %squicky%s dispatcher to %s (fallback: ~/.local/bin).\n' \
     "$C_BOLD" "$step_n" "$C_RESET" "$C_BOLD" "$C_RESET" "$C_BOLD" "$C_RESET" "$BIN_DIR"
   (( ++step_n ))
 
   printf '  %s%d. mango_stacking config:%s Ensure %s + %s and source line in %s.\n' \
-    "$C_BOLD" "$step_n" "$C_RESET" "$mango_abricos" "$mango_theme" "$mango_main"
+    "$C_BOLD" "$step_n" "$C_RESET" "$mango_quicky" "$mango_theme" "$mango_main"
   (( ++step_n ))
 
   if (( will_remove_src )); then
@@ -776,7 +778,7 @@ if [[ "$MODE" == "check" ]]; then
       info "Run 'bash install.sh --rebuild' to rebuild quickshell against your current Qt."
     elif [[ "$qs_ver_out" =~ quickshell[[:space:]]+([0-9]+)\.([0-9]+) ]] && (( 10#${BASH_REMATCH[1]} == 0 && 10#${BASH_REMATCH[2]} < 3 )); then
       echo
-      warn "Detected Quickshell ${BASH_REMATCH[1]}.${BASH_REMATCH[2]}; Abricos requires >= 0.3.0."
+      warn "Detected Quickshell ${BASH_REMATCH[1]}.${BASH_REMATCH[2]}; Quicky requires >= 0.3.0."
     fi
   fi
   echo
@@ -845,7 +847,7 @@ fi
 # ── Consent 2: Proceed with file & MangoWM installation ─────────
 if (( COPY_FILES && ! UPDATE_MODE && ! YES )); then
   echo
-  if ! ask_yn "Proceed with installing Abricos according to the plan above?" "n"; then
+  if ! ask_yn "Proceed with installing Quicky according to the plan above?" "n"; then
     info "Installation cancelled. No changes were made."
     exit 0
   fi
@@ -906,7 +908,7 @@ if (( ${#chosen_pkgs[@]} > 0 )); then
       fi
     fi
     if (( COPY_FILES )); then
-      if (( ! YES )) && ! ask_yn "Continue installing Abricos files anyway?" "n"; then
+      if (( ! YES )) && ! ask_yn "Continue installing Quicky files anyway?" "n"; then
         info "Stopped before modifying files. Fix the package issue and re-run install.sh."
         exit 1
       fi
@@ -930,6 +932,18 @@ if [[ -d /run/systemd/system ]]; then
         newly_enabled_svcs+=("power-profiles-daemon.service")
       else
         warn "Could not enable power-profiles-daemon.service."
+      fi
+    fi
+  fi
+  if (( IS_LAPTOP )) && have_pkg upower && ! systemctl is-active --quiet upower.service 2>/dev/null; then
+    if (( YES )) || { [[ -t 0 ]] && ask_yn "Enable and start upower.service now for battery monitoring?" "y"; }; then
+      was_up_enabled=0
+      systemctl is-enabled --quiet upower.service 2>/dev/null && was_up_enabled=1
+      if sudo systemctl enable --now upower.service; then
+        (( ! was_up_enabled )) && newly_enabled_svcs+=("upower.service")
+        ok_msg "Enabled and started upower.service"
+      else
+        warn "Could not enable upower.service."
       fi
     fi
   fi
@@ -995,10 +1009,10 @@ if command -v qs >/dev/null 2>&1; then
       info "Run 'bash install.sh --rebuild' later to rebuild quickshell."
     fi
   elif [[ "$qs_ver_out" =~ quickshell[[:space:]]+([0-9]+)\.([0-9]+) ]] && (( 10#${BASH_REMATCH[1]} == 0 && 10#${BASH_REMATCH[2]} < 3 )); then
-    warn "Detected Quickshell ${BASH_REMATCH[1]}.${BASH_REMATCH[2]}; Abricos requires Quickshell >= 0.3.0."
+    warn "Detected Quickshell ${BASH_REMATCH[1]}.${BASH_REMATCH[2]}; Quicky requires Quickshell >= 0.3.0."
   fi
 else
-  warn "'qs' (quickshell) is not installed yet — 'abricos-mango_stacking' will need quickshell before it can launch."
+  warn "'qs' (quickshell) is not installed yet — 'quicky-mango_stacking' will need quickshell before it can launch."
 fi
 
 if (( ! COPY_FILES )); then
@@ -1011,9 +1025,18 @@ fi
 section "3/4" "Installing Files & Launcher"
 
 # Capture repo metadata BEFORE any cleanup.
-repo_url="${ABRICOS_REPO:-https://github.com/Pantertauzan/abricos-shell}"
+repo_url="${QUICKY_REPO:-}"
+if [[ -z "$repo_url" ]]; then
+  origin_url="$(git -C "$SRC" remote get-url origin 2>/dev/null || true)"
+  if [[ "$origin_url" =~ ^git@github\.com:([^/]+/.+)$ ]]; then
+    repo_url="https://github.com/${BASH_REMATCH[1]}"
+  elif [[ "$origin_url" =~ ^https?:// ]]; then
+    repo_url="$origin_url"
+  fi
+fi
+[[ -z "$repo_url" ]] && repo_url="https://github.com/Pantertauzan/quicky-shell"
 repo_url="${repo_url%.git}"
-repo_branch="${ABRICOS_BRANCH:-$(git -C "$SRC" rev-parse --abbrev-ref HEAD 2>/dev/null || true)}"
+repo_branch="${QUICKY_BRANCH:-$(git -C "$SRC" rev-parse --abbrev-ref HEAD 2>/dev/null || true)}"
 [[ -z "$repo_branch" || "$repo_branch" == "HEAD" ]] && repo_branch="mango_stacking"
 
 if [[ "$real_src" == "$real_dst" ]]; then
@@ -1028,7 +1051,7 @@ else
   if [[ -d "$INSTALL_DIR" && ! -e "$INSTALL_DIR/$MARKER" ]]; then
     # Someone else's config: keep it, never delete it.
     backup="$INSTALL_DIR.bak-$(date +%Y%m%d-%H%M%S)"
-    warn "Existing non-abricos Quickshell config found; moving it to $backup"
+    warn "Existing non-quicky Quickshell config found; moving it to $backup"
     mv "$INSTALL_DIR" "$backup"
   fi
 
@@ -1042,7 +1065,7 @@ else
   fi
 
   # Migrate from an older install placed directly in ~/.config/quickshell:
-  # Quickshell ignores named configs (`qs -c abricos`) while ~/.config/quickshell/shell.qml exists.
+  # Quickshell ignores named configs (`qs -c quicky`) while ~/.config/quickshell/shell.qml exists.
   migrating_root=0
   if [[ "$real_dst" != "$real_old" && -e "$old_root/$MARKER" ]]; then
     migrating_root=1
@@ -1053,10 +1076,10 @@ else
   fi
 
   mkdir -p "$(dirname "$INSTALL_DIR")"
-  stage_dir="$(mktemp -d "$(dirname "$INSTALL_DIR")/.abricos-stage.XXXXXX")"
+  stage_dir="$(mktemp -d "$(dirname "$INSTALL_DIR")/.quicky-stage.XXXXXX")"
   tar -C "$SRC" --exclude=./.git --exclude=./.gitignore --exclude=./.claude \
       --exclude=./config.json --exclude=./config.json.tmp \
-      --exclude=./.abricos-shell --exclude=./.abricos-manifest \
+      --exclude=./.quicky-shell --exclude=./.quicky-manifest \
       --exclude='__pycache__' --exclude='*.pyc' -cf - . \
     | tar -C "$stage_dir" -xf -
   if [[ ! -f "$stage_dir/shell.qml" ]]; then
@@ -1082,10 +1105,10 @@ else
 
   while IFS= read -r -d '' rel; do
     rel="${rel#./}"
-    [[ "$rel" == "config.json" || "$rel" == "$MARKER" || "$rel" == ".abricos-manifest" || "$rel" == themes/*.json ]] && continue
+    [[ "$rel" == "config.json" || "$rel" == "$MARKER" || "$rel" == ".quicky-manifest" || "$rel" == themes/*.json ]] && continue
     [[ -z "${keep_files[$rel]+x}" ]] && rm -f "$INSTALL_DIR/$rel"
   done < <(cd "$INSTALL_DIR" && find . -type f -print0)
-  rm -f "$INSTALL_DIR/themes/abricos-sky.json" "$INSTALL_DIR/themes/abricos-warm.json"
+  rm -f "$INSTALL_DIR/themes/quicky-sky.json" "$INSTALL_DIR/themes/quicky-warm.json" "$INSTALL_DIR/themes/cross-my-heart.json"
   find "$INSTALL_DIR" -mindepth 1 -type d -empty -delete
   rm -rf "$stage_dir"
   stage_dir=""
@@ -1102,10 +1125,10 @@ else
   fi
 fi
 
-# Persist exact packages, transitive dependencies, & systemd services installed/enabled by Abricos
+# Persist exact packages, transitive dependencies, & systemd services installed/enabled by Quicky
 # for clean uninstall. Screen-sharing portals (xdg-desktop-portal / xdg-desktop-portal-wlr) are
-# intentionally excluded so they remain on the system even if Abricos is uninstalled.
-manifest_file="$INSTALL_DIR/.abricos-manifest"
+# intentionally excluded so they remain on the system even if Quicky is uninstalled.
+manifest_file="$INSTALL_DIR/.quicky-manifest"
 touch "$manifest_file"
 for p in "${newly_installed_pkgs[@]+"${newly_installed_pkgs[@]}"}"; do
   case "$p" in
@@ -1125,20 +1148,20 @@ for s in "${newly_enabled_svcs[@]+"${newly_enabled_svcs[@]}"}"; do
   grep -qx "SVC=$s" "$manifest_file" 2>/dev/null || printf 'SVC=%s\n' "$s" >>"$manifest_file"
 done
 
-# Build the `abricos-mango_stacking` launcher CLI wrapper.
+# Build the `quicky-mango_stacking` launcher CLI wrapper.
 tmp_bin="$(mktemp)"
-if [[ "$INSTALL_DIR" == "$CFG_HOME/quickshell/abricos-mango_stacking" ]]; then
-  dir_line='DIR="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/abricos-mango_stacking"'
+if [[ "$INSTALL_DIR" == "$CFG_HOME/quickshell/quicky-mango_stacking" ]]; then
+  dir_line='DIR="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/quicky-mango_stacking"'
 else
   printf -v dir_line 'DIR=%q' "$INSTALL_DIR"
 fi
-printf -v repo_line 'REPO=%q; [[ -n "${ABRICOS_REPO:-}" ]] && REPO="$ABRICOS_REPO"' "$repo_url"
-printf -v branch_line 'BRANCH=%q; [[ -n "${ABRICOS_BRANCH:-}" ]] && BRANCH="$ABRICOS_BRANCH"' "$repo_branch"
+printf -v repo_line 'REPO=%q; [[ -n "${QUICKY_REPO:-}" ]] && REPO="$QUICKY_REPO"' "$repo_url"
+printf -v branch_line 'BRANCH=%q; [[ -n "${QUICKY_BRANCH:-}" ]] && BRANCH="$QUICKY_BRANCH"' "$repo_branch"
 
 {
   printf '#!/usr/bin/env bash\n'
-  printf 'export ABRICOS_VARIANT="mango_stacking"\n'
-  printf 'export ABRICOS_CONFIG="${ABRICOS_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/abricos/mango_stacking/config.json}"\n'
+  printf 'export QUICKY_VARIANT="mango_stacking"\n'
+  printf 'export QUICKY_CONFIG="${QUICKY_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/quicky/mango_stacking/config.json}"\n'
   printf '%s\n' "$dir_line"
   cat <<'WRAPPER_HEAD'
 if [[ "${1:-}" == "help" || "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
@@ -1156,7 +1179,7 @@ if [[ "${1:-}" == "files" ]]; then
     echo "Error: $DIR/scripts/files.sh not found." >&2
     exit 1
   fi
-  exec bash "$DIR/scripts/files.sh" "$ABRICOS_VARIANT" "$DIR" "$ABRICOS_CONFIG"
+  exec bash "$DIR/scripts/files.sh" "$QUICKY_VARIANT" "$DIR" "$QUICKY_CONFIG"
 fi
 if [[ "${1:-}" == "export" ]]; then
   shift
@@ -1176,7 +1199,7 @@ if [[ "${1:-}" == "greeter" ]]; then
   shift
   case "${1:-}" in
     -h|--help|help)
-      echo "Usage: abricos-mango_stacking greeter [--disable | --detect-only | --yes]"
+      echo "Usage: quicky-mango_stacking greeter [--disable | --detect-only | --yes]"
       exit 0
       ;;
     --disable|--detect-only)
@@ -1187,7 +1210,7 @@ if [[ "${1:-}" == "greeter" ]]; then
 fi
 if [[ "${1:-}" == "greeter-preview" ]]; then
   shift
-  ABRICOS_GREETER_ICONS="$DIR/assets/icons" ABRICOS_GREETER_WALLS="$DIR/assets/wallpapers" \
+  QUICKY_GREETER_ICONS="$DIR/assets/icons" QUICKY_GREETER_WALLS="$DIR/assets/wallpapers" \
     exec qs -p "$DIR/greeter" "$@"
 fi
 if [[ "${1:-}" == "uninstall" ]]; then
@@ -1196,7 +1219,7 @@ if [[ "${1:-}" == "uninstall" ]]; then
     echo "Error: $DIR/scripts/uninstall.sh not found." >&2
     exit 1
   fi
-  tmp_u="$(mktemp "${TMPDIR:-/tmp}/abricos-uninstall.XXXXXX.sh")" || exit 1
+  tmp_u="$(mktemp "${TMPDIR:-/tmp}/quicky-uninstall.XXXXXX.sh")" || exit 1
   if ! cp "$DIR/scripts/uninstall.sh" "$tmp_u" || ! chmod 700 "$tmp_u"; then
     rm -f "$tmp_u"
     echo "Error: failed to stage uninstall script." >&2
@@ -1213,10 +1236,10 @@ WRAPPER_HEAD
   printf '  %s\n' "$branch_line"
   cat <<'WRAPPER_TAIL'
   ARCHIVE="$REPO/archive/refs/heads/$BRANCH.tar.gz"
-  tmp="$(mktemp -d "${TMPDIR:-/tmp}/abricos-update.XXXXXX")"
+  tmp="$(mktemp -d "${TMPDIR:-/tmp}/quicky-update.XXXXXX")"
   trap 'rm -rf "$tmp"' EXIT INT TERM
   mkdir -p "$tmp/src"
-  echo "Updating Abricos ($BRANCH)..."
+  echo "Updating Quicky ($BRANCH)..."
   downloaded=0
   if command -v curl >/dev/null 2>&1 \
      && curl -fsSL "$ARCHIVE" -o "$tmp/src.tar.gz" 2>/dev/null \
@@ -1238,11 +1261,11 @@ WRAPPER_HEAD
     fi
   fi
   if (( ! downloaded )) || [[ ! -f "$tmp/src/install.sh" ]]; then
-    echo "Error: failed to download Abricos ($BRANCH) without login." >&2
+    echo "Error: failed to download Quicky ($BRANCH) without login." >&2
     echo "Check your internet connection, or make sure $REPO is public on GitHub." >&2
     exit 1
   fi
-  INSTALL_DIR="$DIR" BIN_DIR="$(cd "$(dirname "$0")" && pwd)" ABRICOS_REPO="$REPO" ABRICOS_BRANCH="$BRANCH" \
+  INSTALL_DIR="$DIR" BIN_DIR="$(cd "$(dirname "$0")" && pwd)" QUICKY_REPO="$REPO" QUICKY_BRANCH="$BRANCH" \
     bash "$tmp/src/install.sh" --update --keep-source --restart "$@"
   exit 0
 fi
@@ -1260,11 +1283,11 @@ esac
 WRAPPER_TAIL
 } >"$tmp_bin"
 
-# Build the shared session-aware `abricos` dispatcher (matches mango verbatim).
+# Build the shared session-aware `quicky` dispatcher (matches mango verbatim).
 tmp_disp="$(mktemp)"
 cat <<'DISPATCHER' >"$tmp_disp"
 #!/usr/bin/env bash
-# Managed by abricos-shell dispatcher — routes `abricos` to the active compositor shell variant.
+# Managed by quicky-shell dispatcher — routes `quicky` to the active compositor shell variant.
 set -u
 BIN_SELF="$(cd "$(dirname "$0")" && pwd)"
 find_cli() {
@@ -1283,34 +1306,34 @@ desktop_env="${XDG_CURRENT_DESKTOP:-}:${XDG_SESSION_DESKTOP:-}:${DESKTOP_SESSION
 desktop_lower="${desktop_env,,}"
 my_uid="$(id -u)"
 chosen=""
-if [[ -n "${ABRICOS_VARIANT:-}" ]]; then
-  case "${ABRICOS_VARIANT,,}" in
-    mango_stacking|mango-stacking) chosen="$(find_cli abricos-mango_stacking)" ;;
-    mango) chosen="$(find_cli abricos-mango)" ;;
+if [[ -n "${QUICKY_VARIANT:-}" ]]; then
+  case "${QUICKY_VARIANT,,}" in
+    mango_stacking|mango-stacking) chosen="$(find_cli quicky-mango_stacking)" ;;
+    mango) chosen="$(find_cli quicky-mango)" ;;
   esac
 fi
 if [[ -z "$chosen" ]]; then
   if [[ -n "${MANGO_QS_SOCKET:-}" || "$desktop_lower" == *mango_stacking* || "$desktop_lower" == *mango-stacking* ]]; then
-    chosen="$(find_cli abricos-mango_stacking)"
-    [[ -z "$chosen" ]] && chosen="$(find_cli abricos-mango)"
+    chosen="$(find_cli quicky-mango_stacking)"
+    [[ -z "$chosen" ]] && chosen="$(find_cli quicky-mango)"
   elif [[ -n "${MANGO_INSTANCE_SIGNATURE:-}" || "$desktop_lower" == *mango* ]]; then
     if command -v pgrep >/dev/null 2>&1 && pgrep -u "$my_uid" -x mango_stacking >/dev/null 2>&1; then
-      chosen="$(find_cli abricos-mango_stacking)"
+      chosen="$(find_cli quicky-mango_stacking)"
     fi
-    [[ -z "$chosen" ]] && chosen="$(find_cli abricos-mango)"
-    [[ -z "$chosen" ]] && chosen="$(find_cli abricos-mango_stacking)"
+    [[ -z "$chosen" ]] && chosen="$(find_cli quicky-mango)"
+    [[ -z "$chosen" ]] && chosen="$(find_cli quicky-mango_stacking)"
   fi
 fi
 if [[ -z "$chosen" ]] && command -v pgrep >/dev/null 2>&1; then
   if pgrep -u "$my_uid" -x mango_stacking >/dev/null 2>&1; then
-    chosen="$(find_cli abricos-mango_stacking)"
+    chosen="$(find_cli quicky-mango_stacking)"
   elif pgrep -u "$my_uid" -x mango >/dev/null 2>&1; then
-    chosen="$(find_cli abricos-mango)"
+    chosen="$(find_cli quicky-mango)"
   fi
 fi
 if [[ -z "$chosen" ]]; then
-  ms_cli="$(find_cli abricos-mango_stacking)"
-  mg_cli="$(find_cli abricos-mango)"
+  ms_cli="$(find_cli quicky-mango_stacking)"
+  mg_cli="$(find_cli quicky-mango)"
   for cand in "$ms_cli" "$mg_cli"; do
     if [[ -n "$cand" ]]; then
       chosen="$cand"
@@ -1319,7 +1342,7 @@ if [[ -z "$chosen" ]]; then
   done
 fi
 if [[ -z "$chosen" ]]; then
-  echo "Error: no Abricos shell variant installed (expected abricos-mango_stacking or abricos-mango)." >&2
+  echo "Error: no Quicky shell variant installed (expected quicky-mango_stacking or quicky-mango)." >&2
   exit 1
 fi
 exec "$chosen" "$@"
@@ -1362,13 +1385,13 @@ rm -f "$tmp_bin"
 tmp_bin=""
 
 _LAST_INSTALLED_CLI=""
-install_cli_file "$tmp_disp" "abricos" "shared dispatcher"
+install_cli_file "$tmp_disp" "quicky" "shared dispatcher"
 installed_disp="$_LAST_INSTALLED_CLI"
 rm -f "$tmp_disp"
 tmp_disp=""
 
 if [[ "$real_dst" != "$real_old" && -e "$old_root/shell.qml" ]]; then
-  warn "$old_root/shell.qml exists; Quickshell ignores 'qs -c abricos' while a root shell.qml is present. Use 'abricos-mango_stacking' (or move/remove $old_root/shell.qml)."
+  warn "$old_root/shell.qml exists; Quickshell ignores 'qs -c quicky' while a root shell.qml is present. Use 'quicky-mango_stacking' (or move/remove $old_root/shell.qml)."
 fi
 
 # ── Step 4: mango_stacking config, Portals, Weather & Finish ────
@@ -1390,9 +1413,9 @@ PORTAL_CONF
   ok_msg "Configured wlroots screensharing portal: $portal_user_conf"
 fi
 
-source_line="source = ./cfg/abricos-quickshell.conf"
+source_line="source = ./cfg/quicky-quickshell.conf"
 if [[ "$mango_dir" == "$HOME/.config/mango_conf" ]]; then
-  theme_source_line="source = ~/.config/mango_conf/cfg/abricos-theme.conf"
+  theme_source_line="source = ~/.config/mango_conf/cfg/quicky-theme.conf"
 else
   theme_source_line="source = $mango_theme"
 fi
@@ -1400,20 +1423,20 @@ fi
 mkdir -p "$mango_cfg_dir"
 if [[ ! -f "$mango_theme" ]]; then
   cat >"$mango_theme" <<'THEME_SEED'
-# Auto-generated by Abricos (Settings -> Theme / System).
+# Auto-generated by Quicky (Settings -> Theme / System).
 THEME_SEED
 fi
 portal_env_line="exec_once = dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP"
 xwayland_line="xwayland_persistence=0"
-layer_rule_line="layer_rule=no_animation:1,no_blur:1,layer_name:^(abricos|quickshell)-"
-start_bind_line="bindr=SUPER,Super_L,spawn,abricos-mango_stacking ipc call bar toggleMenu start"
-notif_bind_line="bind=SUPER,h,spawn,abricos-mango_stacking ipc call bar toggleMenu notifications"
-quick_bind_line="bind=SUPER,a,spawn,abricos-mango_stacking ipc call bar toggleMenu quickSettings"
-audio_bind_line="bind=SUPER+CTRL,v,spawn,abricos-mango_stacking ipc call bar toggleAudio"
+layer_rule_line="layer_rule=no_animation:1,no_blur:1,layer_name:^(quicky|quickshell)-"
+start_bind_line="bindr=SUPER,Super_L,spawn,quicky-mango_stacking ipc call bar toggleMenu start"
+notif_bind_line="bind=SUPER,h,spawn,quicky-mango_stacking ipc call bar toggleMenu notifications"
+quick_bind_line="bind=SUPER,a,spawn,quicky-mango_stacking ipc call bar toggleMenu quickSettings"
+audio_bind_line="bind=SUPER+CTRL,v,spawn,quicky-mango_stacking ipc call bar toggleAudio"
 mango_changed=0
-theme_src_pat='^[[:space:]]*source[[:space:]]*=.*abricos-theme\.conf([[:space:]]|$)'
-abricos_src_pat='^[[:space:]]*source[[:space:]]*=.*abricos-quickshell\.conf([[:space:]]|$)'
-cursor_src_pat='^[[:space:]]*source[[:space:]]*=.*abricos-cursor\.conf([[:space:]]|$)'
+theme_src_pat='^[[:space:]]*source[[:space:]]*=.*quicky-theme\.conf([[:space:]]|$)'
+quicky_src_pat='^[[:space:]]*source[[:space:]]*=.*quicky-quickshell\.conf([[:space:]]|$)'
+cursor_src_pat='^[[:space:]]*source[[:space:]]*=.*quicky-cursor\.conf([[:space:]]|$)'
 mango_has_cfg_glob=0
 if [[ -f "$mango_main" ]] && grep -Eq '^[[:space:]]*source[[:space:]]*=.*cfg/\*\.conf([[:space:]]|$)' "$mango_main"; then
   mango_has_cfg_glob=1
@@ -1441,154 +1464,154 @@ dedup_mango_lines() {
   return 0
 }
 
-# Clean up retired cursor-theme configuration managed by older Abricos builds.
-remove_mango_lines "$mango_abricos" "$cursor_src_pat" && mango_changed=1 || true
+# Clean up retired cursor-theme configuration managed by older Quicky builds.
+remove_mango_lines "$mango_quicky" "$cursor_src_pat" && mango_changed=1 || true
 remove_mango_lines "$mango_main" "$cursor_src_pat" && mango_changed=1 || true
-if [[ -f "$mango_cfg_dir/abricos-cursor.conf" ]]; then
-  rm -f "$mango_cfg_dir/abricos-cursor.conf"
+if [[ -f "$mango_cfg_dir/quicky-cursor.conf" ]]; then
+  rm -f "$mango_cfg_dir/quicky-cursor.conf"
   mango_changed=1
 fi
-cursor_envd="$CFG_HOME/environment.d/90-abricos-cursor.conf"
-if [[ -f "$cursor_envd" ]] && grep -q '# Managed by Abricos' "$cursor_envd" 2>/dev/null; then
+cursor_envd="$CFG_HOME/environment.d/90-quicky-cursor.conf"
+if [[ -f "$cursor_envd" ]] && grep -q '# Managed by Quicky' "$cursor_envd" 2>/dev/null; then
   rm -f "$cursor_envd"
 fi
 for cidx in "$HOME/.icons/default/index.theme" "${XDG_DATA_HOME:-$HOME/.local/share}/icons/default/index.theme"; do
-  if [[ -f "$cidx" ]] && grep -q '# Managed by Abricos' "$cidx" 2>/dev/null; then
+  if [[ -f "$cidx" ]] && grep -q '# Managed by Quicky' "$cidx" 2>/dev/null; then
     rm -f "$cidx"
   fi
 done
-# Strip legacy workspace binds from abricos-theme.conf (now managed in abricos-quickshell.conf).
-remove_mango_lines "$mango_theme" '^[[:space:]]*bind[[:space:]]*=.*abricos(-mango(_stacking)?)? ipc call bar (next|prev)Workspace([[:space:]]|$)' && mango_changed=1 || true
+# Strip legacy workspace binds from quicky-theme.conf (now managed in quicky-quickshell.conf).
+remove_mango_lines "$mango_theme" '^[[:space:]]*bind[[:space:]]*=.*quicky(-mango(_stacking)?)? ipc call bar (next|prev)Workspace([[:space:]]|$)' && mango_changed=1 || true
 
-write_default_mango_abricos() {
-  cat >"$mango_abricos" <<MANGO_CONF
+write_default_mango_quicky() {
+  cat >"$mango_quicky" <<MANGO_CONF
 $portal_env_line
 $xwayland_line
 $layer_rule_line
-exec_once = abricos-mango_stacking
-# BEGIN ABRICOS KEYBINDS (managed by Abricos Settings -> System)
+exec_once = quicky-mango_stacking
+# BEGIN QUICKY KEYBINDS (managed by Quicky Settings -> System)
 $start_bind_line
-bind=SUPER,d,spawn,abricos-mango_stacking ipc call bar toggleMenu launcher
+bind=SUPER,d,spawn,quicky-mango_stacking ipc call bar toggleMenu launcher
 $quick_bind_line
 $audio_bind_line
-bind=SUPER,Escape,spawn,abricos-mango_stacking ipc call bar toggleMenu settings
-bind=SUPER,v,spawn,abricos-mango_stacking ipc call bar toggleMenu clipboard
+bind=SUPER,Escape,spawn,quicky-mango_stacking ipc call bar toggleMenu settings
+bind=SUPER,v,spawn,quicky-mango_stacking ipc call bar toggleMenu clipboard
 $notif_bind_line
-bind=SUPER,p,spawn,abricos-mango_stacking ipc call bar togglePower
-bind=SUPER+SHIFT,s,spawn,abricos-mango_stacking screenshot
-bind=SUPER,Tab,spawn,abricos-mango_stacking ipc call bar nextWorkspace
-bind=SUPER+SHIFT,Tab,spawn,abricos-mango_stacking ipc call bar prevWorkspace
-bind=CTRL+SHIFT,1,spawn,abricos-mango_stacking ipc call bar launchDock 1
-bind=CTRL+SHIFT,2,spawn,abricos-mango_stacking ipc call bar launchDock 2
-bind=CTRL+SHIFT,3,spawn,abricos-mango_stacking ipc call bar launchDock 3
-bind=CTRL+SHIFT,4,spawn,abricos-mango_stacking ipc call bar launchDock 4
-bind=CTRL+SHIFT,5,spawn,abricos-mango_stacking ipc call bar launchDock 5
-bind=CTRL+SHIFT,6,spawn,abricos-mango_stacking ipc call bar launchDock 6
-bind=CTRL+SHIFT,7,spawn,abricos-mango_stacking ipc call bar launchDock 7
-bind=CTRL+SHIFT,8,spawn,abricos-mango_stacking ipc call bar launchDock 8
-bind=CTRL+SHIFT,9,spawn,abricos-mango_stacking ipc call bar launchDock 9
-# END ABRICOS KEYBINDS
+bind=SUPER,p,spawn,quicky-mango_stacking ipc call bar togglePower
+bind=SUPER+SHIFT,s,spawn,quicky-mango_stacking screenshot
+bind=SUPER,Tab,spawn,quicky-mango_stacking ipc call bar nextWorkspace
+bind=SUPER+SHIFT,Tab,spawn,quicky-mango_stacking ipc call bar prevWorkspace
+bind=CTRL+SHIFT,1,spawn,quicky-mango_stacking ipc call bar launchDock 1
+bind=CTRL+SHIFT,2,spawn,quicky-mango_stacking ipc call bar launchDock 2
+bind=CTRL+SHIFT,3,spawn,quicky-mango_stacking ipc call bar launchDock 3
+bind=CTRL+SHIFT,4,spawn,quicky-mango_stacking ipc call bar launchDock 4
+bind=CTRL+SHIFT,5,spawn,quicky-mango_stacking ipc call bar launchDock 5
+bind=CTRL+SHIFT,6,spawn,quicky-mango_stacking ipc call bar launchDock 6
+bind=CTRL+SHIFT,7,spawn,quicky-mango_stacking ipc call bar launchDock 7
+bind=CTRL+SHIFT,8,spawn,quicky-mango_stacking ipc call bar launchDock 8
+bind=CTRL+SHIFT,9,spawn,quicky-mango_stacking ipc call bar launchDock 9
+# END QUICKY KEYBINDS
 MANGO_CONF
   if (( ! mango_has_cfg_glob )); then
-    printf '%s\n' "$theme_source_line" >>"$mango_abricos"
+    printf '%s\n' "$theme_source_line" >>"$mango_quicky"
   fi
 }
-if [[ ! -f "$mango_abricos" ]]; then
-  write_default_mango_abricos
+if [[ ! -f "$mango_quicky" ]]; then
+  write_default_mango_quicky
   mango_changed=1
-  ok_msg "Created mango_stacking config: $mango_abricos"
-elif ! grep -Eq '^[[:space:]]*exec_once[[:space:]]*=.*abricos' "$mango_abricos" \
-     && ! grep -Eq '^[[:space:]]*bind' "$mango_abricos"; then
-  write_default_mango_abricos
+  ok_msg "Created mango_stacking config: $mango_quicky"
+elif ! grep -Eq '^[[:space:]]*exec_once[[:space:]]*=.*quicky' "$mango_quicky" \
+     && ! grep -Eq '^[[:space:]]*bind' "$mango_quicky"; then
+  write_default_mango_quicky
   mango_changed=1
-  ok_msg "Populated mango_stacking config: $mango_abricos"
+  ok_msg "Populated mango_stacking config: $mango_quicky"
 else
-  abricos_updated=0
-  if grep -Eq '^[[:space:]]*exec_once[[:space:]]*=[[:space:]]*abricos(-mango)?([[:space:]]|$)' "$mango_abricos"; then
-    tmp_mango="$(mktemp "${mango_abricos}.XXXXXX")"
-    sed -E 's/^([[:space:]]*exec_once[[:space:]]*=[[:space:]]*)abricos(-mango)?([[:space:]]|$)/\1abricos-mango_stacking\3/' "$mango_abricos" >"$tmp_mango"
-    mv -f "$tmp_mango" "$mango_abricos"
+  quicky_updated=0
+  if grep -Eq '^[[:space:]]*exec_once[[:space:]]*=[[:space:]]*quicky(-mango)?([[:space:]]|$)' "$mango_quicky"; then
+    tmp_mango="$(mktemp "${mango_quicky}.XXXXXX")"
+    sed -E 's/^([[:space:]]*exec_once[[:space:]]*=[[:space:]]*)quicky(-mango)?([[:space:]]|$)/\1quicky-mango_stacking\3/' "$mango_quicky" >"$tmp_mango"
+    mv -f "$tmp_mango" "$mango_quicky"
     tmp_mango=""
-    mango_changed=1; abricos_updated=1
+    mango_changed=1; quicky_updated=1
   fi
-  if dedup_mango_lines "$mango_abricos" '^[[:space:]]*exec_once[[:space:]]*=[[:space:]]*abricos-mango_stacking([[:space:]]|$)'; then
-    mango_changed=1; abricos_updated=1
+  if dedup_mango_lines "$mango_quicky" '^[[:space:]]*exec_once[[:space:]]*=[[:space:]]*quicky-mango_stacking([[:space:]]|$)'; then
+    mango_changed=1; quicky_updated=1
   fi
-  if ! grep -Eq 'dbus-update-activation-environment' "$mango_abricos"; then
-    ensure_trailing_newline "$mango_abricos"
-    printf '%s\n' "$portal_env_line" >>"$mango_abricos"
-    mango_changed=1; abricos_updated=1
+  if ! grep -Eq 'dbus-update-activation-environment' "$mango_quicky"; then
+    ensure_trailing_newline "$mango_quicky"
+    printf '%s\n' "$portal_env_line" >>"$mango_quicky"
+    mango_changed=1; quicky_updated=1
   fi
-  if ! grep -Eq '^[[:space:]]*xwayland_persistence[[:space:]]*=[[:space:]]*0([[:space:]]|$)' "$mango_abricos"; then
-    remove_mango_lines "$mango_abricos" '^[[:space:]]*xwayland_persistence[[:space:]]*=' || true
-    ensure_trailing_newline "$mango_abricos"
-    printf '%s\n' "$xwayland_line" >>"$mango_abricos"
-    mango_changed=1; abricos_updated=1
+  if ! grep -Eq '^[[:space:]]*xwayland_persistence[[:space:]]*=[[:space:]]*0([[:space:]]|$)' "$mango_quicky"; then
+    remove_mango_lines "$mango_quicky" '^[[:space:]]*xwayland_persistence[[:space:]]*=' || true
+    ensure_trailing_newline "$mango_quicky"
+    printf '%s\n' "$xwayland_line" >>"$mango_quicky"
+    mango_changed=1; quicky_updated=1
   fi
-  if ! grep -Fq "$layer_rule_line" "$mango_abricos"; then
-    remove_mango_lines "$mango_abricos" '^[[:space:]]*layer_rule[[:space:]]*=.*layer_name:\^\(abricos\|quickshell\)-' || true
-    ensure_trailing_newline "$mango_abricos"
-    printf '%s\n' "$layer_rule_line" >>"$mango_abricos"
-    mango_changed=1; abricos_updated=1
+  if ! grep -Fq "$layer_rule_line" "$mango_quicky"; then
+    remove_mango_lines "$mango_quicky" '^[[:space:]]*layer_rule[[:space:]]*=.*layer_name:\^\(quicky\|quickshell\)-' || true
+    ensure_trailing_newline "$mango_quicky"
+    printf '%s\n' "$layer_rule_line" >>"$mango_quicky"
+    mango_changed=1; quicky_updated=1
   fi
-  if ! grep -q '^# BEGIN ABRICOS KEYBINDS' "$mango_abricos"; then
-    if ! grep -Eq 'toggleMenu[[:space:]]+start([[:space:]]|$)' "$mango_abricos"; then
-      ensure_trailing_newline "$mango_abricos"
-      printf '%s\n' "$start_bind_line" >>"$mango_abricos"
-      mango_changed=1; abricos_updated=1
+  if ! grep -q '^# BEGIN QUICKY KEYBINDS' "$mango_quicky"; then
+    if ! grep -Eq 'toggleMenu[[:space:]]+start([[:space:]]|$)' "$mango_quicky"; then
+      ensure_trailing_newline "$mango_quicky"
+      printf '%s\n' "$start_bind_line" >>"$mango_quicky"
+      mango_changed=1; quicky_updated=1
     fi
-    if ! grep -Eq 'toggleMenu[[:space:]]+quickSettings([[:space:]]|$)' "$mango_abricos"; then
-      ensure_trailing_newline "$mango_abricos"
-      printf '%s\n' "$quick_bind_line" >>"$mango_abricos"
-      mango_changed=1; abricos_updated=1
+    if ! grep -Eq 'toggleMenu[[:space:]]+quickSettings([[:space:]]|$)' "$mango_quicky"; then
+      ensure_trailing_newline "$mango_quicky"
+      printf '%s\n' "$quick_bind_line" >>"$mango_quicky"
+      mango_changed=1; quicky_updated=1
     fi
-    if ! grep -Eq 'toggleAudio([[:space:]]|$)' "$mango_abricos"; then
-      ensure_trailing_newline "$mango_abricos"
-      printf '%s\n' "$audio_bind_line" >>"$mango_abricos"
-      mango_changed=1; abricos_updated=1
+    if ! grep -Eq 'toggleAudio([[:space:]]|$)' "$mango_quicky"; then
+      ensure_trailing_newline "$mango_quicky"
+      printf '%s\n' "$audio_bind_line" >>"$mango_quicky"
+      mango_changed=1; quicky_updated=1
     fi
-    if ! grep -Eq 'toggleMenu[[:space:]]+notifications([[:space:]]|$)' "$mango_abricos"; then
-      ensure_trailing_newline "$mango_abricos"
-      printf '%s\n' "$notif_bind_line" >>"$mango_abricos"
-      mango_changed=1; abricos_updated=1
+    if ! grep -Eq 'toggleMenu[[:space:]]+notifications([[:space:]]|$)' "$mango_quicky"; then
+      ensure_trailing_newline "$mango_quicky"
+      printf '%s\n' "$notif_bind_line" >>"$mango_quicky"
+      mango_changed=1; quicky_updated=1
     fi
   fi
   if (( mango_has_cfg_glob )); then
-    if remove_mango_lines "$mango_abricos" "$theme_src_pat"; then
-      mango_changed=1; abricos_updated=1
+    if remove_mango_lines "$mango_quicky" "$theme_src_pat"; then
+      mango_changed=1; quicky_updated=1
     fi
   else
-    if ! grep -Eq "$theme_src_pat" "$mango_abricos"; then
-      ensure_trailing_newline "$mango_abricos"
-      printf '%s\n' "$theme_source_line" >>"$mango_abricos"
-      mango_changed=1; abricos_updated=1
-    elif dedup_mango_lines "$mango_abricos" "$theme_src_pat"; then
-      mango_changed=1; abricos_updated=1
+    if ! grep -Eq "$theme_src_pat" "$mango_quicky"; then
+      ensure_trailing_newline "$mango_quicky"
+      printf '%s\n' "$theme_source_line" >>"$mango_quicky"
+      mango_changed=1; quicky_updated=1
+    elif dedup_mango_lines "$mango_quicky" "$theme_src_pat"; then
+      mango_changed=1; quicky_updated=1
     fi
   fi
-  if (( abricos_updated )); then
-    ok_msg "Updated mango_stacking config: $mango_abricos"
+  if (( quicky_updated )); then
+    ok_msg "Updated mango_stacking config: $mango_quicky"
   else
-    ok_msg "mango_stacking config kept: $mango_abricos"
+    ok_msg "mango_stacking config kept: $mango_quicky"
   fi
 fi
 
 if (( mango_has_cfg_glob )); then
   # config.conf already sources cfg/*.conf — remove redundant explicit sources to avoid keybind conflicts.
   remove_mango_lines "$mango_main" "$theme_src_pat" && mango_changed=1 || true
-  remove_mango_lines "$mango_main" "$abricos_src_pat" && mango_changed=1 || true
+  remove_mango_lines "$mango_main" "$quicky_src_pat" && mango_changed=1 || true
   ok_msg "mango_stacking config already sources cfg/*.conf"
 else
-  # Remove any direct abricos-theme.conf source from config.conf (abricos-quickshell.conf sources it).
+  # Remove any direct quicky-theme.conf source from config.conf (quicky-quickshell.conf sources it).
   if remove_mango_lines "$mango_main" "$theme_src_pat"; then
     mango_changed=1
   fi
-  if [[ -f "$mango_main" ]] && grep -Eq "$abricos_src_pat" "$mango_main"; then
-    if dedup_mango_lines "$mango_main" "$abricos_src_pat"; then
+  if [[ -f "$mango_main" ]] && grep -Eq "$quicky_src_pat" "$mango_main"; then
+    if dedup_mango_lines "$mango_main" "$quicky_src_pat"; then
       mango_changed=1
-      ok_msg "Removed duplicate source line for $mango_abricos in $mango_main"
+      ok_msg "Removed duplicate source line for $mango_quicky in $mango_main"
     else
-      ok_msg "mango_stacking config already sources $mango_abricos"
+      ok_msg "mango_stacking config already sources $mango_quicky"
     fi
   else
     ensure_trailing_newline "$mango_main"
@@ -1642,6 +1665,8 @@ elif not existed:
     data["liveNetwork"] = True
     if is_laptop:
         data["statusItems"] = ["clipboard", "bluetooth", "brightness", "network", "volume", "battery"]
+    else:
+        data["statusItems"] = ["clipboard", "bluetooth", "network", "volume"]
     changed = True
 if existed and data.get("liveNetwork") is not True and ver < 6:
     data["liveNetwork"] = True
@@ -1715,33 +1740,33 @@ PY
   fi
 fi
 
-# Abricos Login Manager (greetd): ask user whether to replace their default login manager.
+# Quicky Login Manager (greetd): ask user whether to replace their default login manager.
 greeter_script="$INSTALL_DIR/scripts/install-greeter.sh"
 if [[ -f "$greeter_script" ]]; then
   g_flags=()
   (( YES )) && g_flags+=(--yes)
   if (( INSTALL_GREETER )); then
     echo
-    info "Setting up Abricos Login Manager (greetd)..."
+    info "Setting up Quicky Login Manager (greetd)..."
     bash "$greeter_script" --install "$INSTALL_DIR" "$CURRENT_USER" "${g_flags[@]+"${g_flags[@]}"}" \
-      || warn "Greeter setup failed; retry later with 'abricos-mango_stacking greeter'."
-  elif (( UPDATE_MODE )) && [[ -d "${GREETER_ROOT:-}/usr/share/abricos-greeter" ]]; then
+      || warn "Greeter setup failed; retry later with 'quicky-mango_stacking greeter'."
+  elif (( UPDATE_MODE )) && [[ -d "${GREETER_ROOT:-}/usr/share/quicky-greeter" ]]; then
     if [[ -t 0 ]] && (( ! YES )); then
       echo
-      if ask_yn "Abricos Login Manager is installed — update system greeter files now?" "y"; then
+      if ask_yn "Quicky Login Manager is installed — update system greeter files now?" "y"; then
         bash "$greeter_script" --update-files "$INSTALL_DIR" "$CURRENT_USER" \
-          || warn "Could not update greeter files; run 'abricos-mango_stacking greeter' to retry."
+          || warn "Could not update greeter files; run 'quicky-mango_stacking greeter' to retry."
       fi
     elif (( YES )) && { [[ -n "${GREETER_ROOT:-}" ]] || sudo -n true 2>/dev/null; }; then
-      info "Updating Abricos Login Manager system files..."
+      info "Updating Quicky Login Manager system files..."
       bash "$greeter_script" --update-files "$INSTALL_DIR" "$CURRENT_USER" \
-        || warn "Could not update greeter files; run 'abricos-mango_stacking greeter' to retry."
+        || warn "Could not update greeter files; run 'quicky-mango_stacking greeter' to retry."
     else
-      info "Abricos Login Manager is installed; run 'abricos-mango_stacking greeter' to refresh system greeter files."
+      info "Quicky Login Manager is installed; run 'quicky-mango_stacking greeter' to refresh system greeter files."
     fi
   elif (( ! YES && ! UPDATE_MODE )) && [[ -t 0 ]]; then
     echo
-    info "Abricos Login Manager (greetd):"
+    info "Quicky Login Manager (greetd):"
     detected_dms=()
     while IFS= read -r dm; do
       [[ -n "$dm" ]] && detected_dms+=("$dm")
@@ -1752,13 +1777,13 @@ if [[ -f "$greeter_script" ]]; then
     else
       printf '     %sNo competing login manager currently enabled.%s\n' "$C_DIM" "$C_RESET"
     fi
-    printf '     %sInstalls greetd + Abricos blurred-wallpaper login screen synced to your theme%s\n' "$C_DIM" "$C_RESET"
+    printf '     %sInstalls greetd + Quicky blurred-wallpaper login screen synced to your theme%s\n' "$C_DIM" "$C_RESET"
     printf '     %s(takes effect on next reboot; does not close your current session).%s\n' "$C_DIM" "$C_RESET"
-    if ask_yn "Replace your default login manager with Abricos Login Manager (greetd)?" "n"; then
+    if ask_yn "Replace your default login manager with Quicky Login Manager (greetd)?" "n"; then
       bash "$greeter_script" --install "$INSTALL_DIR" "$CURRENT_USER" \
-        || warn "Greeter setup failed; retry later with 'abricos-mango_stacking greeter'."
+        || warn "Greeter setup failed; retry later with 'quicky-mango_stacking greeter'."
     else
-      info "Kept your existing login manager (you can switch anytime with 'abricos-mango_stacking greeter')."
+      info "Kept your existing login manager (you can switch anytime with 'quicky-mango_stacking greeter')."
     fi
   fi
 fi
@@ -1772,7 +1797,7 @@ if (( will_remove_src )); then
   removed_src=1
 fi
 
-# Auto-start (or restart) Abricos (Mango Stacking) ONLY inside a mango_stacking Wayland session.
+# Auto-start (or restart) Quicky (Mango Stacking) ONLY inside a mango_stacking Wayland session.
 is_mango_stacking_session() {
   [[ -n "${WAYLAND_DISPLAY:-}" && "${XDG_SESSION_TYPE:-}" != "tty" ]] || return 1
   if [[ -n "${MANGO_QS_SOCKET:-}" ]]; then
@@ -1791,12 +1816,12 @@ is_mango_stacking_session() {
 
 if is_mango_stacking_session; then
   if command -v qs >/dev/null 2>&1; then
-    legacy_abricos_dir="$CFG_HOME/quickshell/abricos"
-    real_legacy_abricos="$(readlink -f "$legacy_abricos_dir" 2>/dev/null || echo "$legacy_abricos_dir")"
+    legacy_quicky_dir="$CFG_HOME/quickshell/quicky"
+    real_legacy_quicky="$(readlink -f "$legacy_quicky_dir" 2>/dev/null || echo "$legacy_quicky_dir")"
     killed=0
     qs kill -p "$INSTALL_DIR" >/dev/null 2>&1 && killed=1 || true
-    if [[ -d "$legacy_abricos_dir" && "$real_legacy_abricos" != "$real_dst" ]]; then
-      qs kill -p "$legacy_abricos_dir" >/dev/null 2>&1 && killed=1 || true
+    if [[ -d "$legacy_quicky_dir" && "$real_legacy_quicky" != "$real_dst" ]]; then
+      qs kill -p "$legacy_quicky_dir" >/dev/null 2>&1 && killed=1 || true
     fi
     if (( killed )); then
       my_uid="$(id -u)"
@@ -1812,9 +1837,9 @@ if is_mango_stacking_session; then
                || "$arg" == "$real_dst" || "$arg" == "$real_dst/"* ]]; then
               still_up=1; break
             fi
-            if [[ -d "$legacy_abricos_dir" && "$real_legacy_abricos" != "$real_dst" ]]; then
-              if [[ "$arg" == "$legacy_abricos_dir" || "$arg" == "$legacy_abricos_dir/"* \
-                 || "$arg" == "$real_legacy_abricos" || "$arg" == "$real_legacy_abricos/"* ]]; then
+            if [[ -d "$legacy_quicky_dir" && "$real_legacy_quicky" != "$real_dst" ]]; then
+              if [[ "$arg" == "$legacy_quicky_dir" || "$arg" == "$legacy_quicky_dir/"* \
+                 || "$arg" == "$real_legacy_quicky" || "$arg" == "$real_legacy_quicky/"* ]]; then
                 still_up=1; break
               fi
             fi
@@ -1824,43 +1849,43 @@ if is_mango_stacking_session; then
         (( ! still_up )) && break
         sleep 0.15
       done
-      info "Restarting abricos-mango_stacking in the background..."
+      info "Restarting quicky-mango_stacking in the background..."
     else
-      info "Starting abricos-mango_stacking in the background..."
+      info "Starting quicky-mango_stacking in the background..."
     fi
-    if (cd "$INSTALL_DIR" && ABRICOS_VARIANT="$VARIANT" ABRICOS_CONFIG="$USER_CFG_FILE" qs -p "$INSTALL_DIR" -d </dev/null >/dev/null 2>&1); then
-      ok_msg "Abricos (Mango Stacking) is now running in the background."
+    if (cd "$INSTALL_DIR" && QUICKY_VARIANT="$VARIANT" QUICKY_CONFIG="$USER_CFG_FILE" qs -p "$INSTALL_DIR" -d </dev/null >/dev/null 2>&1); then
+      ok_msg "Quicky (Mango Stacking) is now running in the background."
     else
-      warn "Could not start abricos-mango_stacking automatically; run 'abricos-mango_stacking' to see logs."
+      warn "Could not start quicky-mango_stacking automatically; run 'quicky-mango_stacking' to see logs."
     fi
   fi
 else
-  info "Not inside a mango_stacking session — abricos-mango_stacking will start automatically on your next mango_stacking session."
+  info "Not inside a mango_stacking session — quicky-mango_stacking will start automatically on your next mango_stacking session."
 fi
 
 # ── Completion card ─────────────────────────────────────────────
 rule="$(hr_line 64)"
 echo
 printf '%s%s%s%s%s\n' "$C_GREEN" "$BOX_TL" "$rule" "$BOX_TR" "$C_RESET"
-box_line "$C_GREEN" "$C_GREEN$C_BOLD" "$SYM_OK  Abricos (Mango Stacking) installed successfully!" 64
+box_line "$C_GREEN" "$C_GREEN$C_BOLD" "$SYM_OK  Quicky (Mango Stacking) installed successfully!" 64
 printf '%s%s%s%s%s\n' "$C_GREEN" "$BOX_BL" "$rule" "$BOX_BR" "$C_RESET"
 echo
 printf '  %sCommands:%s\n' "$C_BOLD" "$C_RESET"
-printf '    %s%-37s%s %s\n' "$C_CYAN" "abricos"                                "$C_RESET" "session-aware dispatcher (mango_stacking / mango)"
-printf '    %s%-37s%s %s\n' "$C_CYAN" "abricos-mango_stacking"                 "$C_RESET" "start in foreground (Ctrl+C stops it)"
-printf '    %s%-37s%s %s\n' "$C_CYAN" "abricos-mango_stacking -d"              "$C_RESET" "start in background (stop with: abricos-mango_stacking kill)"
-printf '    %s%-37s%s %s\n' "$C_CYAN" "abricos-mango_stacking update"          "$C_RESET" "pull updates (mango_stacking), install, and restart"
-printf '    %s%-37s%s %s\n' "$C_CYAN" "abricos-mango_stacking log -f"          "$C_RESET" "follow live logs"
-printf '    %s%-37s%s %s\n' "$C_CYAN" "abricos-mango_stacking screenshot"      "$C_RESET" "frozen region screenshot (region|copy|full|all|window|edit)"
-printf '    %s%-37s%s %s\n' "$C_CYAN" "abricos-mango_stacking greeter"         "$C_RESET" "set up Abricos Login Manager with greetd (--disable to turn off)"
-printf '    %s%-37s%s %s\n' "$C_CYAN" "abricos-mango_stacking greeter-preview" "$C_RESET" "preview the login screen safely (Esc to close)"
-printf '    %s%-37s%s %s\n' "$C_CYAN" "abricos-mango_stacking uninstall"       "$C_RESET" "remove Abricos (Mango Stacking), hooks & unused shared files"
-printf '    %s%-37s%s %s\n' "$C_CYAN" "abricos-mango_stacking export [file]"   "$C_RESET" "export 1 shareable config.json (settings + custom themes)"
-printf '    %s%-37s%s %s\n' "$C_CYAN" "abricos-mango_stacking import <file>"   "$C_RESET" "import a shared config.json & live-reload Abricos"
-printf '    %s%-37s%s %s\n' "$C_CYAN" "abricos-mango_stacking files"           "$C_RESET" "print key shell, config & greeter paths (also: abricos files)"
-printf '    %s%-37s%s %s\n' "$C_CYAN" "abricos-mango_stacking help"            "$C_RESET" "show TUI command, IPC & keybind reference"
+printf '    %s%-37s%s %s\n' "$C_CYAN" "quicky"                                "$C_RESET" "session-aware dispatcher (mango_stacking / mango)"
+printf '    %s%-37s%s %s\n' "$C_CYAN" "quicky-mango_stacking"                 "$C_RESET" "start in foreground (Ctrl+C stops it)"
+printf '    %s%-37s%s %s\n' "$C_CYAN" "quicky-mango_stacking -d"              "$C_RESET" "start in background (stop with: quicky-mango_stacking kill)"
+printf '    %s%-37s%s %s\n' "$C_CYAN" "quicky-mango_stacking update"          "$C_RESET" "pull updates (mango_stacking), install, and restart"
+printf '    %s%-37s%s %s\n' "$C_CYAN" "quicky-mango_stacking log -f"          "$C_RESET" "follow live logs"
+printf '    %s%-37s%s %s\n' "$C_CYAN" "quicky-mango_stacking screenshot"      "$C_RESET" "frozen region screenshot (region|copy|full|all|window|edit)"
+printf '    %s%-37s%s %s\n' "$C_CYAN" "quicky-mango_stacking greeter"         "$C_RESET" "set up Quicky Login Manager with greetd (--disable to turn off)"
+printf '    %s%-37s%s %s\n' "$C_CYAN" "quicky-mango_stacking greeter-preview" "$C_RESET" "preview the login screen safely (Esc to close)"
+printf '    %s%-37s%s %s\n' "$C_CYAN" "quicky-mango_stacking uninstall"       "$C_RESET" "remove Quicky (Mango Stacking), hooks & unused shared files"
+printf '    %s%-37s%s %s\n' "$C_CYAN" "quicky-mango_stacking export [file]"   "$C_RESET" "export 1 shareable config.json (settings + custom themes)"
+printf '    %s%-37s%s %s\n' "$C_CYAN" "quicky-mango_stacking import <file>"   "$C_RESET" "import a shared config.json & live-reload Quicky"
+printf '    %s%-37s%s %s\n' "$C_CYAN" "quicky-mango_stacking files"           "$C_RESET" "print key shell, config & greeter paths (also: quicky files)"
+printf '    %s%-37s%s %s\n' "$C_CYAN" "quicky-mango_stacking help"            "$C_RESET" "show TUI command, IPC & keybind reference"
 echo
-printf '  %smango_stacking keybinds%s %s(%s)%s:\n' "$C_BOLD" "$C_RESET" "$C_DIM" "$mango_abricos" "$C_RESET"
+printf '  %smango_stacking keybinds%s %s(%s)%s:\n' "$C_BOLD" "$C_RESET" "$C_DIM" "$mango_quicky" "$C_RESET"
 printf '    Super (start menu) | Super+Tab (workspaces) | Super+D (launcher) | Super+A (quick settings)\n'
 printf '    Super+Ctrl+V (audio) | Super+V (clipboard) | Super+Escape (settings) | Super+P (power)\n'
 printf '    Super+Shift+S (screenshot) | Super+H (notifications) | Ctrl+Shift+1..9 (dock apps)\n'
@@ -1868,9 +1893,9 @@ echo
 printf '  %sNotes:%s\n' "$C_BOLD" "$C_RESET"
 printf '    %s Stop other bars or notification daemons (mako, dunst, waybar) first.\n' "$SYM_BULLET"
 printf '    %s All settings & custom themes live in 1 shareable file: %s\n' "$SYM_BULLET" "$USER_CFG_FILE"
-printf '    %s Coexists cleanly with abricos-mango (separate dirs/configs + shared dispatcher/greeter).\n' "$SYM_BULLET"
-if [[ ( "$installed_bin" == "$HOME/.local/bin/abricos-mango_stacking" || "$installed_disp" == "$HOME/.local/bin/abricos" ) && ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
-  warn "Add \$HOME/.local/bin to your PATH to run 'abricos-mango_stacking' / 'abricos' from anywhere."
+printf '    %s Coexists cleanly with quicky-mango (separate dirs/configs + shared dispatcher/greeter).\n' "$SYM_BULLET"
+if [[ ( "$installed_bin" == "$HOME/.local/bin/quicky-mango_stacking" || "$installed_disp" == "$HOME/.local/bin/quicky" ) && ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
+  warn "Add \$HOME/.local/bin to your PATH to run 'quicky-mango_stacking' / 'quicky' from anywhere."
 fi
 if (( removed_src )); then
   info "Note: $SRC was removed; run 'cd' if your shell is still inside it."

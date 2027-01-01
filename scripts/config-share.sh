@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Single-file user settings helper for Abricos mango_stacking (~/.config/abricos/mango_stacking/config.json).
+# Single-file user settings helper for Quicky mango_stacking (~/.config/quicky/mango_stacking/config.json).
 # Manages one-time legacy migration, portable export for sharing, and safe import.
 #
 # Usage:
@@ -14,10 +14,10 @@ mode="${1:-}"
 shift || true
 
 default_config_path() {
-  if [[ -n "${ABRICOS_CONFIG:-}" ]]; then
-    printf '%s\n' "$ABRICOS_CONFIG"
+  if [[ -n "${QUICKY_CONFIG:-}" ]]; then
+    printf '%s\n' "$QUICKY_CONFIG"
   else
-    printf '%s/abricos/mango_stacking/config.json\n' "${XDG_CONFIG_HOME:-$HOME/.config}"
+    printf '%s/quicky/mango_stacking/config.json\n' "${XDG_CONFIG_HOME:-$HOME/.config}"
   fi
 }
 
@@ -40,7 +40,7 @@ case "$mode" in
 import glob, json, os, sys
 
 shell_dir, cfg_path, legacy_root, home, xdg_cfg_home = sys.argv[1:6]
-builtins = {"mockup-green", "nord-frost", "stardust", "cupcake", "black", "white", "soad", "cross-my-heart", "californication"}
+builtins = {"mockup-green", "nord-frost", "stardust", "cupcake", "black", "white", "soad", "californication"}
 color_keys = [
     "colorIslandBg", "colorCardBg", "colorBadgeFill", "colorForeground", "colorAccent",
     "colorBorder", "colorText", "colorUrgent", "colorCapsule",
@@ -56,9 +56,9 @@ def portable_path(val):
 
 legacy_candidates = [os.path.join(shell_dir, "config.json")]
 if xdg_cfg_home:
-    legacy_candidates.append(os.path.join(xdg_cfg_home, "abricos", "config.json"))
+    legacy_candidates.append(os.path.join(xdg_cfg_home, "quicky", "config.json"))
 if legacy_root:
-    legacy_candidates.append(os.path.join(legacy_root, "abricos", "config.json"))
+    legacy_candidates.append(os.path.join(legacy_root, "quicky", "config.json"))
     legacy_candidates.append(os.path.join(legacy_root, "config.json"))
 
 data = None
@@ -140,7 +140,7 @@ PY
       case "$arg" in
         --include-private|--full) include_private=1 ;;
         -h|--help)
-          echo "Usage: abricos export [output_file.json] [--include-private]"
+          echo "Usage: quicky export [output_file.json] [--include-private]"
           exit 0
           ;;
         -*)
@@ -151,9 +151,9 @@ PY
       esac
     done
     cfg_path="${pos[0]:-$(default_config_path)}"
-    out_file="${pos[1]:-$HOME/abricos-config.json}"
+    out_file="${pos[1]:-$HOME/quicky-config.json}"
     if [[ ! -f "$cfg_path" ]]; then
-      echo "No Abricos config found at $cfg_path" >&2
+      echo "No Quicky config found at $cfg_path" >&2
       exit 1
     fi
     command -v python3 >/dev/null 2>&1 || { cp -- "$cfg_path" "$out_file"; echo "$out_file"; exit 0; }
@@ -223,7 +223,7 @@ PY
       case "$arg" in
         --overwrite-private|--full) overwrite_private=1 ;;
         -h|--help)
-          echo "Usage: abricos import <file.json> [--overwrite-private]"
+          echo "Usage: quicky import <file.json> [--overwrite-private]"
           exit 0
           ;;
         -*)
@@ -236,7 +236,7 @@ PY
     cfg_path="${pos[0]:-}"
     in_file="${pos[1]:-}"
     if [[ -z "$cfg_path" || -z "$in_file" ]]; then
-      echo "Usage: abricos import <file.json> [--overwrite-private]" >&2
+      echo "Usage: quicky import <file.json> [--overwrite-private]" >&2
       exit 2
     fi
     if [[ ! -f "$in_file" ]]; then
@@ -259,7 +259,7 @@ except Exception as exc:
     sys.exit(1)
 
 if not isinstance(incoming, dict):
-    sys.stderr.write("Invalid Abricos config file: root must be a JSON object.\n")
+    sys.stderr.write("Invalid Quicky config file: root must be a JSON object.\n")
     sys.exit(1)
 
 existing = {}

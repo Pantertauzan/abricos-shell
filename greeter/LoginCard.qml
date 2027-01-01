@@ -167,11 +167,11 @@ Item {
                 anchors.centerIn: parent
                 visible: root.editingUser || userInput.text.trim() === ""
                 width: Math.round(240 * GreeterTheme.fontScale)
-                height: Math.round(34 * GreeterTheme.fontScale)
-                radius: Math.max(8, Math.min(Math.round(height / 2), GreeterTheme.fieldRadius))
+                height: Math.round(36 * GreeterTheme.fontScale)
+                radius: Math.round(height / 2)
                 color: userInput.activeFocus ? GreeterTheme.pillHoverBg : GreeterTheme.pillBg
-                border.width: userInput.activeFocus ? 2 : 1
-                border.color: userInput.activeFocus ? GreeterTheme.badgeFill : GreeterTheme.border
+                border.width: userInput.activeFocus ? 2 : 0
+                border.color: GreeterTheme.badgeFill
 
                 TextInput {
                     id: userInput
@@ -275,22 +275,21 @@ Item {
 
             Rectangle {
                 id: passPill
-                readonly property int pillRadius: Math.max(8, Math.min(Math.round(implicitHeight / 2), GreeterTheme.fieldRadius))
+                readonly property int pillRadius: Math.round(implicitHeight / 2)
 
                 implicitWidth: Math.round(240 * GreeterTheme.fontScale)
-                implicitHeight: Math.round(38 * GreeterTheme.fontScale)
+                implicitHeight: Math.round(40 * GreeterTheme.fontScale)
                 radius: pillRadius
                 color: passInput.activeFocus ? GreeterTheme.pillHoverBg : GreeterTheme.pillBg
-                border.width: passInput.activeFocus || GreeterAuth.statusIsError ? 2 : 1
-                border.color: GreeterAuth.statusIsError ? GreeterTheme.urgent
-                            : passInput.activeFocus ? GreeterTheme.badgeFill : GreeterTheme.border
+                border.width: passInput.activeFocus || GreeterAuth.statusIsError ? 2 : 0
+                border.color: GreeterAuth.statusIsError ? GreeterTheme.urgent : GreeterTheme.badgeFill
 
                 Behavior on color { enabled: GreeterTheme.animEnabled; ColorAnimation { duration: 120 } }
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: Math.round(13 * GreeterTheme.fontScale)
-                    anchors.rightMargin: Math.round(13 * GreeterTheme.fontScale)
+                    anchors.leftMargin: Math.round(14 * GreeterTheme.fontScale)
+                    anchors.rightMargin: Math.round(14 * GreeterTheme.fontScale)
                     spacing: Math.round(8 * GreeterTheme.fontScale)
 
                     GreeterIcon {
@@ -338,12 +337,11 @@ Item {
             Rectangle {
                 readonly property bool lit: submitArea.containsMouse || passInput.text.length > 0
 
-                implicitWidth: Math.round(38 * GreeterTheme.fontScale)
+                implicitWidth: Math.round(40 * GreeterTheme.fontScale)
                 implicitHeight: implicitWidth
-                radius: passPill.pillRadius
+                radius: Math.round(implicitHeight / 2)
                 color: lit ? GreeterTheme.badgeFill : GreeterTheme.pillBg
-                border.width: 1
-                border.color: lit ? GreeterTheme.badgeFill : GreeterTheme.border
+                border.width: 0
                 opacity: GreeterAuth.busy ? 0.55 : 1.0
 
                 Behavior on color { enabled: GreeterTheme.animEnabled; ColorAnimation { duration: 120 } }

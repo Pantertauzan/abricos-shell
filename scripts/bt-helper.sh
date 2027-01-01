@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bluetooth daemon detection, rfkill unblock, pairing agent, and audio-profile helper for Abricos Shell.
+# Bluetooth daemon detection, rfkill unblock, pairing agent, and audio-profile helper for Quicky Shell.
 # Usage:
 #   bt-helper.sh detect
 #   bt-helper.sh unblock

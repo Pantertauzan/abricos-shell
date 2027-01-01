@@ -108,7 +108,7 @@ MenuCard {
                     anchors.centerIn: parent
                     width: root.cellSize
                     height: root.cellSize
-                    radius: Math.round(height / 2)
+                    radius: Math.round(height * 0.30)
                     color: cell.isToday ? Theme.badgeFill : "transparent"
 
                     StyledText {

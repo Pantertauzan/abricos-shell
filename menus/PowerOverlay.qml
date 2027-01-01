@@ -130,13 +130,12 @@ CenterOverlay {
                         readonly property bool armed: root.armedId === modelData.id
 
                         Layout.fillWidth: true
-                        implicitHeight: Math.round(92 * Theme.fontScale)
-                        radius: Theme.menuRadius
+                        implicitHeight: Math.round(96 * Theme.fontScale)
+                        radius: Math.max(16, Theme.menuRadius)
                         color: armed ? Theme.urgent
                              : tileMouse.pressed ? Theme.badgePressed
-                             : isSelected ? Theme.surfaceHover : Theme.surface
-                        border.width: isSelected && !armed ? Math.max(1, Theme.thinBorderWidth) : 0
-                        border.color: Theme.accent
+                             : isSelected ? Theme.surfaceStrong : Theme.surface
+                        border.width: 0
                         scale: tileMouse.pressed ? 0.96 : 1.0
 
                         Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }

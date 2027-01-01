@@ -59,7 +59,7 @@ PanelWindow {
     mask: Region { item: popup.isOpen ? catcher : null }
 
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "abricos-overlay"
+    WlrLayershell.namespace: "quicky-overlay"
     WlrLayershell.keyboardFocus: popup.isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     property bool customEscape: false

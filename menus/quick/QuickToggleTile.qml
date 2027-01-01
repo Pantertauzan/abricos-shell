@@ -3,7 +3,9 @@ import QtQuick.Layouts
 import "../../services"
 import "../../components"
 
-// Windows-style split quick-toggle tile: left side toggles feature, optional right chevron drills into subview.
+// Android 16 / M3 Expressive shape-morphing quick-toggle tile:
+// full pill when inactive, morphs smoothly into a rounded squircle when active.
+// Borderless tonal surface with optional split right chevron for drill-down subviews.
 Rectangle {
     id: root
 
@@ -13,6 +15,7 @@ Rectangle {
     property bool active: false
     property bool hasChevron: false
     property bool tileEnabled: true
+    property bool morphShape: true
     property bool roundTopLeft: true
     property bool roundTopRight: true
     property bool roundBottomLeft: true
@@ -21,21 +24,30 @@ Rectangle {
     signal toggled()
     signal moreClicked()
 
-    readonly property real _tileRadius: Theme.menuRadius
+    readonly property real _pillR: Math.round(implicitHeight / 2)
+    readonly property real _activeR: Math.max(12, Math.min(18, Math.round(16 * Theme.fontScale)))
+    readonly property real _tileRadius: root.morphShape
+        ? (root.active ? root._activeR : root._pillR)
+        : Theme.menuRadius
 
     Layout.fillWidth: true
     Layout.preferredWidth: 1
-    implicitHeight: Math.round(56 * Theme.fontScale)
+    implicitHeight: Math.round(58 * Theme.fontScale)
     topLeftRadius: (!Theme.squareJoinedCorners || root.roundTopLeft) ? root._tileRadius : 0
     topRightRadius: (!Theme.squareJoinedCorners || root.roundTopRight) ? root._tileRadius : 0
     bottomLeftRadius: (!Theme.squareJoinedCorners || root.roundBottomLeft) ? root._tileRadius : 0
     bottomRightRadius: (!Theme.squareJoinedCorners || root.roundBottomRight) ? root._tileRadius : 0
     color: root.active ? Theme.badgeFill : Theme.cardBg
-    border.width: 1
-    border.color: root.active ? Qt.lighter(Theme.badgeFill, 1.12) : Theme.cardBorder
+    border.width: 0
     opacity: root.tileEnabled ? 1.0 : 0.45
+    scale: mainArea.pressed ? 0.97 : 1.0
 
     Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }
+    Behavior on scale { enabled: Theme.animEnabled; NumberAnimation { duration: Theme.durFast; easing.type: Theme.easing } }
+    Behavior on topLeftRadius { enabled: Theme.animEnabled; NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing } }
+    Behavior on topRightRadius { enabled: Theme.animEnabled; NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing } }
+    Behavior on bottomLeftRadius { enabled: Theme.animEnabled; NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing } }
+    Behavior on bottomRightRadius { enabled: Theme.animEnabled; NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing } }
 
     RowLayout {
         anchors.fill: parent
@@ -50,12 +62,12 @@ Rectangle {
                 topLeftRadius: root.topLeftRadius; bottomLeftRadius: root.bottomLeftRadius
                 topRightRadius: root.hasChevron ? 0 : root.topRightRadius
                 bottomRightRadius: root.hasChevron ? 0 : root.bottomRightRadius
-                color: mainArea.containsMouse ? Qt.alpha(Theme.text, root.active ? 0.12 : 0.08) : "transparent"
+                color: mainArea.containsMouse ? Qt.alpha(root.active ? Theme.badgeFg : Theme.text, 0.10) : "transparent"
             }
 
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: Math.round(11 * Theme.fontScale)
+                anchors.leftMargin: Math.round(14 * Theme.fontScale)
                 anchors.rightMargin: Math.round(8 * Theme.fontScale)
                 spacing: Math.round(9 * Theme.fontScale)
 
@@ -99,20 +111,20 @@ Rectangle {
         Rectangle {
             visible: root.hasChevron
             Layout.fillHeight: true
-            Layout.topMargin: 10; Layout.bottomMargin: 10
+            Layout.topMargin: 12; Layout.bottomMargin: 12
             implicitWidth: 1
-            color: root.active ? Qt.alpha(Theme.badgeFg, 0.25) : Theme.cardBorder
+            color: root.active ? Qt.alpha(Theme.badgeFg, 0.22) : Qt.alpha(Theme.text, 0.12)
         }
 
         Item {
             visible: root.hasChevron
             Layout.fillHeight: true
-            implicitWidth: Math.round(30 * Theme.fontScale)
+            implicitWidth: Math.round(32 * Theme.fontScale)
 
             Rectangle {
                 anchors.fill: parent
                 topRightRadius: root.topRightRadius; bottomRightRadius: root.bottomRightRadius
-                color: moreArea.containsMouse ? Qt.alpha(Theme.text, root.active ? 0.14 : 0.1) : "transparent"
+                color: moreArea.containsMouse ? Qt.alpha(root.active ? Theme.badgeFg : Theme.text, 0.12) : "transparent"
             }
 
             ThemedIcon {

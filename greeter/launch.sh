@@ -9,11 +9,11 @@ export QT_QPA_PLATFORM=wayland
 export QT_WAYLAND_DISABLE_WINDOWDECORATION=1
 export QS_DISABLE_CRASH_HANDLER=1
 export XDG_SESSION_TYPE=wayland
-export ABRICOS_GREETER_STATE="${ABRICOS_GREETER_STATE:-/var/lib/abricos-greeter}"
+export QUICKY_GREETER_STATE="${QUICKY_GREETER_STATE:-/var/lib/quicky-greeter}"
 unset WAYLAND_DISPLAY DISPLAY
 
 if [[ -z "${XDG_RUNTIME_DIR:-}" || ! -d "${XDG_RUNTIME_DIR:-}" || ! -w "${XDG_RUNTIME_DIR:-}" ]]; then
-  XDG_RUNTIME_DIR="$(mktemp -d /tmp/abricos-greeter-runtime.XXXXXX)"
+  XDG_RUNTIME_DIR="$(mktemp -d /tmp/quicky-greeter-runtime.XXXXXX)"
   chmod 700 "$XDG_RUNTIME_DIR" 2>/dev/null || true
   export XDG_RUNTIME_DIR
 fi
@@ -31,44 +31,44 @@ try_compositor() {
   local name="$1"
   case "$name" in
     mango_stacking)
-      if command -v mango_stacking >/dev/null 2>&1 && [[ -r /etc/abricos-greeter/mango.conf ]]; then
+      if command -v mango_stacking >/dev/null 2>&1 && [[ -r /etc/quicky-greeter/mango.conf ]]; then
         exec >"$XDG_RUNTIME_DIR/greeter-compositor.log" 2>&1
         export WLR_SCENE_DISABLE_DIRECT_SCANOUT=1
-        export ABRICOS_GREETER_COMP=mango_stacking
-        export ABRICOS_GREETER_COMP_PID="$$"
-        export ABRICOS_GREETER_MANGO_PID="$$"
+        export QUICKY_GREETER_COMP=mango_stacking
+        export QUICKY_GREETER_COMP_PID="$$"
         export QUICKY_GREETER_MANGO_PID="$$"
-        exec mango_stacking -c /etc/abricos-greeter/mango.conf
+        export QUICKY_GREETER_MANGO_PID="$$"
+        exec mango_stacking -c /etc/quicky-greeter/mango.conf
       fi
       ;;
     mango)
-      if command -v mango >/dev/null 2>&1 && [[ -r /etc/abricos-greeter/mango.conf ]]; then
+      if command -v mango >/dev/null 2>&1 && [[ -r /etc/quicky-greeter/mango.conf ]]; then
         # Park compositor logs off VT1 so wlroots/libseat messages never flash on the console.
         exec >"$XDG_RUNTIME_DIR/greeter-compositor.log" 2>&1
         # Avoid driver-sensitive direct scan-out glitches on multi-monitor greeter sessions
         # and stick to each output's safe EDID mode (desktop MangoWM applies custom refresh rules).
         export WLR_SCENE_DISABLE_DIRECT_SCANOUT=1
-        export ABRICOS_GREETER_COMP=mango
-        export ABRICOS_GREETER_COMP_PID="$$"
-        export ABRICOS_GREETER_MANGO_PID="$$"
+        export QUICKY_GREETER_COMP=mango
+        export QUICKY_GREETER_COMP_PID="$$"
         export QUICKY_GREETER_MANGO_PID="$$"
-        exec mango -c /etc/abricos-greeter/mango.conf
+        export QUICKY_GREETER_MANGO_PID="$$"
+        exec mango -c /etc/quicky-greeter/mango.conf
       fi
       ;;
     cage)
       if command -v cage >/dev/null 2>&1; then
         exec >"$XDG_RUNTIME_DIR/greeter-compositor.log" 2>&1
-        export ABRICOS_GREETER_COMP=cage
-        export ABRICOS_GREETER_COMP_PID="$$"
-        exec cage -s -- /usr/share/abricos-greeter/run-qs.sh
+        export QUICKY_GREETER_COMP=cage
+        export QUICKY_GREETER_COMP_PID="$$"
+        exec cage -s -- /usr/share/quicky-greeter/run-qs.sh
       fi
       ;;
   esac
 }
 
-preferred="${ABRICOS_GREETER_COMPOSITOR:-}"
-if [[ -z "$preferred" && -r /etc/abricos-greeter/compositor ]]; then
-  read -r preferred _ < /etc/abricos-greeter/compositor || true
+preferred="${QUICKY_GREETER_COMPOSITOR:-}"
+if [[ -z "$preferred" && -r /etc/quicky-greeter/compositor ]]; then
+  read -r preferred _ < /etc/quicky-greeter/compositor || true
 fi
 preferred="${preferred//$'\r'/}"
 if [[ -n "$preferred" ]]; then

@@ -80,7 +80,7 @@ PanelWindow {
     }
 
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "abricos-drawer"
+    WlrLayershell.namespace: "quicky-drawer"
     WlrLayershell.keyboardFocus: popup.isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     function _syncOpen() {

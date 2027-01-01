@@ -78,7 +78,7 @@ Scope {
         onExited: exitCode => {
             exportProc.command = [];
             if (exitCode === 0) {
-                const dest = share._outBuf || "~/abricos-config.json";
+                const dest = share._outBuf || "~/quicky-config.json";
                 const home = Quickshell.env("HOME") || "";
                 const pretty = (home !== "" && dest.startsWith(home + "/")) ? ("~/" + dest.slice(home.length + 1)) : dest;
                 share._statusText = "Exported to " + pretty;

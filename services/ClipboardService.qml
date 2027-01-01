@@ -14,7 +14,7 @@ Singleton {
     readonly property string ramDir: {
         const base = Quickshell.env("XDG_RUNTIME_DIR") || "/dev/shm";
         const u = (Quickshell.env("USER") || "user").replace(/[^a-zA-Z0-9_-]/g, "_");
-        return base + "/abricos-clipboard-" + u + "-" + Quickshell.processId;
+        return base + "/quicky-clipboard-" + u + "-" + Quickshell.processId;
     }
     readonly property string _hookScript: Quickshell.shellPath("services/clipboard/capture.sh")
 
@@ -194,7 +194,7 @@ Singleton {
         command: [
             "sh", "-c",
             "dir=\"$1\"; base=\"$(dirname \"$dir\")\"; "
-            + "for d in \"$base\"/abricos-clipboard-*; do "
+            + "for d in \"$base\"/quicky-clipboard-*; do "
             + "[ -d \"$d\" ] && [ -O \"$d\" ] && [ \"$d\" != \"$dir\" ] || continue; "
             + "pid=\"${d##*-}\"; case \"$pid\" in ''|*[!0-9]*) rm -rf \"$d\" 2>/dev/null || true ;; "
             + "*) kill -0 \"$pid\" 2>/dev/null || rm -rf \"$d\" 2>/dev/null || true ;; esac; "

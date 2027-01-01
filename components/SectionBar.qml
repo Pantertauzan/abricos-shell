@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import "../services"
 
-// Titled horizontal section bar with a left accent stripe and optional right-aligned badge.
+// Borderless tonal horizontal section bar with a NothingOS-style accent dot and optional right badge.
 Rectangle {
     id: root
 
@@ -16,25 +16,24 @@ Rectangle {
     readonly property bool _roundBottom: !Theme.squareJoinedCorners || (root.groupPos !== "top" && root.groupPos !== "middle")
 
     Layout.fillWidth: true
-    implicitHeight: Math.round(30 * Theme.fontScale)
+    implicitHeight: Math.round(32 * Theme.fontScale)
     topLeftRadius: root._roundTop ? root.barRadius : 0
     topRightRadius: root._roundTop ? root.barRadius : 0
     bottomLeftRadius: root._roundBottom ? root.barRadius : 0
     bottomRightRadius: root._roundBottom ? root.barRadius : 0
     color: Theme.cardBg
-    border.width: Math.max(1, Theme.thinBorderWidth)
-    border.color: Theme.cardBorder
+    border.width: 0
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: Math.round(Theme.menuPadding * 0.75)
-        anchors.rightMargin: Math.round(Theme.menuPadding * 0.75)
+        anchors.leftMargin: Math.round(Theme.menuPadding * 0.8)
+        anchors.rightMargin: Math.round(Theme.menuPadding * 0.8)
         spacing: Math.round(8 * Theme.fontScale)
 
         Rectangle {
-            implicitWidth: Math.max(3, Math.round(3 * Theme.fontScale))
-            implicitHeight: Math.round(14 * Theme.fontScale)
-            radius: 2
+            implicitWidth: Math.round(7 * Theme.fontScale)
+            implicitHeight: implicitWidth
+            radius: implicitWidth / 2
             color: Theme.badgeFill
         }
 

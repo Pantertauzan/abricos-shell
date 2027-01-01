@@ -48,6 +48,34 @@ MenuCard {
     spacing: 0
     implicitHeight: Math.max(Math.round(62 * Theme.fontScale), root.artSize + 6 + root.pad * 2)
 
+    // Subtle album-art ambient tint behind the single-row media controls
+    backdrop: [
+        ClippingRectangle {
+            visible: root.active && bgArt.status === Image.Ready
+            anchors.fill: parent
+            topLeftRadius: root.topLeftRadius
+            topRightRadius: root.topRightRadius
+            bottomLeftRadius: root.bottomLeftRadius
+            bottomRightRadius: root.bottomRightRadius
+            color: "transparent"
+
+            Image {
+                id: bgArt
+                anchors.fill: parent
+                source: root.active ? (SpotifyService.artUrl || "") : ""
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                cache: false
+                smooth: true
+                opacity: 0.16
+            }
+            Rectangle {
+                anchors.fill: parent
+                color: Qt.alpha(Theme.cardBg, 0.35)
+            }
+        }
+    ]
+
     RowLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
@@ -234,10 +262,12 @@ MenuCard {
                 enabled: SpotifyService.canGoPrevious
                 onClicked: SpotifyService.previous()
             }
-            CircleIconButton {
-                icon: SpotifyService.isPlaying ? "pause" : "play"
-                size: Math.round(30 * Theme.fontScale)
+            CookiePlayButton {
+                playing: SpotifyService.isPlaying
+                size: Math.round(34 * Theme.fontScale)
                 iconSize: Math.round(14 * Theme.fontScale)
+                fillColor: Theme.badgeFill
+                fgColor: Theme.badgeFg
                 enabled: SpotifyService.canTogglePlaying
                 onClicked: SpotifyService.togglePlaying()
             }

@@ -67,7 +67,7 @@ method="$(detect_method)"
 
 run_dir="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}"
 [[ -d "$run_dir" && -w "$run_dir" ]] || run_dir="/tmp"
-cfg="$(mktemp "$run_dir/abricos-cava.XXXXXX")"
+cfg="$(mktemp "$run_dir/quicky-cava.XXXXXX")"
 cava_pid=""
 stopping=0
 

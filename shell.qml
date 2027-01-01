@@ -28,7 +28,7 @@ import "notifications"
 import "widgets"
 import "dock"
 
-// Entry point: Abricos Shell — full-width top bar + 3 curved attached drawers + bottom dock.
+// Entry point: Quicky Shell — full-width top bar + 3 curved attached drawers + bottom dock.
 ShellRoot {
     id: shell
 
@@ -74,6 +74,6 @@ ShellRoot {
         NotificationPopups {}
     }
 
-    // Keybind hooks (`abricos ipc call bar <function>`), see bar/BarIpc.qml.
+    // Keybind hooks (`quicky ipc call bar <function>`), see bar/BarIpc.qml.
     BarIpc {}
 }

@@ -46,7 +46,7 @@ PanelWindow {
     }
 
     WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.namespace: "abricos-dock"
+    WlrLayershell.namespace: "quicky-dock"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
     function _syncShown() {

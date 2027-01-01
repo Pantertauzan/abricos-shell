@@ -24,7 +24,8 @@ Rectangle {
     implicitHeight: Theme.menuRowHeight
     implicitWidth: row.implicitWidth + Theme.menuPadding * 2
     Layout.fillWidth: true
-    radius: Theme.badgeRadius
+    radius: implicitHeight / 2
+    border.width: 0
     opacity: enabled ? 1.0 : 0.4
     color: highlighted ? (mouse.containsMouse ? Qt.lighter(fillColor, 1.1) : fillColor)
          : mouse.containsMouse ? Theme.surfaceHover : Theme.surface

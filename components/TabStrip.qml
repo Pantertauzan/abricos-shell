@@ -2,8 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import "../services"
 
-// Segmented tab selector with a sliding active pill. `model` is a list of labels;
-// `currentIndex` is controlled.
+// Full-pill M3 Expressive segmented tab selector with a sliding active pill indicator.
 Rectangle {
     id: root
 
@@ -14,9 +13,9 @@ Rectangle {
     readonly property Item currentItem: root.currentIndex >= 0 && root.currentIndex < rep.count
                                         ? rep.itemAt(root.currentIndex) : null
 
-    implicitHeight: Math.round(30 * Theme.fontScale)
+    implicitHeight: Math.round(34 * Theme.fontScale)
     Layout.fillWidth: true
-    radius: Theme.badgeRadius
+    radius: implicitHeight / 2
     color: Theme.surface
 
     property bool _ready: false
@@ -28,7 +27,7 @@ Rectangle {
         y: row.anchors.margins
         width: root.currentItem ? root.currentItem.width : 0
         height: root.height - row.anchors.margins * 2
-        radius: Math.max(2, Theme.badgeRadius - 2)
+        radius: height / 2
         color: Theme.badgeFill
 
         Behavior on x { enabled: root._ready && Theme.animEnabled; NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing } }
@@ -54,19 +53,20 @@ Rectangle {
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                radius: Math.max(2, Theme.badgeRadius - 2)
+                radius: height / 2
                 color: !current && tabMouse.containsMouse ? Theme.surfaceHover : "transparent"
 
                 Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }
 
                 StyledText {
                     anchors.centerIn: parent
-                    width: Math.max(0, Math.min(implicitWidth, parent.width - 4))
+                    width: Math.max(0, Math.min(implicitWidth, parent.width - 8))
                     horizontalAlignment: Text.AlignHCenter
                     text: tab.modelData
                     color: tab.current ? Theme.badgeFg : Theme.textDim
                     font.pixelSize: Theme.menuFontSizeSmall
                     font.weight: Font.Bold
+                    elide: Text.ElideRight
 
                     Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }
                 }

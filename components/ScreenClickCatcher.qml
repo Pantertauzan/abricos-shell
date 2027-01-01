@@ -17,7 +17,7 @@ PanelWindow {
     color: "transparent"
 
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "abricos-catcher"
+    WlrLayershell.namespace: "quicky-catcher"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
     mask: Region {

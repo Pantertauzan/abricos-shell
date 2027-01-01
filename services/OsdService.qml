@@ -3,14 +3,14 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Which level meter (volume / brightness) to flash, and on which screen.
+// Which level meter (volume / brightness / kbdBrightness) to flash, and on which screen.
 // Badges call show(kind, screenName) after a scroll; osd/LevelOsd.qml renders it under the
 // window-title island of that screen and hides it after `hideAfter` ms without changes.
 Singleton {
     id: root
 
     readonly property bool active: _kind !== ""
-    readonly property string kind: _kind                   // "" | "volume" | "brightness"
+    readonly property string kind: _kind                   // "" | "volume" | "brightness" | "kbdBrightness"
     readonly property string screenName: _screen
     readonly property int hideAfter: 1500
 

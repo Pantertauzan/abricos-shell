@@ -1,8 +1,8 @@
 # Personal bar settings & runtime markers
 config.json
 config.json.tmp
-.abricos-shell
-.abricos-manifest
+.quicky-shell
+.quicky-manifest
 
 # Editor / OS clutter
 *.swp

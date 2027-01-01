@@ -119,7 +119,7 @@ PanelWindow {
     mask: Region { item: bg }
 
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "abricos-notifications"
+    WlrLayershell.namespace: "quicky-notifications"
 
     ListModel { id: cardModel }
 

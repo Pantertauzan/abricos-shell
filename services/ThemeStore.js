@@ -5,7 +5,7 @@
 var builtinOrder = [
     "Nord Frost", "Mockup Green",
     "Cupcake", "Stardust", "Black", "White",
-    "SOAD", "Cross My Heart", "Californication"
+    "SOAD", "Californication"
 ];
 
 var builtins = {
@@ -44,11 +44,6 @@ var builtins = {
         colorAccent: "#F25C5C", colorBorder: "#5E2528", colorText: "#F7EEEE",
         colorUrgent: "#FF4D4D", colorCapsule: "#150C0E"
     },
-    "Cross My Heart": {
-        colorIslandBg: "#1F120C", colorCardBg: "#2E1B12", colorBadgeFill: "#F06A24", colorForeground: "#140B07",
-        colorAccent: "#F7D694", colorBorder: "#6E3E26", colorText: "#FCF3E6",
-        colorUrgent: "#F2493D", colorCapsule: "#170D09"
-    },
     "Californication": {
         colorIslandBg: "#0C2538", colorCardBg: "#133650", colorBadgeFill: "#F05A24", colorForeground: "#FFF7F2",
         colorAccent: "#38B6F0", colorBorder: "#2D668C", colorText: "#F0F7FC",
@@ -64,7 +59,6 @@ var builtinWallpapers = {
     "Black": "assets/wallpapers/black.png",
     "White": "assets/wallpapers/white.png",
     "SOAD": "assets/wallpapers/soad.png",
-    "Cross My Heart": "assets/wallpapers/cmh.png",
     "Californication": "assets/wallpapers/californication.png"
 };
 
@@ -168,7 +162,7 @@ function parseListOutput(text, defaults, colorKeys) {
                 warnings.push("skipped invalid theme: " + cur.file);
                 continue;
             }
-            if (entry.slug === "abricos-sky" || entry.slug === "abricos-warm")
+            if (entry.slug === "quicky-sky" || entry.slug === "quicky-warm" || entry.slug === "cross-my-heart")
                 continue;
             if (bySlug[entry.slug] && bySlug[entry.slug] !== entry.name) {
                 delete presets[bySlug[entry.slug]];

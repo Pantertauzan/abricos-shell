@@ -21,11 +21,11 @@ MenuCard {
         property string icon: ""
         signal clicked()
 
-        implicitWidth: Math.round(36 * root.s)
+        implicitWidth: Math.round(38 * root.s)
         implicitHeight: implicitWidth
         radius: implicitHeight / 2
-        color: btnArea.pressed ? Qt.alpha(Theme.text, 0.16)
-             : btnArea.containsMouse ? Qt.alpha(Theme.text, 0.08) : "transparent"
+        color: btnArea.pressed ? Theme.surfaceHover
+             : btnArea.containsMouse ? Theme.surfaceStrong : Theme.surface
         opacity: btn.enabled ? 1.0 : 0.4
         scale: btnArea.pressed ? 0.92 : 1.0
 
@@ -83,7 +83,7 @@ MenuCard {
 
     RowLayout {
         Layout.alignment: Qt.AlignHCenter
-        spacing: Math.round(Theme.menuSpacing * 2 * root.uiScale)
+        spacing: Math.round(Theme.menuSpacing * 1.8 * root.uiScale)
 
         TransportButton {
             icon: "prev"
@@ -91,33 +91,14 @@ MenuCard {
             onClicked: SpotifyService.previous()
         }
 
-        Rectangle {
-            id: playBtn
-            implicitWidth: Math.round(46 * root.s)
-            implicitHeight: implicitWidth
-            radius: implicitHeight / 2
-            color: playArea.pressed ? Qt.darker(Theme.capsule, 1.15)
-                 : playArea.containsMouse ? Qt.lighter(Theme.capsule, 1.08) : Theme.capsule
-            opacity: SpotifyService.canTogglePlaying ? 1.0 : 0.45
-            scale: playArea.pressed ? 0.93 : playArea.containsMouse ? 1.04 : 1.0
-
-            Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }
-            Behavior on scale { enabled: Theme.animEnabled; NumberAnimation { duration: Theme.durFast; easing.type: Theme.easing } }
-
-            ThemedIcon {
-                anchors.centerIn: parent
-                name: SpotifyService.isPlaying ? "pause" : "play"
-                size: Math.round(20 * root.s)
-                color: Theme.capsuleFg
-            }
-            MouseArea {
-                id: playArea
-                anchors.fill: parent
-                enabled: SpotifyService.canTogglePlaying
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: SpotifyService.togglePlaying()
-            }
+        CookiePlayButton {
+            playing: SpotifyService.isPlaying
+            size: Math.round(48 * root.s)
+            iconSize: Math.round(20 * root.s)
+            fillColor: Theme.badgeFill
+            fgColor: Theme.badgeFg
+            enabled: SpotifyService.canTogglePlaying
+            onClicked: SpotifyService.togglePlaying()
         }
 
         TransportButton {

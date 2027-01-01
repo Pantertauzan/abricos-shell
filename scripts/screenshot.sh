@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Built-in Wayland screenshot helper for abricos-shell (MangoWM / wlroots).
+# Built-in Wayland screenshot helper for quicky-shell (MangoWM / wlroots).
 #
 # Dependencies (all in Arch official `extra` repo — no AUR required):
 #   grim         capture screen pixels
 #   slurp        interactive region selector
 #   hyprpicker   freeze screen during selection (official Arch alternative to wayfreeze)
-#   wl-clipboard copy PNG to clipboard (feeds Abricos's RAM clipboard history)
+#   wl-clipboard copy PNG to clipboard (feeds Quicky's RAM clipboard history)
 #   libnotify    desktop notification with screenshot thumbnail
 #
 # Usage:
-#   abricos screenshot [region|copy|full|all|window|edit]
+#   quicky screenshot [region|copy|full|all|window|edit]
 #
 # Modes:
 #   region  (default) freeze screen, select area, copy to clipboard + save to ~/Pictures/Screenshots
@@ -20,8 +20,8 @@
 #   edit    freeze screen, select area, open in satty/swappy if installed (else save + copy)
 #
 # Environment:
-#   ABRICOS_SCREENSHOT_DIR     override save directory (default: ~/Pictures/Screenshots)
-#   ABRICOS_SCREENSHOT_FREEZE  set to 0 to disable screen freeze during region selection
+#   QUICKY_SCREENSHOT_DIR     override save directory (default: ~/Pictures/Screenshots)
+#   QUICKY_SCREENSHOT_FREEZE  set to 0 to disable screen freeze during region selection
 
 set -euo pipefail
 
@@ -29,7 +29,7 @@ mode="${1:-region}"
 case "$mode" in
   -h|--help|help)
     cat <<'EOF'
-Usage: abricos screenshot [mode]
+Usage: quicky screenshot [mode]
 
 Modes:
   region  (default) Freeze screen, select area, copy to clipboard + save PNG
@@ -41,14 +41,14 @@ Modes:
 
 Pressing the screenshot hotkey again while selecting cancels cleanly.
 Environment:
-  ABRICOS_SCREENSHOT_DIR     Save folder (default: ~/Pictures/Screenshots)
-  ABRICOS_SCREENSHOT_FREEZE  Set to 0 to skip freezing during region selection
+  QUICKY_SCREENSHOT_DIR     Save folder (default: ~/Pictures/Screenshots)
+  QUICKY_SCREENSHOT_FREEZE  Set to 0 to skip freezing during region selection
 EOF
     exit 0
     ;;
   region|copy|full|screen|all|window|edit|annotate) ;;
   *)
-    echo "Unknown screenshot mode: $mode (try: abricos screenshot --help)" >&2
+    echo "Unknown screenshot mode: $mode (try: quicky screenshot --help)" >&2
     exit 2
     ;;
 esac
@@ -56,11 +56,11 @@ esac
 if [[ -n "${XDG_RUNTIME_DIR:-}" && -d "${XDG_RUNTIME_DIR:-}" && -w "${XDG_RUNTIME_DIR:-}" ]]; then
   RUNTIME_DIR="$XDG_RUNTIME_DIR"
 else
-  RUNTIME_DIR="/tmp/abricos-screenshot-$(id -u)"
+  RUNTIME_DIR="/tmp/quicky-screenshot-$(id -u)"
   mkdir -p -m 700 "$RUNTIME_DIR"
 fi
-PID_FILE="$RUNTIME_DIR/abricos-screenshot.pid"
-FREEZE_PID_FILE="$RUNTIME_DIR/abricos-screenshot-freeze.pid"
+PID_FILE="$RUNTIME_DIR/quicky-screenshot.pid"
+FREEZE_PID_FILE="$RUNTIME_DIR/quicky-screenshot-freeze.pid"
 
 freeze_pid=""
 slurp_pid=""
@@ -72,21 +72,21 @@ cleaned=0
 notify() {
   local title="$1" body="$2" icon="${3:-}" urgency="${4:-normal}"
   command -v notify-send >/dev/null 2>&1 || return 0
-  local args=(-a "Abricos" -u "$urgency")
+  local args=(-a "Quicky" -u "$urgency")
   [[ -n "$icon" ]] && args+=(-i "$icon")
   notify-send "${args[@]}" "$title" "$body" >/dev/null 2>&1 || true
 }
 
 fail() {
   local msg="$1"
-  echo "abricos screenshot: $msg" >&2
+  echo "quicky screenshot: $msg" >&2
   notify "Screenshot failed" "$msg" "" critical
   exit 1
 }
 
 require_cmd() {
   local cmd="$1" pkg="$2"
-  command -v "$cmd" >/dev/null 2>&1 || fail "Missing '$cmd' (install '$pkg' or run 'abricos update')."
+  command -v "$cmd" >/dev/null 2>&1 || fail "Missing '$cmd' (install '$pkg' or run 'quicky update')."
 }
 
 stop_slurp() {
@@ -164,8 +164,8 @@ trap 'cleanup; exit 143' TERM
 printf '%s\n' "$$" >"$PID_FILE"
 
 resolve_save_dir() {
-  if [[ -n "${ABRICOS_SCREENSHOT_DIR:-}" ]]; then
-    printf '%s\n' "$ABRICOS_SCREENSHOT_DIR"
+  if [[ -n "${QUICKY_SCREENSHOT_DIR:-}" ]]; then
+    printf '%s\n' "$QUICKY_SCREENSHOT_DIR"
     return
   fi
   local pics=""
@@ -208,7 +208,7 @@ copy_image() {
 }
 
 start_freeze() {
-  [[ "${ABRICOS_SCREENSHOT_FREEZE:-1}" == "0" ]] && return 0
+  [[ "${QUICKY_SCREENSHOT_FREEZE:-1}" == "0" ]] && return 0
 
   if command -v hyprpicker >/dev/null 2>&1; then
     hyprpicker -r -z >/dev/null 2>&1 &
@@ -233,7 +233,7 @@ start_freeze() {
     fi
   elif command -v wayfreeze >/dev/null 2>&1; then
     local fifo_path="" q_fifo=""
-    fifo_dir="$(mktemp -d "$RUNTIME_DIR/abricos-wayfreeze.XXXXXX")"
+    fifo_dir="$(mktemp -d "$RUNTIME_DIR/quicky-wayfreeze.XXXXXX")"
     fifo_path="$fifo_dir/ready.fifo"
     mkfifo -m 600 "$fifo_path"
     printf -v q_fifo '%q' "$fifo_path"
@@ -254,7 +254,7 @@ capture_region() {
 
   start_freeze
 
-  slurp_out="$(mktemp "$RUNTIME_DIR/abricos-slurp.XXXXXX")"
+  slurp_out="$(mktemp "$RUNTIME_DIR/quicky-slurp.XXXXXX")"
   local rc=0
   slurp -d -b '#00000055' -c '#ffffffcc' -w 2 >"$slurp_out" 2>/dev/null &
   slurp_pid=$!
@@ -330,7 +330,7 @@ finish_saved() {
 
 case "$mode" in
   region)
-    tmp_file="$(mktemp "$RUNTIME_DIR/abricos-shot.XXXXXX.png")"
+    tmp_file="$(mktemp "$RUNTIME_DIR/quicky-shot.XXXXXX.png")"
     capture_region "$tmp_file" || exit 0
     file="$(next_save_path)"
     cp "$tmp_file" "$file"
@@ -340,7 +340,7 @@ case "$mode" in
     ;;
   copy)
     require_cmd wl-copy wl-clipboard
-    tmp_file="$(mktemp "$RUNTIME_DIR/abricos-shot.XXXXXX.png")"
+    tmp_file="$(mktemp "$RUNTIME_DIR/quicky-shot.XXXXXX.png")"
     capture_region "$tmp_file" || exit 0
     copy_image "$tmp_file" || fail "wl-copy failed to copy screenshot."
     notify "Screenshot copied" "Region copied to clipboard"
@@ -371,7 +371,7 @@ case "$mode" in
     finish_saved "$file"
     ;;
   edit|annotate)
-    tmp_file="$(mktemp "$RUNTIME_DIR/abricos-shot.XXXXXX.png")"
+    tmp_file="$(mktemp "$RUNTIME_DIR/quicky-shot.XXXXXX.png")"
     capture_region "$tmp_file" || exit 0
     release_pid_file
     file="$(next_save_path)"

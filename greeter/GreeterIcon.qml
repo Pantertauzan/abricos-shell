@@ -3,7 +3,7 @@ import QtQuick.Effects
 import QtQuick.Window
 import "."
 
-// Self-contained SVG icon renderer for Abricos Greeter (recolors pure-white pack SVGs).
+// Self-contained SVG icon renderer for Quicky Greeter (recolors pure-white pack SVGs).
 Item {
     id: root
 

@@ -15,9 +15,12 @@ PanelWindow {
 
     readonly property bool wanted: OsdService.active && OsdService.screenName === osd.screenName
     readonly property string kind: OsdService.kind !== "" ? OsdService.kind : _lastKind
-    readonly property real level: kind === "brightness" ? BrightnessService.brightness : AudioService.volume
+    readonly property real level: kind === "brightness" ? BrightnessService.brightness
+                                : kind === "kbdBrightness" ? BrightnessService.kbdBrightness
+                                : AudioService.volume
     readonly property bool muted: kind === "volume" && AudioService.muted
     readonly property string glyph: kind === "brightness" ? "brightness"
+                                  : kind === "kbdBrightness" ? "kbd-brightness"
                                   : muted || level <= 0 ? "speaker-mute"
                                   : level < 0.35 ? "speaker-low" : "speaker"
     property string _lastKind: "volume"
@@ -43,15 +46,15 @@ PanelWindow {
         const maxLeft = sw > 0 ? Math.max(Theme.edgeMargin, sw - osd.implicitWidth - Theme.edgeMargin) : raw;
         return Math.max(Theme.edgeMargin, Math.min(raw, maxLeft));
     }
-    implicitWidth: Math.round(240 * Theme.fontScale)
-    implicitHeight: Math.round(Theme.menuRowHeight * 1.2)
+    implicitWidth: Math.round(256 * Theme.fontScale)
+    implicitHeight: Math.round(46 * Theme.fontScale)
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     mask: Region {}
     visible: false
 
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "quickshell-osd"
+    WlrLayershell.namespace: "quicky-osd"
 
     signal closed()
 
@@ -102,9 +105,9 @@ PanelWindow {
         property real openProgress: 0
 
         anchors.fill: parent
-        radius: Theme.menuRadius
+        radius: height / 2
         color: Theme.menuBg
-        border.width: Theme.thinBorderWidth
+        border.width: Math.max(1, Theme.thinBorderWidth)
         border.color: Theme.menuBorder
         opacity: openProgress
         scale: 0.96 + 0.04 * openProgress
@@ -112,22 +115,21 @@ PanelWindow {
         layer.enabled: openProgress > 0 && openProgress < 1
         transform: Translate { y: (1 - card.openProgress) * (Theme.barAtBottom ? 8 : -8) }
 
-
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: Theme.menuPadding
-            anchors.rightMargin: Theme.menuPadding
-            spacing: Theme.menuSpacing
+            anchors.leftMargin: Math.round(14 * Theme.fontScale)
+            anchors.rightMargin: Math.round(14 * Theme.fontScale)
+            spacing: Math.round(10 * Theme.fontScale)
 
             ThemedIcon {
                 name: osd.glyph
-                color: Theme.text
+                color: osd.muted ? Theme.urgent : Theme.accent
                 size: Theme.menuIconSize
             }
 
             Rectangle {
                 Layout.fillWidth: true
-                implicitHeight: Math.max(6, Math.min(Math.round(16 * Theme.fontScale), Math.round(Theme.sliderThickness * 0.72 * Theme.fontScale)))
+                implicitHeight: Math.round(12 * Theme.fontScale)
                 radius: height / 2
                 color: Theme.surfaceHover
 
@@ -147,7 +149,7 @@ PanelWindow {
             StyledText {
                 Layout.preferredWidth: Math.ceil(Math.max(widestMuted.advanceWidth, widestPct.advanceWidth))
                 horizontalAlignment: Text.AlignRight
-                text: osd.muted ? "muted" : Math.round(osd.level * 100) + "%"
+                text: osd.muted ? "muted" : (osd.kind === "kbdBrightness" && osd.level <= 0.001 ? "off" : Math.round(osd.level * 100) + "%")
                 font.weight: Font.Bold
             }
         }

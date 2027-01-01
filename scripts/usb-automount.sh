@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Event-driven USB storage auto-mounter & file-manager opener for Abricos.
+# Event-driven USB storage auto-mounter & file-manager opener for Quicky.
 #
 # Usage:
 #   usb-automount.sh watch          # auto-mount existing/new USB drives & stream JSON lines

@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Independently syncs Abricos theme colors to mango_stacking window borders and SSD titlebars
+// Independently syncs Quicky theme colors to mango_stacking window borders and SSD titlebars
 // via scripts/sync-mango-theme.sh. When border sync is disabled, sets border_px=0 to disable borders fully.
 Singleton {
     id: root

@@ -6,14 +6,14 @@ import Quickshell.Io
 import "config"
 import "ConfigDefaults.js" as Defaults
 
-// Single-file user settings in ~/.config/abricos/config.json (FileView + JsonAdapter).
+// Single-file user settings in ~/.config/quicky/config.json (FileView + JsonAdapter).
 Singleton {
     id: root
 
     readonly property alias options: adapter
     readonly property var colorKeys: Defaults.colorKeys
     readonly property string configPath: Defaults.resolveConfigPath(
-        Quickshell.env("ABRICOS_CONFIG"), Quickshell.env("XDG_CONFIG_HOME"),
+        Quickshell.env("QUICKY_CONFIG"), Quickshell.env("XDG_CONFIG_HOME"),
         Quickshell.env("HOME"), Quickshell.shellPath("config.json"))
     readonly property bool shareBusy: share.busy
     readonly property string shareStatus: share.statusText

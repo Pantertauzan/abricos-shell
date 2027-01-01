@@ -102,12 +102,6 @@ AttachedDrawer {
                 onSelected: index => root.filterIndex = index
             }
 
-            Rectangle {
-                Layout.fillWidth: true
-                implicitHeight: 1
-                color: Theme.border
-            }
-
             ListView {
                 id: list
 

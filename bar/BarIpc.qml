@@ -3,20 +3,20 @@ import Quickshell
 import Quickshell.Io
 import "../services"
 
-// `abricos-mango_stacking ipc call bar <function> [args]`
+// `quicky-mango_stacking ipc call bar <function> [args]`
 // Default mango_stacking binds:
-//   bindr=SUPER,Super_L,spawn,abricos-mango_stacking ipc call bar toggleMenu start
-//   bind=SUPER,a,spawn,abricos-mango_stacking ipc call bar toggleMenu quickSettings
-//   bind=SUPER+CTRL,v,spawn,abricos-mango_stacking ipc call bar toggleAudio
-//   bind=SUPER,Escape,spawn,abricos-mango_stacking ipc call bar toggleMenu settings
-//   bind=SUPER,d,spawn,abricos-mango_stacking ipc call bar toggleMenu launcher
-//   bind=SUPER,v,spawn,abricos-mango_stacking ipc call bar toggleMenu clipboard
-//   bind=SUPER,h,spawn,abricos-mango_stacking ipc call bar toggleMenu notifications
-//   bind=SUPER,p,spawn,abricos-mango_stacking ipc call bar togglePower
-//   bind=SUPER+SHIFT,s,spawn,abricos-mango_stacking screenshot
-//   bind=SUPER,Tab,spawn,abricos-mango_stacking ipc call bar nextWorkspace
-//   bind=SUPER+SHIFT,Tab,spawn,abricos-mango_stacking ipc call bar prevWorkspace
-//   bind=CTRL+SHIFT,1..9,spawn,abricos-mango_stacking ipc call bar launchDock 1..9
+//   bindr=SUPER,Super_L,spawn,quicky-mango_stacking ipc call bar toggleMenu start
+//   bind=SUPER,a,spawn,quicky-mango_stacking ipc call bar toggleMenu quickSettings
+//   bind=SUPER+CTRL,v,spawn,quicky-mango_stacking ipc call bar toggleAudio
+//   bind=SUPER,Escape,spawn,quicky-mango_stacking ipc call bar toggleMenu settings
+//   bind=SUPER,d,spawn,quicky-mango_stacking ipc call bar toggleMenu launcher
+//   bind=SUPER,v,spawn,quicky-mango_stacking ipc call bar toggleMenu clipboard
+//   bind=SUPER,h,spawn,quicky-mango_stacking ipc call bar toggleMenu notifications
+//   bind=SUPER,p,spawn,quicky-mango_stacking ipc call bar togglePower
+//   bind=SUPER+SHIFT,s,spawn,quicky-mango_stacking screenshot
+//   bind=SUPER,Tab,spawn,quicky-mango_stacking ipc call bar nextWorkspace
+//   bind=SUPER+SHIFT,Tab,spawn,quicky-mango_stacking ipc call bar prevWorkspace
+//   bind=CTRL+SHIFT,1..9,spawn,quicky-mango_stacking ipc call bar launchDock 1..9
 IpcHandler {
     target: "bar"
 
@@ -144,6 +144,14 @@ IpcHandler {
     function brightnessDown(): void {
         BrightnessService.changeBrightness(-0.05);
         OsdService.show("brightness", focusedScreen());
+    }
+    function kbdBrightnessUp(): void {
+        BrightnessService.changeKbdBrightness(0.1);
+        OsdService.show("kbdBrightness", focusedScreen());
+    }
+    function kbdBrightnessDown(): void {
+        BrightnessService.changeKbdBrightness(-0.1);
+        OsdService.show("kbdBrightness", focusedScreen());
     }
 
     function clearNotifications(): void { NotificationService.clearAll(); }

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Informative TUI reference for Abricos Shell for Mango Stacking (`abricos-mango_stacking help`).
-# Usage: abricos-mango_stacking help [--no-color] [--dir <path>]
+# Informative TUI reference for Quicky Shell for Mango Stacking (`quicky-mango_stacking help`).
+# Usage: quicky-mango_stacking help [--no-color] [--dir <path>]
 
 set -euo pipefail
 
-INSTALL_DIR="${INSTALL_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/abricos-mango_stacking}"
+INSTALL_DIR="${INSTALL_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/quicky-mango_stacking}"
 USE_COLOR=1
 
 while (( $# > 0 )); do
@@ -82,9 +82,9 @@ is_shell_running() {
 }
 
 # ── Quick live status inspection (zero network, minimal forks) ──
-cfg_file="${ABRICOS_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/abricos/mango_stacking/config.json}"
+cfg_file="${QUICKY_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/quicky/mango_stacking/config.json}"
 [[ ! -f "$cfg_file" && -f "$INSTALL_DIR/config.json" ]] && cfg_file="$INSTALL_DIR/config.json"
-mango_abricos="${XDG_CONFIG_HOME:-$HOME/.config}/mango_conf/cfg/abricos-quickshell.conf"
+mango_quicky="${XDG_CONFIG_HOME:-$HOME/.config}/mango_conf/cfg/quicky-quickshell.conf"
 
 active_theme="Nord Frost (default)"
 if [[ -f "$cfg_file" ]]; then
@@ -98,7 +98,7 @@ if is_shell_running; then
 fi
 
 greeter_status="${C_DIM}${SYM_OFF} not installed${C_RESET}"
-if [[ -d "/usr/share/abricos-greeter" ]]; then
+if [[ -d "/usr/share/quicky-greeter" ]]; then
   greeter_status="${C_GREEN}${SYM_OK} installed (greetd)${C_RESET}"
 fi
 
@@ -106,7 +106,7 @@ fi
 rule="$(hr_line 70)"
 echo
 printf '%s%s%s%s%s\n' "$C_CYAN" "$BOX_TL" "$rule" "$BOX_TR" "$C_RESET"
-box_line "$C_CYAN" "$C_BOLD" "Abricos (Mango Stacking)  -  Command Reference" 70
+box_line "$C_CYAN" "$C_BOLD" "Quicky (Mango Stacking)  -  Command Reference" 70
 box_line "$C_CYAN" "$C_DIM"  "Quickshell bar, Start Menu, Desktop Widgets & Greeter (mango_stacking)" 70
 printf '%s%s%s%s%s\n' "$C_CYAN" "$BOX_BL" "$rule" "$BOX_BR" "$C_RESET"
 echo
@@ -119,24 +119,24 @@ printf '  %s%-14s%s %s\n'  "$C_DIM" "Config file:"  "$C_RESET" "$cfg_file"
 
 # ── Section 1: CLI Commands ─────────────────────────────────────
 section "1" "CLI Commands"
-cmd_row "abricos"                                "Session-aware dispatcher (mango_stacking / mango)"
-cmd_row "abricos-mango_stacking"                 "Start Abricos (Mango Stacking) in foreground (Ctrl+C stops)"
-cmd_row "abricos-mango_stacking -d"              "Start in background daemon mode"
-cmd_row "abricos-mango_stacking kill"            "Stop the running Abricos (Mango Stacking) instance"
-cmd_row "abricos-mango_stacking log -f"          "Stream live Quickshell logs"
-cmd_row "abricos-mango_stacking config"          "Print path to your single shareable config.json"
-cmd_row "abricos-mango_stacking files"           "Print key shell, config & greeter paths (also: abricos files)"
-cmd_row "abricos-mango_stacking export [file]"   "Export clean shareable config (incl. custom themes)"
-cmd_row "abricos-mango_stacking import <file>"   "Import a shared config.json & live-reload Abricos"
-cmd_row "abricos-mango_stacking update"          "Pull latest updates from GitHub (mango_stacking) & restart"
-cmd_row "abricos-mango_stacking screenshot"      "Screenshot tool (region | copy | full | all | window | edit)"
-cmd_row "abricos-mango_stacking greeter"         "Set up Abricos Login Manager with greetd (--disable)"
-cmd_row "abricos-mango_stacking greeter-preview" "Preview the login screen safely (Esc to close)"
-cmd_row "abricos-mango_stacking uninstall"       "Remove Abricos (Mango Stacking) (--keep-config, -y)"
-cmd_row "abricos-mango_stacking help"            "Display this command & shortcut reference"
+cmd_row "quicky"                                "Session-aware dispatcher (mango_stacking / mango)"
+cmd_row "quicky-mango_stacking"                 "Start Quicky (Mango Stacking) in foreground (Ctrl+C stops)"
+cmd_row "quicky-mango_stacking -d"              "Start in background daemon mode"
+cmd_row "quicky-mango_stacking kill"            "Stop the running Quicky (Mango Stacking) instance"
+cmd_row "quicky-mango_stacking log -f"          "Stream live Quickshell logs"
+cmd_row "quicky-mango_stacking config"          "Print path to your single shareable config.json"
+cmd_row "quicky-mango_stacking files"           "Print key shell, config & greeter paths (also: quicky files)"
+cmd_row "quicky-mango_stacking export [file]"   "Export clean shareable config (incl. custom themes)"
+cmd_row "quicky-mango_stacking import <file>"   "Import a shared config.json & live-reload Quicky"
+cmd_row "quicky-mango_stacking update"          "Pull latest updates from GitHub (mango_stacking) & restart"
+cmd_row "quicky-mango_stacking screenshot"      "Screenshot tool (region | copy | full | all | window | edit)"
+cmd_row "quicky-mango_stacking greeter"         "Set up Quicky Login Manager with greetd (--disable)"
+cmd_row "quicky-mango_stacking greeter-preview" "Preview the login screen safely (Esc to close)"
+cmd_row "quicky-mango_stacking uninstall"       "Remove Quicky (Mango Stacking) (--keep-config, -y)"
+cmd_row "quicky-mango_stacking help"            "Display this command & shortcut reference"
 
 # ── Section 2: IPC Actions ──────────────────────────────────────
-section "2" "IPC Actions  (abricos-mango_stacking ipc call bar <action>)"
+section "2" "IPC Actions  (quicky-mango_stacking ipc call bar <action>)"
 cmd_row "toggleMenu <name>"      "Toggle drawer: start, settings, quickSettings, launcher,"
 cmd_row ""                       "               clipboard, volume, network, bluetooth,"
 cmd_row ""                       "               battery, brightness, notifications"
@@ -155,7 +155,7 @@ cmd_row "setScale <0.5..2.0>"    "Set global UI scale factor (bar, menus, dock, 
 cmd_row "clearNotifications"     "Clear notification history (also: clearClipboard)"
 
 # ── Section 3: Default Keybinds ─────────────────────────────────
-section "3" "Default mango_stacking Keybinds  (${mango_abricos})"
+section "3" "Default mango_stacking Keybinds  (${mango_quicky})"
 printf '  %s%-18s%s %-24s  %s%-18s%s %s\n' \
   "$C_BOLD" "Super (tap)"   "$C_RESET" "Start Menu" \
   "$C_BOLD" "Super + Tab"   "$C_RESET" "Next Workspace"
@@ -179,7 +179,7 @@ printf '  %s%-18s%s %-24s  %s%-18s%s %s\n' \
 echo
 printf '%s%s%s%s%s\n' "$C_DIM" "$BOX_TL" "$rule" "$BOX_TR" "$C_RESET"
 box_line "$C_DIM" "$C_RESET" "${SYM_BULLET} Desktop widgets live in Start Menu -> Theme (under Widgets)." 70
-box_line "$C_DIM" "$C_RESET" "${SYM_BULLET} Settings & custom themes: ~/.config/abricos/mango_stacking/config.json" 70
-box_line "$C_DIM" "$C_RESET" "${SYM_BULLET} 'abricos' dispatches to the active session variant automatically." 70
+box_line "$C_DIM" "$C_RESET" "${SYM_BULLET} Settings & custom themes: ~/.config/quicky/mango_stacking/config.json" 70
+box_line "$C_DIM" "$C_RESET" "${SYM_BULLET} 'quicky' dispatches to the active session variant automatically." 70
 printf '%s%s%s%s%s\n' "$C_DIM" "$BOX_BL" "$rule" "$BOX_BR" "$C_RESET"
 echo

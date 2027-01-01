@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Keeps /var/lib/abricos-greeter/{theme.json,wallpaper.img} and greetd auto-login synced with Abricos.
+// Keeps /var/lib/quicky-greeter/{theme.json,wallpaper.img} and greetd auto-login synced with Quicky.
 Singleton {
     id: root
 
@@ -13,7 +13,7 @@ Singleton {
     readonly property int syncCount: _syncCount
     readonly property string lastNote: _lastNote
     readonly property string _scriptPath: Quickshell.shellPath("scripts/sync-greeter-theme.sh")
-    readonly property string _stateDir: Quickshell.env("ABRICOS_GREETER_STATE") || "/var/lib/abricos-greeter"
+    readonly property string _stateDir: Quickshell.env("QUICKY_GREETER_STATE") || "/var/lib/quicky-greeter"
     readonly property string _defaultUser: {
         const explicit = String(o.greeterDefaultUser ?? "").trim();
         return explicit !== "" ? explicit : (Quickshell.env("USER") || "");
@@ -130,7 +130,7 @@ Singleton {
                 root._syncCount += 1;
             } else if (exitCode === 2) {
                 root._installed = false;
-                root._lastNote = "Abricos Login Manager is not installed yet (run 'abricos greeter' to enable greetd).";
+                root._lastNote = "Quicky Login Manager is not installed yet (run 'quicky greeter' to enable greetd).";
             }
             if (root._rerun) {
                 const esc = root._escalate;

@@ -68,12 +68,23 @@ Rectangle {
             size: Math.round(Theme.iconSize * 0.88)
             color: AudioService.muted ? Theme.urgent : (root.active ? Theme.accent : Theme.text)
         }
-        ThemedIcon {
+        RowLayout {
             visible: BatteryService.available
-            name: BatteryService.icon
-            size: Math.round(Theme.iconSize * 0.92)
-            color: BatteryService.low && !BatteryService.charging ? Theme.urgent
-                 : BatteryService.charging ? Theme.badgeFill : Theme.text
+            spacing: Math.round(3 * Theme.scale)
+
+            ThemedIcon {
+                name: BatteryService.icon
+                size: Math.round(Theme.iconSize * 0.92)
+                color: BatteryService.low && !BatteryService.charging ? Theme.urgent
+                     : BatteryService.charging ? Theme.badgeFill : Theme.text
+            }
+            StyledText {
+                text: Math.round(BatteryService.percent) + "%"
+                font.pixelSize: Math.max(9, Math.round(Theme.fontSize * 0.88))
+                font.weight: Font.Bold
+                color: BatteryService.low && !BatteryService.charging ? Theme.urgent
+                     : BatteryService.charging ? Theme.badgeFill : Theme.text
+            }
         }
         Rectangle {
             visible: root.showNotifDot

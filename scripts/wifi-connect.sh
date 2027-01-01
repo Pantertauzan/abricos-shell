@@ -2,9 +2,9 @@
 # Connects to a saved, open, new, or hidden Wi-Fi network across NetworkManager (nmcli),
 # iwd (iwctl), wpa_supplicant (wpa_cli), or ConnMan (connmanctl).
 #
-# Password is passed via ABRICOS_WIFI_PASS env var (fallback: QUICKY_WIFI_PASS, never on CLI args).
+# Password is passed via QUICKY_WIFI_PASS env var (never on CLI args).
 # Usage:
-#   ABRICOS_WIFI_PASS="..." bash scripts/wifi-connect.sh <nm|iwd|wpa|connman> <dev> <ssid> [hidden_0_or_1] [secure_0_or_1] [wpa_ctrl_dir]
+#   QUICKY_WIFI_PASS="..." bash scripts/wifi-connect.sh <nm|iwd|wpa|connman> <dev> <ssid> [hidden_0_or_1] [secure_0_or_1] [wpa_ctrl_dir]
 #
 # Exit codes:
 #   0 = connected
@@ -19,7 +19,7 @@ ssid="${3:-}"
 hidden="${4:-0}"
 secure="${5:-1}"
 wpa_ctrl_dir="${6:-}"
-pass="${ABRICOS_WIFI_PASS:-${QUICKY_WIFI_PASS:-}}"
+pass="${QUICKY_WIFI_PASS:-}"
 
 [[ -n "$ssid" ]] || { echo "Enter a network name (SSID)." >&2; exit 1; }
 [[ "$hidden" == "1" ]] || hidden=0

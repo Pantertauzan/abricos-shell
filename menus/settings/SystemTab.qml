@@ -152,12 +152,11 @@ ColumnLayout {
                         }
 
                         Rectangle {
-                            implicitWidth: keyLbl.implicitWidth + Math.round(12 * Theme.fontScale)
-                            implicitHeight: Math.round(21 * Theme.fontScale)
-                            radius: Math.max(5, Math.min(8, Theme.badgeRadius))
+                            implicitWidth: keyLbl.implicitWidth + Math.round(14 * Theme.fontScale)
+                            implicitHeight: Math.round(22 * Theme.fontScale)
+                            radius: implicitHeight / 2
                             color: kbRow.isEditing ? Theme.badgeFill : Theme.cardBg
-                            border.width: 1
-                            border.color: kbRow.isEditing ? Theme.badgeFill : Theme.cardBorder
+                            border.width: 0
 
                             StyledText {
                                 id: keyLbl

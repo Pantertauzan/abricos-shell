@@ -55,7 +55,7 @@ Scope {
         const sec = (secure === undefined) ? true : !!secure;
         conn.lastError = "";
         conn._start(["bash", conn._connectScript, conn.backend, conn.wifiDevice, name, "0", sec ? "1" : "0", conn.wpaCtrlDir],
-                    { LC_ALL: "C.UTF-8", ABRICOS_WIFI_PASS: "" }, true, name);
+                    { LC_ALL: "C.UTF-8", QUICKY_WIFI_PASS: "" }, true, name);
     }
 
     function connectWithPassword(ssid, password, hidden) {
@@ -66,7 +66,7 @@ Scope {
         const hid = !!hidden ? "1" : "0";
         conn.lastError = "";
         conn._start(["bash", conn._connectScript, conn.backend, conn.wifiDevice, name, hid, pass !== "" ? "1" : "0", conn.wpaCtrlDir],
-                    { LC_ALL: "C.UTF-8", ABRICOS_WIFI_PASS: pass }, true, name);
+                    { LC_ALL: "C.UTF-8", QUICKY_WIFI_PASS: pass }, true, name);
     }
 
     function _start(cmd, envObj, isConnect, targetSsid) {

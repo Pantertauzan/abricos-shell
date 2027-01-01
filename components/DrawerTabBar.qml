@@ -2,8 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import "../services"
 
-// Image-4-inspired top horizontal icon+label navigation strip with sliding active underline indicator.
-// Shared between StartMenu and BarSettingsMenu for consistent tab-switching UX.
+// Borderless tonal pill navigation strip with a sliding full-pill active tab highlight.
 Item {
     id: root
 
@@ -18,7 +17,7 @@ Item {
     signal trailingClicked()
 
     property bool _ready: false
-    readonly property int tabHeight: Math.round((compact ? 46 : 52) * Theme.fontScale)
+    readonly property int tabHeight: Math.round((compact ? 42 : 46) * Theme.fontScale)
     readonly property int activeIndex: {
         for (let i = 0; i < model.length; i++)
             if (model[i]?.id === activeTab) return i;
@@ -34,22 +33,47 @@ Item {
     RowLayout {
         id: row
         anchors.fill: parent
-        spacing: Math.round(2 * Theme.fontScale)
+        spacing: Math.round(6 * Theme.fontScale)
 
-        Item {
+        Rectangle {
             id: tabStrip
             Layout.fillWidth: true
             Layout.fillHeight: true
+            radius: height / 2
+            color: Theme.cardBg
+
+            // Sliding tonal active pill highlight
+            Rectangle {
+                id: indicator
+                visible: root.activeItem !== null && root.activeItem.width > 0
+                y: 4
+                height: parent.height - 8
+                radius: height / 2
+                color: Theme.badgeFill
+                width: root.activeItem ? Math.max(0, root.activeItem.width) : 0
+                x: root.activeItem ? (innerRow.x + root.activeItem.x) : 0
+
+                Behavior on x {
+                    enabled: root._ready && Theme.animEnabled
+                    NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing }
+                }
+                Behavior on width {
+                    enabled: root._ready && Theme.animEnabled
+                    NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing }
+                }
+            }
 
             RowLayout {
+                id: innerRow
                 anchors.fill: parent
-                spacing: 0
+                anchors.margins: 4
+                spacing: Math.round(2 * Theme.fontScale)
 
                 Repeater {
                     id: rep
                     model: root.model
 
-                    delegate: Item {
+                    delegate: Rectangle {
                         id: tabBtn
                         required property var modelData
                         readonly property bool selected: root.activeTab === modelData.id
@@ -57,30 +81,24 @@ Item {
                         Layout.fillWidth: true
                         Layout.preferredWidth: 1
                         Layout.fillHeight: true
+                        radius: height / 2
+                        color: !tabBtn.selected && tabArea.containsMouse ? Theme.surfaceHover : "transparent"
 
-                        Rectangle {
-                            anchors.fill: parent
-                            anchors.margins: 3
-                            radius: Math.max(6, Theme.badgeRadius - 2)
-                            color: !tabBtn.selected && tabArea.containsMouse ? Theme.surfaceHover : "transparent"
-                            opacity: 0.55
-                            Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }
-                        }
+                        Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }
 
-                        ColumnLayout {
+                        RowLayout {
                             anchors.centerIn: parent
-                            spacing: Math.round(3 * Theme.fontScale)
+                            spacing: Math.round(5 * Theme.fontScale)
 
                             Item {
-                                Layout.alignment: Qt.AlignHCenter
-                                implicitWidth: Math.round((root.compact ? 17 : 19) * Theme.fontScale)
+                                implicitWidth: Math.round((root.compact ? 15 : 16) * Theme.fontScale)
                                 implicitHeight: implicitWidth
 
                                 ThemedIcon {
                                     anchors.fill: parent
                                     name: tabBtn.modelData.icon ?? ""
                                     size: parent.implicitWidth
-                                    color: tabBtn.selected ? Theme.accent : (tabArea.containsMouse ? Theme.text : Theme.textDim)
+                                    color: tabBtn.selected ? Theme.badgeFg : (tabArea.containsMouse ? Theme.text : Theme.textDim)
                                 }
 
                                 Rectangle {
@@ -97,11 +115,10 @@ Item {
                             }
 
                             StyledText {
-                                Layout.alignment: Qt.AlignHCenter
                                 text: tabBtn.modelData.label ?? ""
-                                font.pixelSize: Math.round((root.compact ? 10 : 11) * Theme.fontScale)
-                                font.weight: tabBtn.selected ? Font.Bold : Font.Medium
-                                color: tabBtn.selected ? Theme.accent : (tabArea.containsMouse ? Theme.text : Theme.textDim)
+                                font.pixelSize: Math.round((root.compact ? 10.5 : 11.5) * Theme.fontScale)
+                                font.weight: tabBtn.selected ? Font.Bold : Font.DemiBold
+                                color: tabBtn.selected ? Theme.badgeFg : (tabArea.containsMouse ? Theme.text : Theme.textDim)
                                 elide: Text.ElideRight
                             }
                         }
@@ -116,40 +133,17 @@ Item {
                     }
                 }
             }
-
-            // Sliding active underline bar sitting flush on the bottom hairline
-            Rectangle {
-                id: indicator
-                z: 2
-                visible: root.activeItem !== null && root.activeItem.width > 0
-                anchors.bottom: parent.bottom
-                height: Math.max(2, Math.round(3 * Theme.fontScale))
-                radius: height / 2
-                color: Theme.accent
-                width: root.activeItem ? Math.max(24, Math.round(root.activeItem.width * 0.62)) : 0
-                x: root.activeItem ? Math.round(root.activeItem.x + (root.activeItem.width - width) / 2) : 0
-
-                Behavior on x {
-                    enabled: root._ready && Theme.animEnabled
-                    NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing }
-                }
-                Behavior on width {
-                    enabled: root._ready && Theme.animEnabled
-                    NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing }
-                }
-            }
         }
 
-        // Optional trailing action (e.g., Power icon on the right side of Start Menu tab bar)
+        // Optional trailing circular action (e.g., Power icon on the right side of Start Menu tab bar)
         Rectangle {
             visible: root.trailingIcon !== ""
             Layout.alignment: Qt.AlignVCenter
-            Layout.leftMargin: Math.round(6 * Theme.fontScale)
-            implicitWidth: Math.round(34 * Theme.fontScale)
-            implicitHeight: implicitWidth
-            radius: Theme.badgeRadius
-            color: trailArea.containsMouse ? (root.trailingDanger ? Theme.urgent : Theme.surfaceHover) : Theme.surface
-            scale: trailArea.pressed ? 0.9 : 1.0
+            implicitWidth: root.tabHeight
+            implicitHeight: root.tabHeight
+            radius: implicitHeight / 2
+            color: trailArea.containsMouse ? (root.trailingDanger ? Theme.urgent : Theme.surfaceHover) : Theme.cardBg
+            scale: trailArea.pressed ? 0.92 : 1.0
 
             Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }
             Behavior on scale { enabled: Theme.animEnabled; NumberAnimation { duration: Theme.durFast; easing.type: Theme.easing } }
@@ -169,15 +163,5 @@ Item {
                 onClicked: root.trailingClicked()
             }
         }
-    }
-
-    // Bottom divider hairline spanning full width
-    Rectangle {
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        height: 1
-        color: Theme.border
-        opacity: 0.7
     }
 }

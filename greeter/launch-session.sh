@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Wayland user-session launcher invoked by greetd after Abricos Greeter authenticates a user.
+# Wayland user-session launcher invoked by greetd after Quicky Greeter authenticates a user.
 # Runs as the logged-in user (after greetd sources /etc/profile and ~/.profile).
 # Usage: launch-session.sh [wayland] <exec-string-or-argv...>
 
@@ -12,14 +12,14 @@ while [[ "${1:-}" == "--autologin" || "${1:-}" == "wayland" ]]; do
   shift
 done
 
-state_dir="${ABRICOS_GREETER_STATE:-/var/lib/abricos-greeter}"
+state_dir="${QUICKY_GREETER_STATE:-/var/lib/quicky-greeter}"
 err_file="$state_dir/last-error"
 [[ -w "$err_file" || -w "$state_dir" ]] && rm -f "$err_file" 2>/dev/null || true
 
-log_dir="${XDG_STATE_HOME:-$HOME/.local/state}/abricos-greeter"
+log_dir="${XDG_STATE_HOME:-$HOME/.local/state}/quicky-greeter"
 log_file="$log_dir/session.log"
 if ! mkdir -p -m 700 "$log_dir" 2>/dev/null; then
-  log_file="/tmp/abricos-session-$(id -u).log"
+  log_file="/tmp/quicky-session-$(id -u).log"
 fi
 
 record_error() {
@@ -27,8 +27,8 @@ record_error() {
   msg="${msg//$'\r'/}"
   msg="${msg//$'\n'/ }"
   msg="${msg:0:180}"
-  printf '[abricos-session] ERROR: %s\n' "$msg" >>"$log_file" 2>/dev/null || true
-  command -v logger >/dev/null 2>&1 && logger -t abricos-session -- "$msg" 2>/dev/null || true
+  printf '[quicky-session] ERROR: %s\n' "$msg" >>"$log_file" 2>/dev/null || true
+  command -v logger >/dev/null 2>&1 && logger -t quicky-session -- "$msg" 2>/dev/null || true
   if [[ -w "$state_dir" ]]; then
     local tmp_err
     tmp_err="$(mktemp "$state_dir/.last-error.XXXXXX" 2>/dev/null || true)"
@@ -105,7 +105,7 @@ done
 
 write_log_header() {
   {
-    printf '=== abricos-session %s ===\n' "$(date -Iseconds 2>/dev/null || date)"
+    printf '=== quicky-session %s ===\n' "$(date -Iseconds 2>/dev/null || date)"
     printf 'user=%s type=wayland autologin=%d cmd=%s\n' "${USER:-$(id -un)}" "$autologin" "${argv[*]:-}"
     printf 'XDG_VTNR=%s XDG_SEAT=%s XDG_RUNTIME_DIR=%s XDG_SESSION_TYPE=%s XDG_CURRENT_DESKTOP=%s\n' \
       "${XDG_VTNR:-unset}" "${XDG_SEAT:-unset}" "${XDG_RUNTIME_DIR:-unset}" \
@@ -154,7 +154,7 @@ write_log_header
 # before starting the full desktop session.
 warmup_sec="${QUICKY_AUTOLOGIN_WARMUP:-0.9}"
 if (( autologin )) && [[ "$warmup_sec" != "0" && ( "$comp_base" == "mango" || "$comp_base" == "mango_stacking" ) ]]; then
-  warmup_dir="$(mktemp -d /tmp/abricos-autologin-warmup.XXXXXX 2>/dev/null || true)"
+  warmup_dir="$(mktemp -d /tmp/quicky-autologin-warmup.XXXXXX 2>/dev/null || true)"
   if [[ -n "$warmup_dir" ]]; then
     printf 'animations=0\nenable_hotarea=0\n' >"$warmup_dir/mango.conf"
     WLR_SCENE_DISABLE_DIRECT_SCANOUT=1 "$resolved" -c "$warmup_dir/mango.conf" >/dev/null 2>&1 &
@@ -190,7 +190,7 @@ rc=0
 use_journal=0
 if [[ -S /run/systemd/journal/stdout ]] && command -v systemd-cat >/dev/null 2>&1; then
   use_journal=1
-  systemd-cat -t abricos-session -- "${run_cmd[@]}" || rc=$?
+  systemd-cat -t quicky-session -- "${run_cmd[@]}" || rc=$?
 else
   "${run_cmd[@]}" >>"$log_file" 2>&1 || rc=$?
 fi
@@ -200,7 +200,7 @@ if (( rc != 0 && elapsed < 8 )); then
   last_line=""
   if (( use_journal )) && command -v journalctl >/dev/null 2>&1; then
     last_line="$(
-      journalctl "_UID=$(id -u)" -t abricos-session --since "@$start_ts" -n 10 --no-pager -o cat 2>/dev/null \
+      journalctl "_UID=$(id -u)" -t quicky-session --since "@$start_ts" -n 10 --no-pager -o cat 2>/dev/null \
         | sed -E $'s/\x1b\\[[0-9;]*[[:alpha:]]//g' \
         | awk 'NF { line = $0 } END { print line }'
     )"
@@ -214,7 +214,7 @@ if (( rc != 0 && elapsed < 8 )); then
   if [[ -n "$last_line" ]]; then
     record_error "Session exited ($rc): $last_line"
   elif (( use_journal )); then
-    record_error "Session exited immediately ($rc) — see journalctl -t abricos-session"
+    record_error "Session exited immediately ($rc) — see journalctl -t quicky-session"
   else
     record_error "Session exited immediately ($rc) — see $log_file"
   fi

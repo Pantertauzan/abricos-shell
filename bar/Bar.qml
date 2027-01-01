@@ -31,7 +31,7 @@ PanelWindow {
     implicitHeight: Theme.barOuterHeight
     exclusiveZone: Theme.barOuterHeight
 
-    WlrLayershell.namespace: "abricos-bar"
+    WlrLayershell.namespace: "quicky-bar"
     WlrLayershell.layer: WlrLayer.Top
 
     component BarDivider: Rectangle {

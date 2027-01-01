@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import "ConfigDefaults.js" as Defaults
 
-// Derived, read-only design tokens for Abricos Shell.
+// Derived, read-only design tokens for Quicky Shell.
 // Visual code reads ONLY from here (never raw hex values).
 Singleton {
     id: root
@@ -137,10 +137,12 @@ Singleton {
     readonly property color frostTint: Qt.alpha(o.colorText, 0.1)
 
     readonly property color sliderKnob: contrastOn(o.colorCardBg) === "#000000" ? "#FFFFFF" : o.colorText
-    readonly property color islandBorder: compositeOver(barBg, border)
-    readonly property color menuBorder: compositeOver(drawerBg, border)
+    readonly property color islandBorder: compositeOver(barBg, Qt.alpha(o.colorText, 0.09))
+    readonly property color menuBorder: compositeOver(drawerBg, Qt.alpha(o.colorText, 0.09))
     readonly property color surface: compositeOver(cardBg, Qt.alpha(o.colorText, 0.08))
+    readonly property color surfaceStrong: compositeOver(cardBg, Qt.alpha(o.colorText, 0.14))
     readonly property color surfaceHover: compositeOver(surface, Qt.alpha(o.colorText, 0.12))
+    readonly property color cutoutBg: cardBg
     readonly property color badgeHover: Qt.lighter(o.colorBadgeFill, 1.12)
     readonly property color badgePressed: Qt.darker(o.colorBadgeFill, 1.15)
     readonly property color backdropDim: Qt.alpha("#000000", 0.35)
@@ -192,7 +194,7 @@ Singleton {
     readonly property var iconNames: [
         "arch", "bolt", "camera", "dnd",
         "settings", "apps", "search", "spotify", "prev", "play", "pause", "next",
-        "speaker", "speaker-low", "speaker-mute", "mic", "mic-mute", "brightness",
+        "speaker", "speaker-low", "speaker-mute", "mic", "mic-mute", "brightness", "kbd-brightness",
         "wifi", "wifi-low", "wifi-off", "ethernet", "bluetooth", "bluetooth-off",
         "battery-full", "battery-half", "battery-low", "battery-charging",
         "cpu", "ram", "gpu", "clipboard", "keyboard", "calendar", "power", "lock", "reboot", "logout", "suspend",

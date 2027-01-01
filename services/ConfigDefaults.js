@@ -1,6 +1,6 @@
 .pragma library
 
-// Single source of truth for persisted Abricos Shell setting defaults.
+// Single source of truth for persisted Quicky Shell setting defaults.
 
 var values = {
     schemaVersion: 1,
@@ -16,9 +16,9 @@ var values = {
     islandSpacing: 6,
     sliderThickness: 20,
     barItemRadius: 5,
-    islandRadius: 12,
-    badgeRadius: 12,
-    drawerRadius: 22,
+    islandRadius: 16,
+    badgeRadius: 14,
+    drawerRadius: 24,
     earRadius: 18,
     windowPadding: 14,
     tagRoundness: 100,
@@ -72,7 +72,7 @@ var values = {
     notificationTimeout: 6000,
     notifPosition: "top-right",
     notifWidth: 380,
-    notifRadius: 12,
+    notifRadius: 16,
     notifMaxVisible: 5,
     notifShowIcons: true,
     tagCount: 8,
@@ -199,6 +199,10 @@ function migrate(adapter) {
     }
     if (adapter.themeWallpaper === "assets/wallpapers/pink.png")
         adapter.themeWallpaper = "assets/wallpapers/cupcake.png";
+    if (adapter.themePreset === "Cross My Heart" || adapter.themeWallpaper === "assets/wallpapers/cmh.png") {
+        adapter.themePreset = "Nord Frost";
+        adapter.themeWallpaper = "assets/wallpapers/blue.png";
+    }
 }
 
 function resolveConfigPath(envConfig, xdgConfigHome, home, fallbackShellConfig) {
@@ -207,10 +211,10 @@ function resolveConfigPath(envConfig, xdgConfigHome, home, fallbackShellConfig) 
         return explicit;
     var xdg = String(xdgConfigHome ?? "").trim().replace(/\/+$/, "");
     if (xdg !== "")
-        return xdg + "/abricos/mango_stacking/config.json";
+        return xdg + "/quicky/mango_stacking/config.json";
     var h = String(home ?? "").trim().replace(/\/+$/, "");
     if (h !== "")
-        return h + "/.config/abricos/mango_stacking/config.json";
+        return h + "/.config/quicky/mango_stacking/config.json";
     return String(fallbackShellConfig ?? "");
 }
 

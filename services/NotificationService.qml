@@ -34,7 +34,7 @@ Singleton {
     }
 
     function sendTest() {
-        Quickshell.execDetached(["notify-send", "-a", "Abricos", "Test notification",
+        Quickshell.execDetached(["notify-send", "-a", "Quicky", "Test notification",
                                  "This is how your notifications look. Hover to keep it open."]);
     }
 

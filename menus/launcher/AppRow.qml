@@ -15,7 +15,7 @@ Rectangle {
     readonly property string iconSource: AppService.iconSource(root.entry)
 
     implicitHeight: Math.round(Theme.menuRowHeight * 1.15)
-    radius: Theme.badgeRadius
+    radius: Math.min(Math.round(height / 2), Math.max(14, Theme.menuRadius))
     color: root.selected ? Theme.surfaceHover : "transparent"
 
     Behavior on color {

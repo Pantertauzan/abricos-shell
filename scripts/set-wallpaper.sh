@@ -26,7 +26,7 @@ fi
 
 lock_base="${XDG_RUNTIME_DIR:-/tmp}"
 [[ -d "$lock_base" && -w "$lock_base" ]] || lock_base="/tmp"
-lock_file="$lock_base/abricos-wallpaper-$(id -u).lock"
+lock_file="$lock_base/quicky-wallpaper-$(id -u).lock"
 if command -v flock >/dev/null 2>&1; then
   exec 9>"$lock_file"
   flock -w 5 9 || true

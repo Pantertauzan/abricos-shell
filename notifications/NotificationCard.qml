@@ -82,8 +82,7 @@ Rectangle {
     bottomLeftRadius: card._bl ? Theme.notifRadius : 0
     bottomRightRadius: card._br ? Theme.notifRadius : 0
     color: card.cardFill
-    border.width: Math.max(1, Theme.thinBorderWidth)
-    border.color: Qt.alpha(card.fg, 0.22)
+    border.width: 0
     Component.onCompleted: card._resetTimer()
     onNotificationChanged: if (card.notification) card._resetTimer()
     onTimeoutChanged: if (!card._exiting) { card._remainingMs = card.timeout; card._lastTick = Date.now(); card.remaining = 1; }
@@ -135,7 +134,7 @@ Rectangle {
             Rectangle {
                 id: iconBox
                 anchors.fill: parent
-                radius: Math.max(6, Math.round(Theme.badgeRadius * 0.7))
+                radius: Math.round(width * 0.30)
                 color: Qt.alpha(card.fg, 0.14)
                 clip: true
 
@@ -269,7 +268,7 @@ Rectangle {
                         required property var modelData
                         implicitWidth: label.implicitWidth + Theme.menuPadding
                         implicitHeight: Math.round(Theme.menuRowHeight * 0.78)
-                        radius: Theme.badgeRadius
+                        radius: implicitHeight / 2
                         color: actionMouse.containsMouse ? Qt.alpha(card.fg, 0.28) : Qt.alpha(card.fg, 0.16)
 
                         StyledText {

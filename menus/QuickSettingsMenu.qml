@@ -6,7 +6,7 @@ import "../components"
 import "quick"
 import "volume"
 
-// Right attached Windows-11-style Quick Settings drawer (triggered by clicking right status icons).
+// Right attached Android 16 / M3 Expressive Quick Settings drawer (triggered by right status icons).
 AttachedDrawer {
     id: root
 
@@ -18,16 +18,17 @@ AttachedDrawer {
     property bool _netHold: false
     property bool _btHold: false
     property bool _audioHold: false
+    property bool _powerHold: false
 
     readonly property real maxAudioHeight: {
         const scrH = root.barWindow?.screen?.height ?? 1080;
-        const avail = scrH - Theme.barHeight - DockService.reservedBottom - Math.round(410 * Theme.fontScale);
-        return Math.max(Math.round(140 * Theme.fontScale), Math.min(Math.round(340 * Theme.fontScale), avail));
+        const avail = scrH - Theme.barHeight - DockService.reservedBottom - Math.round(440 * Theme.fontScale);
+        return Math.max(Math.round(140 * Theme.fontScale), Math.min(Math.round(320 * Theme.fontScale), avail));
     }
 
     edge: "right"
-    panelWidth: Math.round(365 * Theme.fontScale)
-    showTopDivider: true
+    panelWidth: Math.round(372 * Theme.fontScale)
+    showTopDivider: false
     bodyPad: Math.round(Theme.menuPadding * 0.9)
 
     function _syncHolds() {
@@ -42,6 +43,8 @@ AttachedDrawer {
         if (wantBt !== root._btHold) { root._btHold = wantBt; BluetoothService.setMenuOpen(wantBt); }
         const wantAudio = open;
         if (wantAudio !== root._audioHold) { root._audioHold = wantAudio; AudioService.setMenuOpen(wantAudio); }
+        const wantPower = open;
+        if (wantPower !== root._powerHold) { root._powerHold = wantPower; PowerProfileService.setMenuOpen(wantPower); }
     }
 
     function openSubview(name) {
@@ -82,6 +85,7 @@ AttachedDrawer {
     Component.onCompleted: {
         if (root.isOpen) {
             BrightnessService.refresh();
+            SystemInfoService.refresh();
             root._syncHolds();
         }
     }
@@ -98,6 +102,7 @@ AttachedDrawer {
                 pageLoader.item.resetAnimReady();
             root.audioExpanded = (nextSub === "") && PopupService.quickAudioOpen;
             BrightnessService.refresh();
+            SystemInfoService.refresh();
         } else {
             if (!PopupService.activeId.startsWith("quickSettings@")) {
                 PopupService.quickAudioOpen = false;
@@ -129,6 +134,7 @@ AttachedDrawer {
         if (root._netHold) { root._netHold = false; NetworkService.setMenuOpen(false); }
         if (root._btHold) { root._btHold = false; BluetoothService.setMenuOpen(false); }
         if (root._audioHold) { root._audioHold = false; AudioService.setMenuOpen(false); }
+        if (root._powerHold) { root._powerHold = false; PowerProfileService.setMenuOpen(false); }
     }
 
     Connections {
@@ -199,6 +205,11 @@ AttachedDrawer {
             property bool inOpen: false
             property string picker: ""
             property bool _ready: false
+            readonly property string userName: {
+                const raw = String(SystemInfoService.userHost || Quickshell.env("USER") || "user");
+                const i = raw.indexOf("@");
+                return i > 0 ? raw.slice(0, i) : raw;
+            }
 
             function resetAnimReady() {
                 mainView._ready = false;
@@ -208,7 +219,7 @@ AttachedDrawer {
             }
 
             Component.onCompleted: Qt.callLater(() => { if (mainView) mainView._ready = true; })
-            spacing: Theme.menuSpacing
+            spacing: Math.round(Theme.menuSpacing * 1.1)
 
             Connections {
                 target: root
@@ -229,114 +240,163 @@ AttachedDrawer {
                 }
             }
 
-            // Joined 2×3 quick toggle grid + Brightness/Volume sliders card (square where boxes meet)
-            ColumnLayout {
+            // ── Header: user badge + uptime + circular actions ─────────
+            RowLayout {
                 Layout.fillWidth: true
-                spacing: Theme.joinedGap
+                spacing: Math.round(9 * Theme.fontScale)
 
-                GridLayout {
-                    Layout.fillWidth: true
-                    columns: 2
-                    columnSpacing: Theme.joinedGap
-                    rowSpacing: Theme.joinedGap
+                Rectangle {
+                    implicitWidth: Math.round(34 * Theme.fontScale)
+                    implicitHeight: implicitWidth
+                    radius: implicitHeight / 2
+                    color: Theme.cardBg
 
-                    QuickToggleTile {
-                        roundTopLeft: true; roundTopRight: false; roundBottomLeft: false; roundBottomRight: false
-                        icon: NetworkService.wiredConnected ? "ethernet" : (NetworkService.wifiEnabled ? "wifi" : "wifi-off")
-                        title: "Wi-Fi"
-                        subtitle: NetworkService.wiredConnected ? "Ethernet"
-                                : !NetworkService.wifiEnabled ? "Off"
-                                : NetworkService.connected ? NetworkService.ssid : "On"
-                        active: NetworkService.wifiEnabled || NetworkService.wiredConnected
-                        hasChevron: true
-                        onToggled: NetworkService.toggleWifi()
-                        onMoreClicked: root.openSubview("wifi")
-                    }
-
-                    QuickToggleTile {
-                        roundTopLeft: false; roundTopRight: true; roundBottomLeft: false; roundBottomRight: false
-                        icon: BluetoothService.enabled ? "bluetooth" : "bluetooth-off"
-                        title: "Bluetooth"
-                        subtitle: BluetoothService.blocked ? "Blocked"
-                                : !BluetoothService.available ? "Unavailable"
-                                : !BluetoothService.enabled ? "Off"
-                                : BluetoothService.connected ? BluetoothService.connectedName : "On"
-                        active: BluetoothService.enabled
-                        hasChevron: true
-                        tileEnabled: BluetoothService.available || BluetoothService.blocked
-                        onToggled: BluetoothService.toggle()
-                        onMoreClicked: root.openSubview("bluetooth")
-                    }
-
-                    QuickToggleTile {
-                        roundTopLeft: false; roundTopRight: false; roundBottomLeft: false; roundBottomRight: false
-                        icon: "dnd"
-                        title: "Do Not Disturb"
-                        subtitle: NotificationService.dnd ? "On" : "Off"
-                        active: NotificationService.dnd
-                        onToggled: NotificationService.dnd = !NotificationService.dnd
-                    }
-
-                    QuickToggleTile {
-                        roundTopLeft: false; roundTopRight: false; roundBottomLeft: false; roundBottomRight: false
-                        icon: PowerProfileService.available ? "bolt" : "paintbrush"
-                        title: PowerProfileService.available ? "Power Mode" : "Animations"
-                        subtitle: PowerProfileService.available
-                            ? (PowerProfileService.shortLabels[PowerProfileService.profile] ?? PowerProfileService.profile)
-                            : (ConfigService.options.animationsEnabled ? "On" : "Off")
-                        active: PowerProfileService.available
-                            ? PowerProfileService.profile === "performance"
-                            : ConfigService.options.animationsEnabled
-                        onToggled: {
-                            if (PowerProfileService.available) PowerProfileService.cycle();
-                            else ConfigService.set("animationsEnabled", !ConfigService.options.animationsEnabled);
-                        }
-                    }
-
-                    QuickToggleTile {
-                        roundTopLeft: false; roundTopRight: false; roundBottomLeft: false; roundBottomRight: false
-                        icon: "clipboard"
-                        title: "Clipboard"
-                        subtitle: ClipboardService.count > 0 ? (ClipboardService.count + " items") : "Empty"
-                        active: ClipboardService.count > 0
-                        hasChevron: true
-                        onToggled: root.openSubview("clipboard")
-                        onMoreClicked: root.openSubview("clipboard")
-                    }
-
-                    QuickToggleTile {
-                        roundTopLeft: false; roundTopRight: false; roundBottomLeft: false; roundBottomRight: false
-                        icon: "camera"
-                        title: "Screenshot"
-                        subtitle: "Region"
-                        active: false
-                        onToggled: { root.close(); shotTimer.restart(); }
+                    ThemedIcon {
+                        anchors.centerIn: parent
+                        name: "arch"
+                        size: Math.round(17 * Theme.fontScale)
+                        color: Theme.accent
                     }
                 }
 
-                // Brightness + Volume sliders card (with inline expandable audio dropdown)
-                MenuCard {
-                    groupPos: "bottom"
-                    pad: Math.round(Theme.menuPadding * 0.85)
-                    spacing: Math.round(10 * Theme.fontScale)
-
-                RowLayout {
-                    visible: BrightnessService.available
+                ColumnLayout {
                     Layout.fillWidth: true
-                    spacing: Math.round(8 * Theme.fontScale)
-                    ThemedIcon { name: "brightness"; size: Theme.menuIconSize; color: Theme.accent }
-                    ThemedSlider {
+                    spacing: 0
+
+                    StyledText {
                         Layout.fillWidth: true
-                        from: 1; to: 100; stepSize: 1; wheelEnabled: true
-                        value: Math.round(BrightnessService.brightness * 100)
-                        onMoved: v => BrightnessService.setBrightness(v / 100)
+                        text: mainView.userName
+                        font.pixelSize: Theme.menuFontSize
+                        font.weight: Font.Bold
+                        elide: Text.ElideRight
                     }
                     StyledText {
-                        Layout.preferredWidth: Math.round(34 * Theme.fontScale)
-                        horizontalAlignment: Text.AlignRight
-                        font.pixelSize: Theme.menuFontSizeSmall
-                        text: Math.round(BrightnessService.brightness * 100) + "%"
+                        Layout.fillWidth: true
+                        visible: SystemInfoService.uptime !== ""
+                        text: "up " + SystemInfoService.uptime
+                        font.pixelSize: Math.max(9, Theme.menuFontSizeSmall - 1)
+                        dim: true
+                        elide: Text.ElideRight
                     }
+                }
+
+                CircleIconButton {
+                    icon: "dashboard"
+                    size: Math.round(32 * Theme.fontScale)
+                    onClicked: PopupService.openStartTab("home", root.screenName)
+                }
+                CircleIconButton {
+                    icon: "settings"
+                    size: Math.round(32 * Theme.fontScale)
+                    onClicked: PopupService.open(PopupService.makeId("settings", root.screenName))
+                }
+                CircleIconButton {
+                    icon: "power"
+                    size: Math.round(32 * Theme.fontScale)
+                    onClicked: PopupService.open(PopupService.makeId("powerOverlay", root.screenName))
+                }
+            }
+
+            // ── Android 16 shape-morphing 2-column quick toggle grid ───
+            GridLayout {
+                Layout.fillWidth: true
+                columns: 2
+                columnSpacing: Math.round(8 * Theme.fontScale)
+                rowSpacing: Math.round(8 * Theme.fontScale)
+
+                QuickToggleTile {
+                    icon: NetworkService.wiredConnected ? "ethernet" : (NetworkService.wifiEnabled ? "wifi" : "wifi-off")
+                    title: "Wi-Fi"
+                    subtitle: NetworkService.wiredConnected ? "Ethernet"
+                            : !NetworkService.wifiEnabled ? "Off"
+                            : NetworkService.connected ? NetworkService.ssid : "On"
+                    active: NetworkService.wifiEnabled || NetworkService.wiredConnected
+                    hasChevron: true
+                    onToggled: NetworkService.toggleWifi()
+                    onMoreClicked: root.openSubview("wifi")
+                }
+
+                QuickToggleTile {
+                    icon: BluetoothService.enabled ? "bluetooth" : "bluetooth-off"
+                    title: "Bluetooth"
+                    subtitle: BluetoothService.blocked ? "Blocked"
+                            : !BluetoothService.available ? "Unavailable"
+                            : !BluetoothService.enabled ? "Off"
+                            : BluetoothService.connected ? BluetoothService.connectedName : "On"
+                    active: BluetoothService.enabled
+                    hasChevron: true
+                    tileEnabled: BluetoothService.available || BluetoothService.blocked
+                    onToggled: BluetoothService.toggle()
+                    onMoreClicked: root.openSubview("bluetooth")
+                }
+
+                QuickToggleTile {
+                    icon: "dnd"
+                    title: "Do Not Disturb"
+                    subtitle: NotificationService.dnd ? "On" : "Off"
+                    active: NotificationService.dnd
+                    onToggled: NotificationService.dnd = !NotificationService.dnd
+                }
+
+                QuickToggleTile {
+                    icon: PowerProfileService.available ? "bolt" : "paintbrush"
+                    title: PowerProfileService.available ? "Power Mode" : "Animations"
+                    subtitle: PowerProfileService.available
+                        ? (PowerProfileService.shortLabels[PowerProfileService.profile] ?? PowerProfileService.profile)
+                        : (ConfigService.options.animationsEnabled ? "On" : "Off")
+                    active: PowerProfileService.available
+                        ? PowerProfileService.profile === "performance"
+                        : ConfigService.options.animationsEnabled
+                    onToggled: {
+                        if (PowerProfileService.available) PowerProfileService.cycle();
+                        else ConfigService.set("animationsEnabled", !ConfigService.options.animationsEnabled);
+                    }
+                }
+
+                QuickToggleTile {
+                    icon: "clipboard"
+                    title: "Clipboard"
+                    subtitle: ClipboardService.count > 0 ? (ClipboardService.count + " items") : "Empty"
+                    active: ClipboardService.count > 0
+                    hasChevron: true
+                    onToggled: root.openSubview("clipboard")
+                    onMoreClicked: root.openSubview("clipboard")
+                }
+
+                QuickToggleTile {
+                    icon: "camera"
+                    title: "Screenshot"
+                    subtitle: "Region"
+                    active: false
+                    onToggled: { root.close(); shotTimer.restart(); }
+                }
+            }
+
+            // ── Chunky M3 Expressive Sliders Card (laptop backlights + volume) ──
+            MenuCard {
+                pad: Math.round(Theme.menuPadding * 0.85)
+                spacing: Math.round(9 * Theme.fontScale)
+
+                ThemedSlider {
+                    visible: BrightnessService.available
+                    Layout.fillWidth: true
+                    barMode: true
+                    icon: "brightness"
+                    from: 1; to: 100; stepSize: 1; wheelEnabled: true
+                    value: Math.round(BrightnessService.brightness * 100)
+                    valueText: Math.round(BrightnessService.brightness * 100) + "%"
+                    onMoved: v => BrightnessService.setBrightness(v / 100)
+                }
+
+                ThemedSlider {
+                    visible: BrightnessService.kbdAvailable
+                    Layout.fillWidth: true
+                    barMode: true
+                    icon: "kbd-brightness"
+                    from: 0; to: Math.max(1, BrightnessService.kbdMax); stepSize: 1; wheelEnabled: true
+                    value: Math.round(BrightnessService.kbdBrightness * Math.max(1, BrightnessService.kbdMax))
+                    valueText: BrightnessService.kbdBrightness <= 0.001 ? "Off" : Math.round(BrightnessService.kbdBrightness * 100) + "%"
+                    onMoved: v => BrightnessService.setKbdBrightness(v / Math.max(1, BrightnessService.kbdMax))
                 }
 
                 ColumnLayout {
@@ -346,27 +406,24 @@ AttachedDrawer {
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: Math.round(8 * Theme.fontScale)
-                        ThemedIcon {
-                            name: AudioService.muted ? "speaker-mute" : (AudioService.volume < 0.34 ? "speaker-low" : "speaker")
-                            size: Theme.menuIconSize
-                            color: AudioService.muted ? Theme.urgent : Theme.accent
-                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: AudioService.toggleMute() }
-                        }
+
                         ThemedSlider {
                             Layout.fillWidth: true
+                            barMode: true
+                            icon: AudioService.muted ? "speaker-mute" : (AudioService.volume < 0.34 ? "speaker-low" : "speaker")
+                            iconColor: AudioService.muted ? Theme.urgent : Theme.accent
+                            iconClickable: true
+                            fillColor: AudioService.muted ? Theme.textFaint : Theme.badgeFill
                             from: 0; to: 100; stepSize: 1; wheelEnabled: true
                             value: Math.round(AudioService.volume * 100)
+                            valueText: AudioService.muted ? "Mute" : (Math.round(AudioService.volume * 100) + "%")
+                            onIconClicked: AudioService.toggleMute()
                             onMoved: v => AudioService.setVolume(v / 100)
                         }
-                        StyledText {
-                            Layout.preferredWidth: Math.round(34 * Theme.fontScale)
-                            horizontalAlignment: Text.AlignRight
-                            font.pixelSize: Theme.menuFontSizeSmall
-                            text: AudioService.muted ? "Mute" : (Math.round(AudioService.volume * 100) + "%")
-                        }
+
                         CircleIconButton {
                             icon: "chevron-right"
-                            size: Math.round(24 * Theme.fontScale)
+                            size: Math.round(38 * Theme.fontScale)
                             active: root.audioExpanded
                             rotation: root.audioExpanded ? 90 : 0
                             Behavior on rotation {
@@ -419,8 +476,7 @@ AttachedDrawer {
                                 anchors.left: parent.left
                                 anchors.right: parent.right
                                 height: 1
-                                color: Theme.border
-                                opacity: 0.65
+                                color: Qt.alpha(Theme.text, 0.10)
                             }
 
                             Flickable {
@@ -487,8 +543,7 @@ AttachedDrawer {
                                     Rectangle {
                                         Layout.fillWidth: true
                                         implicitHeight: 1
-                                        color: Theme.border
-                                        opacity: 0.65
+                                        color: Qt.alpha(Theme.text, 0.10)
                                     }
 
                                     AudioDeviceHeader {
@@ -521,51 +576,76 @@ AttachedDrawer {
                     }
                 }
             }
-            }
 
-            // Footer strip: Battery / Layout / USB + quick navigation icons
+            // ── Bottom status pills (Battery on laptops, Layout, USB) ──
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Math.round(6 * Theme.fontScale)
 
                 Rectangle {
                     visible: BatteryService.available
-                    implicitHeight: Math.round(28 * Theme.fontScale)
-                    implicitWidth: batRow.implicitWidth + Math.round(14 * Theme.fontScale)
+                    implicitHeight: Math.round(30 * Theme.fontScale)
+                    implicitWidth: batRow.implicitWidth + Math.round(16 * Theme.fontScale)
                     radius: Math.round(implicitHeight / 2)
-                    color: Theme.surface
+                    color: Theme.cardBg
+
                     RowLayout {
-                        id: batRow; anchors.centerIn: parent; spacing: Math.round(4 * Theme.fontScale)
-                        ThemedIcon { name: BatteryService.icon; size: Math.round(14 * Theme.fontScale); color: BatteryService.low ? Theme.urgent : Theme.accent }
-                        StyledText { text: Math.round(BatteryService.percent) + "%"; font.pixelSize: Theme.menuFontSizeSmall }
-                    }
-                }
+                        id: batRow
+                        anchors.centerIn: parent
+                        spacing: Math.round(5 * Theme.fontScale)
 
-                Rectangle {
-                    implicitHeight: Math.round(28 * Theme.fontScale)
-                    implicitWidth: layLbl.implicitWidth + Math.round(14 * Theme.fontScale)
-                    radius: Math.round(implicitHeight / 2)
-                    color: layArea.containsMouse ? Theme.surfaceHover : Theme.surface
-                    StyledText {
-                        id: layLbl; anchors.centerIn: parent
-                        text: LayoutService.currentLabel || "ENG"
-                        font.pixelSize: Theme.menuFontSizeSmall
+                        ThemedIcon {
+                            name: BatteryService.icon
+                            size: Math.round(14 * Theme.fontScale)
+                            color: BatteryService.low ? Theme.urgent
+                                 : BatteryService.charging ? Theme.badgeFill : Theme.accent
+                        }
+                        StyledText {
+                            text: Math.round(BatteryService.percent) + "%"
+                            font.pixelSize: Theme.menuFontSizeSmall
+                            font.weight: Font.Bold
+                        }
+                        StyledText {
+                            visible: BatteryService.timeText !== ""
+                            text: "· " + BatteryService.timeText
+                            font.pixelSize: Math.max(9, Theme.menuFontSizeSmall - 1)
+                            dim: true
+                        }
                     }
-                    MouseArea { id: layArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: LayoutService.next() }
-                }
-
-                CircleIconButton {
-                    visible: UsbService.hasUsb
-                    icon: "usb"
-                    size: Math.round(28 * Theme.fontScale)
-                    onClicked: { UsbService.openFileManager(""); root.close(); }
                 }
 
                 Item { Layout.fillWidth: true }
 
-                CircleIconButton { icon: "dashboard"; size: Math.round(28 * Theme.fontScale); onClicked: PopupService.openStartTab("home", root.screenName) }
-                CircleIconButton { icon: "settings"; size: Math.round(28 * Theme.fontScale); onClicked: PopupService.open(PopupService.makeId("settings", root.screenName)) }
-                CircleIconButton { icon: "power"; size: Math.round(28 * Theme.fontScale); onClicked: PopupService.open(PopupService.makeId("powerOverlay", root.screenName)) }
+                CircleIconButton {
+                    visible: UsbService.hasUsb
+                    icon: "usb"
+                    size: Math.round(30 * Theme.fontScale)
+                    onClicked: { UsbService.openFileManager(""); root.close(); }
+                }
+
+                Rectangle {
+                    implicitHeight: Math.round(30 * Theme.fontScale)
+                    implicitWidth: layLbl.implicitWidth + Math.round(18 * Theme.fontScale)
+                    radius: Math.round(implicitHeight / 2)
+                    color: layArea.containsMouse ? Theme.surfaceHover : Theme.cardBg
+
+                    Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durFast } }
+
+                    StyledText {
+                        id: layLbl
+                        anchors.centerIn: parent
+                        text: LayoutService.currentLabel || "ENG"
+                        font.pixelSize: Theme.menuFontSizeSmall
+                        font.weight: Font.Bold
+                    }
+                    MouseArea {
+                        id: layArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: LayoutService.next()
+                    }
+                }
             }
         }
     }

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs and enables Abricos Login Manager (greetd + Quickshell greeter).
+# Installs and enables Quicky Login Manager (greetd + Quickshell greeter).
 #
 # Usage:
 #   install-greeter.sh --detect-only
@@ -10,10 +10,10 @@
 set -euo pipefail
 
 ROOT="${GREETER_ROOT:-}"
-SHARE_DIR="${ROOT}/usr/share/abricos-greeter"
-ETC_ABRICOS="${ROOT}/etc/abricos-greeter"
+SHARE_DIR="${ROOT}/usr/share/quicky-greeter"
+ETC_QUICKY="${ROOT}/etc/quicky-greeter"
 ETC_GREETD="${ROOT}/etc/greetd"
-STATE_DIR="${ROOT}/var/lib/abricos-greeter"
+STATE_DIR="${ROOT}/var/lib/quicky-greeter"
 DROPIN_DIR="${ROOT}/etc/systemd/system/greetd.service.d"
 SYSTEMD_ETC="${ROOT}/etc/systemd/system"
 
@@ -93,7 +93,7 @@ install_greeter_files() {
   local shell_dir="$1"
   [[ -f "$shell_dir/greeter/shell.qml" ]] || { echo "Error: $shell_dir/greeter/shell.qml not found." >&2; exit 1; }
 
-  run_root install -d -m 755 "$SHARE_DIR" "$SHARE_DIR/assets" "$ETC_ABRICOS"
+  run_root install -d -m 755 "$SHARE_DIR" "$SHARE_DIR/assets" "$ETC_QUICKY"
 
   # Remove stale QML files from older releases before installing the current set.
   local old
@@ -127,14 +127,14 @@ install_greeter_files() {
   local tmp_mango
   tmp_mango="$(make_tmp)"
   cat >"$tmp_mango" <<'MANGO_GREETER'
-# Minimal MangoWM configuration dedicated to Abricos Login Manager (greetd).
+# Minimal MangoWM configuration dedicated to Quicky Login Manager (greetd).
 animations=0
 xwayland_persistence=0
 enable_hotarea=0
 cursor_size=24
-exec_once=/usr/share/abricos-greeter/run-qs.sh
+exec_once=/usr/share/quicky-greeter/run-qs.sh
 MANGO_GREETER
-  run_root install -m 644 "$tmp_mango" "$ETC_ABRICOS/mango.conf"
+  run_root install -m 644 "$tmp_mango" "$ETC_QUICKY/mango.conf"
 }
 
 seed_initial_theme() {
@@ -143,22 +143,22 @@ seed_initial_theme() {
   user_home="$(getent passwd "$target_user" 2>/dev/null | cut -d: -f6 || true)"
   [[ -z "$user_home" ]] && user_home="$HOME"
 
-  local variant="${ABRICOS_VARIANT:-}"
+  local variant="${QUICKY_VARIANT:-}"
   variant="${variant,,}"
   if [[ -z "$variant" ]]; then
     local sbase
     sbase="$(basename "$shell_dir")"
     case "${sbase,,}" in
-      abricos-mango_stacking|abricos-mango-stacking) variant="mango_stacking" ;;
-      abricos-mango)   variant="mango" ;;
+      quicky-mango_stacking|quicky-mango-stacking) variant="mango_stacking" ;;
+      quicky-mango)   variant="mango" ;;
       *)
         if [[ -f "$shell_dir/services/GreeterSyncService.qml" ]] && grep -q 'defaultSession:[[:space:]]*"mango_stacking"' "$shell_dir/services/GreeterSyncService.qml" 2>/dev/null; then
           variant="mango_stacking"
         elif [[ -f "$shell_dir/services/GreeterSyncService.qml" ]] && grep -q 'defaultSession:[[:space:]]*"mango"' "$shell_dir/services/GreeterSyncService.qml" 2>/dev/null; then
           variant="mango"
-        elif [[ -f "${XDG_CONFIG_HOME:-$user_home/.config}/abricos/mango_stacking/config.json" ]]; then
+        elif [[ -f "${XDG_CONFIG_HOME:-$user_home/.config}/quicky/mango_stacking/config.json" ]]; then
           variant="mango_stacking"
-        elif [[ -f "${XDG_CONFIG_HOME:-$user_home/.config}/abricos/mango/config.json" ]]; then
+        elif [[ -f "${XDG_CONFIG_HOME:-$user_home/.config}/quicky/mango/config.json" ]]; then
           variant="mango"
         elif command -v mango_stacking >/dev/null 2>&1; then
           variant="mango_stacking"
@@ -172,8 +172,8 @@ seed_initial_theme() {
   fi
 
   local cfg_root="${XDG_CONFIG_HOME:-$user_home/.config}"
-  local cfg="${ABRICOS_CONFIG:-$cfg_root/abricos/$variant/config.json}"
-  [[ ! -f "$cfg" && -f "$cfg_root/abricos/config.json" ]] && cfg="$cfg_root/abricos/config.json"
+  local cfg="${QUICKY_CONFIG:-$cfg_root/quicky/$variant/config.json}"
+  [[ ! -f "$cfg" && -f "$cfg_root/quicky/config.json" ]] && cfg="$cfg_root/quicky/config.json"
   [[ ! -f "$cfg" && -f "$shell_dir/config.json" ]] && cfg="$shell_dir/config.json"
 
   run_root install -d -m 755 "$STATE_DIR"
@@ -228,7 +228,6 @@ if not raw_w:
         "Black": "assets/wallpapers/black.png",
         "White": "assets/wallpapers/white.png",
         "SOAD": "assets/wallpapers/soad.png",
-        "Cross My Heart": "assets/wallpapers/cmh.png",
         "Californication": "assets/wallpapers/californication.png",
     }
     raw_w = by_preset.get(out["themePreset"], "assets/wallpapers/blue.png")
@@ -255,7 +254,7 @@ PY
     payload="$(printf '{\n  "themePreset": "Nord Frost",\n  "defaultUser": "%s",\n  "defaultSession": "%s"\n}' "$target_user" "$variant")"
   fi
 
-  ABRICOS_GREETER_STATE="$STATE_DIR" ABRICOS_GREETD_TOML="$ETC_GREETD/config.toml" \
+  QUICKY_GREETER_STATE="$STATE_DIR" QUICKY_GREETD_TOML="$ETC_GREETD/config.toml" \
     bash "$shell_dir/scripts/sync-greeter-theme.sh" "$payload" "$wall_src"
 }
 
@@ -317,20 +316,20 @@ write_greetd_dropin() {
   local tmp_dropin
   tmp_dropin="$(make_tmp)"
   cat >"$tmp_dropin" <<'PLYMOUTH_DROPIN'
-# Managed by abricos-shell: wait for Plymouth and DRM card nodes before starting the greeter compositor.
+# Managed by quicky-shell: wait for Plymouth and DRM card nodes before starting the greeter compositor.
 [Unit]
 After=plymouth-quit-wait.service
 
 [Service]
 ExecStartPre=/usr/bin/sh -c 'command -v plymouth >/dev/null 2>&1 && plymouth quit >/dev/null 2>&1 || true; i=0; while [ -e /run/plymouth/pid ] && [ "$i" -lt 50 ]; do sleep 0.1; i=$((i+1)); done; i=0; while [ ! -e /dev/dri/card0 ] && [ ! -e /dev/dri/card1 ] && [ "$i" -lt 40 ]; do sleep 0.1; i=$((i+1)); done'
 PLYMOUTH_DROPIN
-  run_root install -m 644 "$tmp_dropin" "$DROPIN_DIR/10-abricos-plymouth.conf"
+  run_root install -m 644 "$tmp_dropin" "$DROPIN_DIR/10-quicky-plymouth.conf"
 }
 
 write_greetd_config() {
   local target_user="${1:-}"
   run_root install -d -m 755 "$ETC_GREETD" "$DROPIN_DIR"
-  if [[ -f "$ETC_GREETD/config.toml" ]] && ! grep -q "Managed by abricos-shell" "$ETC_GREETD/config.toml" 2>/dev/null; then
+  if [[ -f "$ETC_GREETD/config.toml" ]] && ! grep -q "Managed by quicky-shell" "$ETC_GREETD/config.toml" 2>/dev/null; then
     local bak="$ETC_GREETD/config.toml.bak-$(date +%Y%m%d-%H%M%S)"
     echo "  Backing up existing greetd config to $bak"
     run_root cp "$ETC_GREETD/config.toml" "$bak"
@@ -339,12 +338,12 @@ write_greetd_config() {
   local tmp_cfg
   tmp_cfg="$(make_tmp)"
   cat >"$tmp_cfg" <<'GREETD_TOML'
-# Managed by abricos-shell (Abricos Login Manager)
+# Managed by quicky-shell (Quicky Login Manager)
 [terminal]
 vt = 1
 
 [default_session]
-command = "/usr/share/abricos-greeter/launch.sh"
+command = "/usr/share/quicky-greeter/launch.sh"
 user = "greeter"
 GREETD_TOML
   run_root install -m 644 "$tmp_cfg" "$ETC_GREETD/config.toml"
@@ -376,12 +375,12 @@ record_greeter_manifest() {
   fi
   run_root install -m 644 "$tmp_m" "$state_manifest"
   if [[ -d "$shell_dir" && -w "$shell_dir" ]]; then
-    if (( GREETD_WAS_INSTALLED )) && ! grep -qx 'PKG=greetd' "$shell_dir/.abricos-manifest" 2>/dev/null; then
-      printf 'PKG=greetd\n' >>"$shell_dir/.abricos-manifest"
+    if (( GREETD_WAS_INSTALLED )) && ! grep -qx 'PKG=greetd' "$shell_dir/.quicky-manifest" 2>/dev/null; then
+      printf 'PKG=greetd\n' >>"$shell_dir/.quicky-manifest"
     fi
     for dep in "${GREETD_NEW_DEPS[@]+"${GREETD_NEW_DEPS[@]}"}"; do
-      if ! grep -qx "DEP=$dep" "$shell_dir/.abricos-manifest" 2>/dev/null && ! grep -qx "PKG=$dep" "$shell_dir/.abricos-manifest" 2>/dev/null; then
-        printf 'DEP=%s\n' "$dep" >>"$shell_dir/.abricos-manifest"
+      if ! grep -qx "DEP=$dep" "$shell_dir/.quicky-manifest" 2>/dev/null && ! grep -qx "PKG=$dep" "$shell_dir/.quicky-manifest" 2>/dev/null; then
+        printf 'DEP=%s\n' "$dep" >>"$shell_dir/.quicky-manifest"
       fi
     done
   fi
@@ -455,7 +454,7 @@ case "$mode" in
     seed_initial_theme "$shell_dir" "$target_user"
     switch_display_manager
     record_greeter_manifest "$shell_dir"
-    echo "  Abricos Login Manager installed. Recovery tip: press Ctrl+Alt+F2 for a TTY if needed."
+    echo "  Quicky Login Manager installed. Recovery tip: press Ctrl+Alt+F2 for a TTY if needed."
     ;;
   --update-files)
     shell_dir="${2:-}"
@@ -468,13 +467,13 @@ case "$mode" in
       run_root systemctl daemon-reload 2>/dev/null || true
     fi
     if [[ -z "$ROOT" && -f "$ETC_GREETD/config.toml" && -n "$target_user" ]] \
-        && grep -q "Managed by abricos-shell" "$ETC_GREETD/config.toml" 2>/dev/null \
+        && grep -q "Managed by quicky-shell" "$ETC_GREETD/config.toml" 2>/dev/null \
         && id -u "$target_user" >/dev/null 2>&1; then
       run_root chown "$target_user:root" "$ETC_GREETD/config.toml" 2>/dev/null || true
       run_root chmod 644 "$ETC_GREETD/config.toml" 2>/dev/null || true
     fi
     seed_initial_theme "$shell_dir" "$target_user"
-    echo "  Updated Abricos Login Manager files and synced theme."
+    echo "  Updated Quicky Login Manager files and synced theme."
     ;;
   --disable)
     if [[ -z "$ROOT" && -d /run/systemd/system ]] && command -v systemctl >/dev/null 2>&1; then

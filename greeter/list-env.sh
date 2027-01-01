@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Discovers installed Wayland desktop sessions and login users for Abricos Greeter.
+# Discovers installed Wayland desktop sessions and login users for Quicky Greeter.
 # Emits one JSON object on stdout: {"sessions":[...],"users":[...]}.
 
 set -euo pipefail
@@ -156,7 +156,7 @@ done < <(_passwd_stream)
 
 # Surface a fresh (<20s old) session launch failure on return to the greeter.
 last_err=""
-err_file="${ABRICOS_GREETER_STATE:-/var/lib/abricos-greeter}/last-error"
+err_file="${QUICKY_GREETER_STATE:-/var/lib/quicky-greeter}/last-error"
 if [[ -r "$err_file" ]]; then
   err_ts="" err_msg=""
   {

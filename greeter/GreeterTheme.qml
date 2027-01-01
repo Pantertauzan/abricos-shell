@@ -4,13 +4,13 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Loads the synced Abricos theme palette & wallpaper from /var/lib/abricos-greeter/theme.json
+// Loads the synced Quicky theme palette & wallpaper from /var/lib/quicky-greeter/theme.json
 // (or falls back to the local ../config.json in preview mode, and safe Mockup Green defaults).
 // Never fails on missing/corrupt files so the login screen always renders cleanly.
 Singleton {
     id: root
 
-    readonly property string stateDir: Quickshell.env("ABRICOS_GREETER_STATE") || "/var/lib/abricos-greeter"
+    readonly property string stateDir: Quickshell.env("QUICKY_GREETER_STATE") || "/var/lib/quicky-greeter"
     readonly property string sharedConfigPath: stateDir + "/theme.json"
     readonly property string _xdgConfigBase: {
         const xdg = String(Quickshell.env("XDG_CONFIG_HOME") || "").trim().replace(/\/+$/, "");
@@ -27,12 +27,12 @@ Singleton {
                 list.push(s);
         };
 
-        pushUnique(Quickshell.env("ABRICOS_CONFIG"));
+        pushUnique(Quickshell.env("QUICKY_CONFIG"));
 
         const xdg = root._xdgConfigBase;
-        const envVariant = String(Quickshell.env("ABRICOS_VARIANT") || "").trim().toLowerCase();
+        const envVariant = String(Quickshell.env("QUICKY_VARIANT") || "").trim().toLowerCase();
         if (xdg !== "" && /^[a-z0-9_-]+$/.test(envVariant))
-            pushUnique(xdg + "/abricos/" + envVariant + "/config.json");
+            pushUnique(xdg + "/quicky/" + envVariant + "/config.json");
 
         // Normalize . and .. segments so unnormalized shellPath("..") still yields the shell dir name.
         const rawShell = String(Quickshell.shellPath("..") || "").replace(/^file:\/\//, "");
@@ -43,15 +43,15 @@ Singleton {
             else normParts.push(seg);
         }
         const dirName = normParts.length > 0 ? normParts[normParts.length - 1].toLowerCase() : "";
-        const dirVariant = (dirName === "abricos-mango_stacking" || dirName === "abricos-mango-stacking") ? "mango_stacking"
-            : (dirName === "abricos-mango" ? "mango" : "");
+        const dirVariant = (dirName === "quicky-mango_stacking" || dirName === "quicky-mango-stacking") ? "mango_stacking"
+            : (dirName === "quicky-mango" ? "mango" : "");
         if (xdg !== "" && dirVariant !== "")
-            pushUnique(xdg + "/abricos/" + dirVariant + "/config.json");
+            pushUnique(xdg + "/quicky/" + dirVariant + "/config.json");
 
         if (xdg !== "") {
-            pushUnique(xdg + "/abricos/mango_stacking/config.json");
-            pushUnique(xdg + "/abricos/mango/config.json");
-            pushUnique(xdg + "/abricos/config.json");
+            pushUnique(xdg + "/quicky/mango_stacking/config.json");
+            pushUnique(xdg + "/quicky/mango/config.json");
+            pushUnique(xdg + "/quicky/config.json");
         }
         pushUnique(Quickshell.shellPath("../config.json"));
         return list;
@@ -85,7 +85,7 @@ Singleton {
     property string wallpaperPath: ""
     property string avatarPath: ""
 
-    // Derived UI tokens synced to Abricos's desktop Theme.qml
+    // Derived UI tokens synced to Quicky's desktop Theme.qml
     readonly property color panelBg: Qt.alpha(colorIslandBg, Math.max(0.55, Math.min(0.95, windowOpacity)))
     readonly property color cardBg: Qt.alpha(colorCardBg, Math.max(0.72, Math.min(0.96, windowOpacity + 0.1)))
     readonly property color pillBg: Qt.alpha(colorIslandBg, 0.78)
@@ -122,7 +122,7 @@ Singleton {
         return root._fileUrl(Quickshell.shellPath("assets/mascot-cupcake.png"));
     }
 
-    readonly property string wallsBase: Quickshell.env("ABRICOS_GREETER_WALLS") || Quickshell.shellPath("assets/wallpapers")
+    readonly property string wallsBase: Quickshell.env("QUICKY_GREETER_WALLS") || Quickshell.shellPath("assets/wallpapers")
 
     function _fileUrl(path) {
         return "file://" + encodeURI(String(path)).replace(/#/g, "%23").replace(/\?/g, "%3F");
@@ -155,7 +155,6 @@ Singleton {
             "Black": "black.png",
             "White": "white.png",
             "SOAD": "soad.png",
-            "Cross My Heart": "cmh.png",
             "Californication": "californication.png"
         };
         const file = byPreset[themePreset] || "blue.png";
@@ -168,7 +167,7 @@ Singleton {
         return lum > 0.52 ? Qt.color("#14181E") : Qt.color("#F4F7FA");
     }
 
-    readonly property string iconsBase: Quickshell.env("ABRICOS_GREETER_ICONS") || Quickshell.shellPath("assets/icons")
+    readonly property string iconsBase: Quickshell.env("QUICKY_GREETER_ICONS") || Quickshell.shellPath("assets/icons")
 
     function iconUrl(name) {
         const pack = (iconPack === "default" || iconPack === "minimal") ? iconPack : "minimal";
@@ -269,7 +268,7 @@ Singleton {
         onLoadFailed: root._usePreview = true
     }
 
-    // Fallback for local preview (`abricos greeter-preview`) when /var/lib/abricos-greeter isn't set up.
+    // Fallback for local preview (`quicky greeter-preview`) when /var/lib/quicky-greeter isn't set up.
     FileView {
         id: previewFile
         path: (root._usePreview && !root._previewExhausted) ? root.previewConfigPath : ""

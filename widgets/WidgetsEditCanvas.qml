@@ -25,7 +25,7 @@ PanelWindow {
     color: "transparent"
 
     WlrLayershell.layer: WlrLayer.Bottom
-    WlrLayershell.namespace: "abricos-widgets-edit"
+    WlrLayershell.namespace: "quicky-widgets-edit"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
     Item {

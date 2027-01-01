@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Runs the Abricos Quickshell greeter in the foreground and immediately quits the greeter
+# Runs the Quicky Quickshell greeter in the foreground and immediately quits the greeter
 # compositor once Quickshell exits after Greetd.launch(), so greetd starts the user's session cleanly.
 
 set -u
 export PATH="/usr/local/bin:/usr/bin:/bin:${PATH:-}"
 
-qs_log="${XDG_RUNTIME_DIR:-/tmp}/abricos-greeter-qs.log"
+qs_log="${XDG_RUNTIME_DIR:-/tmp}/quicky-greeter-qs.log"
 start_ts="$(date +%s)"
 rc=0
-qs -p /usr/share/abricos-greeter >"$qs_log" 2>&1 || rc=$?
+qs -p /usr/share/quicky-greeter >"$qs_log" 2>&1 || rc=$?
 elapsed=$(( $(date +%s) - start_ts ))
 
 # Back off briefly on immediate crash so greetd cannot spin DRM in a tight loop.
@@ -17,8 +17,8 @@ if (( rc != 0 && elapsed < 2 )); then
 fi
 
 # Terminate THIS greeter compositor cleanly right away.
-comp="${ABRICOS_GREETER_COMP:-mango}"
-comp_pid="${ABRICOS_GREETER_COMP_PID:-${ABRICOS_GREETER_MANGO_PID:-${QUICKY_GREETER_MANGO_PID:-}}}"
+comp="${QUICKY_GREETER_COMP:-mango}"
+comp_pid="${QUICKY_GREETER_COMP_PID:-${QUICKY_GREETER_MANGO_PID:-}}"
 if [[ -n "$comp_pid" ]]; then
   kill -TERM "$comp_pid" 2>/dev/null || true
   for _ in 1 2 3 4 5 6 7 8 9 10; do

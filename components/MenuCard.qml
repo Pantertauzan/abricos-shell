@@ -18,7 +18,8 @@ Rectangle {
     property bool roundBottomRight: true
     property color fill: Theme.cardBg
     property color borderColor: Theme.cardBorder
-    property bool showBorder: true
+    property bool showBorder: false
+    property alias backdrop: bgHost.data
     default property alias content: body.data
 
     readonly property bool _sq: Theme.squareJoinedCorners
@@ -46,10 +47,17 @@ Rectangle {
         ColorAnimation { duration: Theme.durNormal }
     }
 
+    Item {
+        id: bgHost
+        anchors.fill: parent
+        z: 0
+    }
+
     ColumnLayout {
         id: body
         anchors.fill: parent
         anchors.margins: root.pad
         spacing: root.spacing
+        z: 1
     }
 }

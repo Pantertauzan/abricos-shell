@@ -103,34 +103,11 @@ MenuCard {
             }
 
             Rectangle {
-                anchors.fill: parent
-                radius: Math.round(width / 2)
-                color: "transparent"
-                border.width: Math.max(1, Math.round(Theme.thinBorderWidth * root.uiScale))
-                border.color: Theme.border
-                antialiasing: true
-            }
-
-            Rectangle {
-                anchors.centerIn: parent
-                width: Math.max(16, Math.round(root.artSize * 0.24))
-                height: width
-                radius: width / 2
-                color: "transparent"
-                border.width: 1
-                border.color: Theme.border
-                opacity: 0.5
-                antialiasing: true
-            }
-
-            Rectangle {
                 anchors.centerIn: parent
                 width: Math.max(8, Math.round(root.artSize * 0.12))
                 height: width
                 radius: width / 2
                 color: Theme.cardBg
-                border.width: 1
-                border.color: Theme.border
                 antialiasing: true
             }
 

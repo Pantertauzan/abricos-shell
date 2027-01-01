@@ -6,7 +6,7 @@ import "../services"
 import "../components"
 import "settings"
 
-// Centered, draggable Abricos Settings window (opened by clicking the Arch icon or Super+Escape).
+// Centered, draggable Quicky Settings window (opened by clicking the Arch icon or Super+Escape).
 // Uses a left sidebar navigation rail so additional settings sections can be added cleanly.
 PanelWindow {
     id: popup
@@ -109,6 +109,7 @@ PanelWindow {
             popup._dragY = 0;
             popup.activeTab = popup.tabOrder.indexOf(PopupService.settingsTab) >= 0 ? PopupService.settingsTab : "general";
             if (popup.activeTab === "theme") ThemePresets.reload();
+            SystemInfoService.refresh();
             popup.visible = true;
             if (Theme.animEnabled) openAnim.restart();
             else { openAnim.stop(); winPanel.openProgress = 1; }
@@ -132,7 +133,7 @@ PanelWindow {
     mask: Region { item: popup.isOpen ? catcher : null }
 
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "abricos-overlay"
+    WlrLayershell.namespace: "quicky-overlay"
     WlrLayershell.keyboardFocus: popup.isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     Component.onCompleted: if (popup.isOpen) popup._syncOpen()
@@ -290,7 +291,7 @@ PanelWindow {
                         }
 
                         StyledText {
-                            text: "Abricos Settings"
+                            text: "Quicky Settings"
                             font.weight: Font.Bold
                             font.pixelSize: Theme.menuFontSize
                         }
@@ -314,13 +315,6 @@ PanelWindow {
                         }
                     }
 
-                    Rectangle {
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.bottom: parent.bottom
-                        height: Math.max(1, Theme.thinBorderWidth)
-                        color: Theme.cardBorder
-                    }
                 }
 
                 // ── Main Split: Left Sidebar Tabs + Right Content Pane ──────
@@ -331,7 +325,7 @@ PanelWindow {
 
                     Rectangle {
                         id: sidebar
-                        Layout.preferredWidth: Math.round(182 * Theme.fontScale)
+                        Layout.preferredWidth: Math.round(196 * Theme.fontScale)
                         Layout.fillHeight: true
                         topLeftRadius: 0
                         topRightRadius: 0
@@ -341,8 +335,53 @@ PanelWindow {
 
                         ColumnLayout {
                             anchors.fill: parent
-                            anchors.margins: Math.round(Theme.menuPadding * 0.75)
-                            spacing: Math.round(6 * Theme.fontScale)
+                            anchors.margins: Math.round(Theme.menuPadding * 0.85)
+                            spacing: Math.round(10 * Theme.fontScale)
+
+                            // Compact M3 / DankMaterialShell-style user profile header
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: Math.round(9 * Theme.fontScale)
+
+                                Rectangle {
+                                    implicitWidth: Math.round(34 * Theme.fontScale)
+                                    implicitHeight: implicitWidth
+                                    radius: implicitHeight / 2
+                                    color: Theme.surface
+
+                                    ThemedIcon {
+                                        anchors.centerIn: parent
+                                        name: "arch"
+                                        size: Math.round(17 * Theme.fontScale)
+                                        color: Theme.accent
+                                    }
+                                }
+
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 0
+
+                                    StyledText {
+                                        Layout.fillWidth: true
+                                        text: {
+                                            const raw = String(SystemInfoService.userHost || Quickshell.env("USER") || "user");
+                                            const i = raw.indexOf("@");
+                                            return i > 0 ? raw.slice(0, i) : raw;
+                                        }
+                                        font.pixelSize: Theme.menuFontSizeSmall
+                                        font.weight: Font.Bold
+                                        elide: Text.ElideRight
+                                    }
+
+                                    StyledText {
+                                        Layout.fillWidth: true
+                                        text: SystemInfoService.os || "Linux"
+                                        font.pixelSize: Math.max(9, Theme.menuFontSizeSmall - 1)
+                                        dim: true
+                                        elide: Text.ElideRight
+                                    }
+                                }
+                            }
 
                             Flickable {
                                 id: navFlick
@@ -368,8 +407,8 @@ PanelWindow {
                                             readonly property bool selected: popup.activeTab === modelData.id
 
                                             Layout.fillWidth: true
-                                            implicitHeight: Math.round(36 * Theme.fontScale)
-                                            radius: Math.max(6, Math.min(10, Theme.badgeRadius))
+                                            implicitHeight: Math.round(38 * Theme.fontScale)
+                                            radius: implicitHeight / 2
                                             color: navBtn.selected
                                                  ? (navMouse.containsMouse ? Qt.lighter(Theme.badgeFill, 1.08) : Theme.badgeFill)
                                                  : (navMouse.containsMouse ? Theme.surfaceHover : "transparent")
@@ -380,8 +419,8 @@ PanelWindow {
 
                                             RowLayout {
                                                 anchors.fill: parent
-                                                anchors.leftMargin: Math.round(11 * Theme.fontScale)
-                                                anchors.rightMargin: Math.round(10 * Theme.fontScale)
+                                                anchors.leftMargin: Math.round(13 * Theme.fontScale)
+                                                anchors.rightMargin: Math.round(12 * Theme.fontScale)
                                                 spacing: Math.round(9 * Theme.fontScale)
 
                                                 ThemedIcon {
@@ -412,26 +451,25 @@ PanelWindow {
                                 }
                             }
 
-                            // Subtle live layout status badge at bottom of sidebar.
+                            // Borderless pill live layout status badge at bottom of sidebar.
                             Rectangle {
                                 Layout.fillWidth: true
                                 implicitHeight: Math.round(28 * Theme.fontScale)
-                                radius: Math.max(6, Math.min(10, Theme.badgeRadius))
+                                radius: implicitHeight / 2
                                 color: Theme.surface
-                                border.width: Math.max(1, Theme.thinBorderWidth)
-                                border.color: Theme.cardBorder
+                                border.width: 0
 
                                 RowLayout {
                                     anchors.fill: parent
-                                    anchors.leftMargin: Math.round(10 * Theme.fontScale)
-                                    anchors.rightMargin: Math.round(10 * Theme.fontScale)
+                                    anchors.leftMargin: Math.round(12 * Theme.fontScale)
+                                    anchors.rightMargin: Math.round(12 * Theme.fontScale)
                                     spacing: Math.round(6 * Theme.fontScale)
 
                                     Rectangle {
                                         implicitWidth: Math.round(7 * Theme.fontScale)
                                         implicitHeight: implicitWidth
                                         radius: implicitWidth / 2
-                                        color: MangoService.available ? Theme.accent : Theme.textFaint
+                                        color: MangoService.available ? Theme.badgeFill : Theme.textFaint
                                     }
 
                                     StyledText {
@@ -443,14 +481,6 @@ PanelWindow {
                                     }
                                 }
                             }
-                        }
-
-                        Rectangle {
-                            anchors.top: parent.top
-                            anchors.bottom: parent.bottom
-                            anchors.right: parent.right
-                            width: Math.max(1, Theme.thinBorderWidth)
-                            color: Theme.cardBorder
                         }
                     }
 

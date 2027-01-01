@@ -29,11 +29,10 @@ ColumnLayout {
 
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
-                    implicitHeight: Math.round(44 * Theme.fontScale)
-                    radius: Math.max(8, Theme.badgeRadius - 2)
+                    implicitHeight: Math.round(46 * Theme.fontScale)
+                    radius: Math.max(12, Math.round(Theme.menuRadius * 0.85))
                     color: chip.selected ? Theme.badgeFill : (chipArea.containsMouse ? Theme.surfaceHover : Theme.surface)
-                    border.width: chip.selected ? 2 : 1
-                    border.color: chip.selected ? Theme.accent : Theme.cardBorder
+                    border.width: 0
 
                     RowLayout {
                         anchors.fill: parent

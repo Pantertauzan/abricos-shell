@@ -1,31 +1,31 @@
 #!/usr/bin/env bash
-# Completely removes Abricos Shell for Mango Stacking (`abricos-mango_stacking`), returning the
-# system to its pre-install state: stops Abricos (Mango Stacking) & its swaybg, removes
+# Completely removes Quicky Shell for Mango Stacking (`quicky-mango_stacking`), returning the
+# system to its pre-install state: stops Quicky (Mango Stacking) & its swaybg, removes
 # ~/.config/mango_conf hooks & empty dirs (never touching ~/.config/mango), removes the shared
-# Abricos Login Manager (greetd) & shared `abricos` dispatcher ONLY when no sibling
-# `abricos-mango` installation remains, disables systemd services enabled by
-# Abricos, optionally removes ONLY packages Abricos itself installed (excluding protected packages
+# Quicky Login Manager (greetd) & shared `quicky` dispatcher ONLY when no sibling
+# `quicky-mango` installation remains, disables systemd services enabled by
+# Quicky, optionally removes ONLY packages Quicky itself installed (excluding protected packages
 # and any packages listed in a sibling manifest), cleans empty Quickshell cache/state/config
-# directories, and removes the `abricos-mango_stacking` CLI.
+# directories, and removes the `quicky-mango_stacking` CLI.
 #
 # Usage:
-#   abricos-mango_stacking uninstall [options]
+#   quicky-mango_stacking uninstall [options]
 #   bash scripts/uninstall.sh [options]
 #
 # Options:
 #   --keep-config      save a backup copy of config.json before removing the shell folder
-#   --keep-packages    skip removing packages that Abricos installed
-#   -y, --yes          skip confirmation prompts (also removes Abricos-installed packages unless --keep-packages)
+#   --keep-packages    skip removing packages that Quicky installed
+#   -y, --yes          skip confirmation prompts (also removes Quicky-installed packages unless --keep-packages)
 #   --no-color         disable ANSI colors
-#   --dir <path>       override install directory (default: ~/.config/quickshell/abricos-mango_stacking)
+#   --dir <path>       override install directory (default: ~/.config/quickshell/quicky-mango_stacking)
 #   --bin <path>       override launcher binary path
 #   -h, --help         show this help
 
 set -euo pipefail
 
 ROOT="${UNINSTALL_ROOT:-}"
-CLI_NAME="abricos-mango_stacking"
-INSTALL_DIR="${INSTALL_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/abricos-mango_stacking}"
+CLI_NAME="quicky-mango_stacking"
+INSTALL_DIR="${INSTALL_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/quicky-mango_stacking}"
 DIR_EXPLICIT=0
 BIN_PATH=""
 KEEP_CONFIG=0
@@ -56,7 +56,7 @@ done
 [[ "$INSTALL_DIR" != "/" ]] && INSTALL_DIR="${INSTALL_DIR%/}"
 
 if (( EUID == 0 )) && [[ -z "$ROOT" ]] && (( ! DIR_EXPLICIT )); then
-  echo "Do not run abricos-mango_stacking uninstall as root (sudo); it will invoke sudo when needed." >&2
+  echo "Do not run quicky-mango_stacking uninstall as root (sudo); it will invoke sudo when needed." >&2
   exit 1
 fi
 
@@ -133,17 +133,17 @@ run_root() {
   fi
 }
 
-is_abricos_dispatcher() {
+is_quicky_dispatcher() {
   local f="$1"
   [[ -f "$f" && -r "$f" ]] || return 1
-  grep -q 'Managed by abricos-shell dispatcher' "$f" 2>/dev/null
+  grep -q 'Managed by quicky-shell dispatcher' "$f" 2>/dev/null
 }
 
-is_abricos_wrapper() {
+is_quicky_wrapper() {
   local f="$1"
   [[ -f "$f" && -r "$f" ]] || return 1
-  grep -Eq 'ABRICOS_VARIANT="mango"' "$f" 2>/dev/null && return 1
-  grep -Eq 'ABRICOS_VARIANT="mango_stacking"|exec qs -p "\$DIR"|abricos-update\.|abricos-uninstall\.' "$f" 2>/dev/null
+  grep -Eq 'QUICKY_VARIANT="mango"' "$f" 2>/dev/null && return 1
+  grep -Eq 'QUICKY_VARIANT="mango_stacking"|exec qs -p "\$DIR"|quicky-update\.|quicky-uninstall\.' "$f" 2>/dev/null
 }
 
 is_safe_shell_dir() {
@@ -157,7 +157,7 @@ is_safe_shell_dir() {
   case "$real_d" in
     ""|"/"|"$real_home"|"$real_cfg"|"$real_qs") return 1 ;;
   esac
-  [[ -f "$real_d/.abricos-shell" || -f "$real_d/.abricos-shell-managed" ]] && return 0
+  [[ -f "$real_d/.quicky-shell" || -f "$real_d/.quicky-shell-managed" ]] && return 0
   [[ -f "$real_d/shell.qml" && -f "$real_d/services/ConfigDefaults.js" ]] && return 0
   return 1
 }
@@ -171,7 +171,7 @@ is_protected_pkg() {
   esac
 }
 
-# ── Discover installed Abricos components & install manifests ────
+# ── Discover installed Quicky components & install manifests ────
 cfg_root="${XDG_CONFIG_HOME:-$HOME/.config}"
 cache_root="${XDG_CACHE_HOME:-$HOME/.cache}"
 state_root="${XDG_STATE_HOME:-$HOME/.local/state}"
@@ -180,24 +180,24 @@ data_root="${XDG_DATA_HOME:-$HOME/.local/share}"
 mango_dir="$cfg_root/mango_conf"
 mango_cfg_dir="$mango_dir/cfg"
 mango_main="$mango_dir/config.conf"
-mango_abricos="$mango_cfg_dir/abricos-quickshell.conf"
-mango_theme="$mango_cfg_dir/abricos-theme.conf"
-mango_cursor="$mango_cfg_dir/abricos-cursor.conf"
-user_cfg_dir="$cfg_root/abricos/mango_stacking"
-user_cfg_file="${ABRICOS_CONFIG:-$user_cfg_dir/config.json}"
-user_greeter_state="$state_root/abricos-greeter"
+mango_quicky="$mango_cfg_dir/quicky-quickshell.conf"
+mango_theme="$mango_cfg_dir/quicky-theme.conf"
+mango_cursor="$mango_cfg_dir/quicky-cursor.conf"
+user_cfg_dir="$cfg_root/quicky/mango_stacking"
+user_cfg_file="${QUICKY_CONFIG:-$user_cfg_dir/config.json}"
+user_greeter_state="$state_root/quicky-greeter"
 
-greeter_share="${ROOT}/usr/share/abricos-greeter"
-greeter_etc="${ROOT}/etc/abricos-greeter"
-greeter_var="${ROOT}/var/lib/abricos-greeter"
-greeter_dropin="${ROOT}/etc/systemd/system/greetd.service.d/10-abricos-plymouth.conf"
+greeter_share="${ROOT}/usr/share/quicky-greeter"
+greeter_etc="${ROOT}/etc/quicky-greeter"
+greeter_var="${ROOT}/var/lib/quicky-greeter"
+greeter_dropin="${ROOT}/etc/systemd/system/greetd.service.d/10-quicky-plymouth.conf"
 greetd_toml="${ROOT}/etc/greetd/config.toml"
 
-# Detect sibling `abricos-mango` installation so shared dispatcher, greeter & packages are kept.
+# Detect sibling `quicky-mango` installation so shared dispatcher, greeter & packages are kept.
 real_install="$(readlink -f "$INSTALL_DIR" 2>/dev/null || printf '%s' "$INSTALL_DIR")"
 sibling_installed=0
 declare -a sibling_dirs=()
-for sib_name in abricos-mango; do
+for sib_name in quicky-mango; do
   sib_dir="$INSTALL_DIR/../$sib_name"
   real_sib="$(readlink -f "$sib_dir" 2>/dev/null || printf '%s' "$sib_dir")"
   if [[ "$real_sib" != "$real_install" ]] && is_safe_shell_dir "$sib_dir"; then
@@ -224,23 +224,23 @@ declare -A seen_bin=()
 cli_candidates=("$BIN_PATH" "${ROOT}/usr/local/bin/$CLI_NAME" "$HOME/.local/bin/$CLI_NAME")
 for candidate in "${cli_candidates[@]}"; do
   [[ -n "$candidate" && -f "$candidate" ]] || continue
-  [[ "$(basename "$candidate")" == "abricos-mango" ]] && continue
+  [[ "$(basename "$candidate")" == "quicky-mango" ]] && continue
   real_b="$(readlink -f "$candidate" 2>/dev/null || printf '%s' "$candidate")"
   [[ -n "${seen_bin[$real_b]+x}" ]] && continue
-  if ! is_abricos_dispatcher "$candidate" && is_abricos_wrapper "$candidate"; then
+  if ! is_quicky_dispatcher "$candidate" && is_quicky_wrapper "$candidate"; then
     seen_bin["$real_b"]=1
     bin_targets+=("$candidate")
   fi
 done
-# Remove the shared `abricos` dispatcher ONLY when no sibling variant remains.
+# Remove the shared `quicky` dispatcher ONLY when no sibling variant remains.
 if (( ! sibling_installed )); then
-  disp_candidates=("${ROOT}/usr/local/bin/abricos" "$HOME/.local/bin/abricos")
-  [[ -n "$BIN_PATH" ]] && disp_candidates+=("$(dirname "$BIN_PATH")/abricos")
+  disp_candidates=("${ROOT}/usr/local/bin/quicky" "$HOME/.local/bin/quicky")
+  [[ -n "$BIN_PATH" ]] && disp_candidates+=("$(dirname "$BIN_PATH")/quicky")
   for candidate in "${disp_candidates[@]}"; do
     [[ -n "$candidate" && -f "$candidate" ]] || continue
     real_b="$(readlink -f "$candidate" 2>/dev/null || printf '%s' "$candidate")"
     [[ -n "${seen_bin[$real_b]+x}" ]] && continue
-    if is_abricos_dispatcher "$candidate" || is_abricos_wrapper "$candidate"; then
+    if is_quicky_dispatcher "$candidate" || is_quicky_wrapper "$candidate"; then
       seen_bin["$real_b"]=1
       bin_targets+=("$candidate")
     fi
@@ -248,14 +248,14 @@ if (( ! sibling_installed )); then
 fi
 
 has_mango=0
-[[ -f "$mango_abricos" || -f "$mango_theme" || -f "$mango_cursor" ]] && has_mango=1
-if [[ -f "$mango_main" ]] && grep -Eq 'abricos-(quickshell|theme|cursor)\.conf' "$mango_main" 2>/dev/null; then
+[[ -f "$mango_quicky" || -f "$mango_theme" || -f "$mango_cursor" ]] && has_mango=1
+if [[ -f "$mango_main" ]] && grep -Eq 'quicky-(quickshell|theme|cursor)\.conf' "$mango_main" 2>/dev/null; then
   has_mango=1
 fi
 
 greeter_present=0
 [[ -d "$greeter_share" || -d "$greeter_etc" || -d "$greeter_var" || -f "$greeter_dropin" ]] && greeter_present=1
-if [[ -f "$greetd_toml" ]] && grep -q "Managed by abricos-shell" "$greetd_toml" 2>/dev/null; then
+if [[ -f "$greetd_toml" ]] && grep -q "Managed by quicky-shell" "$greetd_toml" 2>/dev/null; then
   greeter_present=1
 fi
 has_greeter=0
@@ -272,14 +272,14 @@ fi
 declare -A sibling_pkgs=()
 declare -A sibling_svcs=()
 for sib_dir in "${sibling_dirs[@]+"${sibling_dirs[@]}"}"; do
-  if [[ -f "$sib_dir/.abricos-manifest" && -r "$sib_dir/.abricos-manifest" ]]; then
+  if [[ -f "$sib_dir/.quicky-manifest" && -r "$sib_dir/.quicky-manifest" ]]; then
     while IFS='=' read -r k v; do
       [[ -z "$k" || "$k" == \#* || -z "$v" ]] && continue
       case "$k" in
         PKG|DEP) sibling_pkgs["$v"]=1 ;;
         SVC)     sibling_svcs["$v"]=1 ;;
       esac
-    done <"$sib_dir/.abricos-manifest"
+    done <"$sib_dir/.quicky-manifest"
   fi
 done
 
@@ -293,7 +293,7 @@ declare -A seen_svc=()
 prev_dms_recorded=0
 prev_dms_val=""
 
-manifest_files=("$INSTALL_DIR/.abricos-manifest")
+manifest_files=("$INSTALL_DIR/.quicky-manifest")
 (( ! sibling_installed )) && manifest_files+=("$greeter_var/install-manifest")
 
 for mf in "${manifest_files[@]}"; do
@@ -338,16 +338,16 @@ all_remove_pkgs=("${manifest_pkgs[@]+"${manifest_pkgs[@]}"}" "${manifest_deps[@]
 rule="$(hr_line 64)"
 echo
 printf '%s%s%s%s%s\n' "$C_RED" "$BOX_TL" "$rule" "$BOX_TR" "$C_RESET"
-box_line "$C_RED" "$C_BOLD" "Abricos (Mango Stacking) — Uninstall" 64
+box_line "$C_RED" "$C_BOLD" "Quicky (Mango Stacking) — Uninstall" 64
 printf '%s%s%s%s%s\n' "$C_RED" "$BOX_BL" "$rule" "$BOX_BR" "$C_RESET"
 echo
 
 if (( ! has_shell && ! has_user_cfg && ${#bin_targets[@]} == 0 && ! has_mango && ! has_greeter && ! has_user_state && ${#all_remove_pkgs[@]} == 0 && ${#manifest_svcs[@]} == 0 )); then
-  info "Nothing to remove — Abricos (Mango Stacking) does not appear to be installed."
+  info "Nothing to remove — Quicky (Mango Stacking) does not appear to be installed."
   exit 0
 fi
 
-printf '  %sThe following Abricos (Mango Stacking) items will be removed:%s\n' "$C_BOLD" "$C_RESET"
+printf '  %sThe following Quicky (Mango Stacking) items will be removed:%s\n' "$C_BOLD" "$C_RESET"
 (( has_shell )) && printf '    %s Shell directory:       %s (+ empty parent & Quickshell caches)\n' "$SYM_BULLET" "$INSTALL_DIR"
 (( has_user_cfg && ! KEEP_CONFIG )) && printf '    %s User settings file:    %s\n' "$SYM_BULLET" "$user_cfg_file"
 (( KEEP_CONFIG )) && [[ -f "$user_cfg_file" || -f "$INSTALL_DIR/config.json" ]] && \
@@ -355,37 +355,37 @@ printf '  %sThe following Abricos (Mango Stacking) items will be removed:%s\n' "
 for b in "${bin_targets[@]+"${bin_targets[@]}"}"; do
   printf '    %s Launcher command:      %s\n' "$SYM_BULLET" "$b"
 done
-(( has_mango )) && printf '    %s Mango Stacking hooks:  %s/abricos-*.conf & source line in config.conf\n' "$SYM_BULLET" "$mango_cfg_dir"
+(( has_mango )) && printf '    %s Mango Stacking hooks:  %s/quicky-*.conf & source line in config.conf\n' "$SYM_BULLET" "$mango_cfg_dir"
 (( has_user_state )) && printf '    %s Session logs:          %s\n' "$SYM_BULLET" "$user_greeter_state"
 (( has_greeter )) && printf '    %s Login manager (greetd): %s, %s, %s, drop-in & greetd.service disabled\n' \
   "$SYM_BULLET" "$greeter_share" "$greeter_etc" "$greeter_var"
 if (( ${#manifest_svcs[@]} > 0 )); then
-  printf '    %s Services enabled by Abricos: %s\n' "$SYM_BULLET" "${manifest_svcs[*]}"
+  printf '    %s Services enabled by Quicky: %s\n' "$SYM_BULLET" "${manifest_svcs[*]}"
 fi
 if (( ! KEEP_PACKAGES && ${#all_remove_pkgs[@]} > 0 )); then
   if (( ${#manifest_deps[@]} > 0 )); then
-    printf '    %s Packages installed by Abricos (%d + %d dependencies): %s\n' \
+    printf '    %s Packages installed by Quicky (%d + %d dependencies): %s\n' \
       "$SYM_BULLET" "${#manifest_pkgs[@]}" "${#manifest_deps[@]}" "${all_remove_pkgs[*]}"
   else
-    printf '    %s Packages & dependencies installed by Abricos: %s\n' "$SYM_BULLET" "${all_remove_pkgs[*]}"
+    printf '    %s Packages & dependencies installed by Quicky: %s\n' "$SYM_BULLET" "${all_remove_pkgs[*]}"
   fi
 fi
 if (( sibling_installed )); then
   echo
-  info "Detected sibling Abricos installation — keeping shared 'abricos' dispatcher, shared greeter, and sibling packages."
+  info "Detected sibling Quicky installation — keeping shared 'quicky' dispatcher, shared greeter, and sibling packages."
 fi
 echo
 printf '  %sPreinstalled programs, xdg-desktop-portal(-wlr), and your mango_stacking settings are NEVER removed.%s\n\n' "$C_DIM" "$C_RESET"
 
 if (( ! YES )); then
-  if ! ask_yn "Proceed with removing Abricos?" "n"; then
+  if ! ask_yn "Proceed with removing Quicky?" "n"; then
     info "Uninstall cancelled — nothing was changed."
     exit 0
   fi
   echo
 fi
 
-# ── 1. Stop running Abricos instance & Abricos-spawned swaybg ─────
+# ── 1. Stop running Quicky instance & Quicky-spawned swaybg ─────
 if [[ -z "$ROOT" ]]; then
   my_uid="$(id -u)"
   if command -v qs >/dev/null 2>&1; then
@@ -409,7 +409,7 @@ if [[ -z "$ROOT" ]]; then
       sleep 0.15
     done
   fi
-  # Stop any swaybg owned by us whose command line points into Abricos's install folder.
+  # Stop any swaybg owned by us whose command line points into Quicky's install folder.
   if [[ -n "$INSTALL_DIR" ]]; then
     for pid_dir in /proc/[0-9]*; do
       [[ -r "$pid_dir/comm" && -r "$pid_dir/cmdline" ]] || continue
@@ -422,44 +422,44 @@ if [[ -z "$ROOT" ]]; then
       fi
     done
   fi
-  ok_msg "Stopped running Abricos (Mango Stacking) processes (if any)"
+  ok_msg "Stopped running Quicky (Mango Stacking) processes (if any)"
 fi
 
 # ── 2. Clean mango_stacking config hooks & empty cfg dir ─────────
 if (( has_mango )); then
-  rm -f "$mango_abricos" "$mango_theme" "$mango_cursor"
-  if [[ -f "$mango_main" ]] && grep -Eq 'abricos-(quickshell|theme|cursor)\.conf' "$mango_main" 2>/dev/null; then
+  rm -f "$mango_quicky" "$mango_theme" "$mango_cursor"
+  if [[ -f "$mango_main" ]] && grep -Eq 'quicky-(quickshell|theme|cursor)\.conf' "$mango_main" 2>/dev/null; then
     target_mango="$mango_main"
     [[ -L "$mango_main" ]] && target_mango="$(readlink -f "$mango_main" 2>/dev/null || printf '%s' "$mango_main")"
     tmp_m="$(mktemp "$(dirname "$target_mango")/.config.XXXXXX")"
     _TMP_FILES+=("$tmp_m")
-    grep -Ev '^[[:space:]]*source(_optional)?[[:space:]]*=.*abricos-(quickshell|theme|cursor)\.conf([[:space:]]|$)' "$target_mango" >"$tmp_m" || true
+    grep -Ev '^[[:space:]]*source(_optional)?[[:space:]]*=.*quicky-(quickshell|theme|cursor)\.conf([[:space:]]|$)' "$target_mango" >"$tmp_m" || true
     chmod --reference="$target_mango" "$tmp_m" 2>/dev/null || true
     mv -f "$tmp_m" "$target_mango"
   fi
   rmdir "$mango_cfg_dir" 2>/dev/null || true
-  ok_msg "Removed mango_stacking abricos config hooks"
+  ok_msg "Removed mango_stacking quicky config hooks"
   if [[ -z "$ROOT" ]] && command -v mmsg >/dev/null 2>&1 && [[ -n "${MANGO_INSTANCE_SIGNATURE:-}" ]]; then
     mmsg dispatch reload_config >/dev/null 2>&1 || true
   fi
 fi
 
-# Clean up Abricos-managed cursor environment & fallback index files if present.
-cursor_envd="$cfg_root/environment.d/90-abricos-cursor.conf"
-if [[ -f "$cursor_envd" ]] && grep -q '# Managed by Abricos' "$cursor_envd" 2>/dev/null; then
+# Clean up Quicky-managed cursor environment & fallback index files if present.
+cursor_envd="$cfg_root/environment.d/90-quicky-cursor.conf"
+if [[ -f "$cursor_envd" ]] && grep -q '# Managed by Quicky' "$cursor_envd" 2>/dev/null; then
   rm -f "$cursor_envd"
   rmdir "$cfg_root/environment.d" 2>/dev/null || true
 fi
 for cidx in "$HOME/.icons/default/index.theme" "$data_root/icons/default/index.theme"; do
-  if [[ -f "$cidx" ]] && grep -q '# Managed by Abricos' "$cidx" 2>/dev/null; then
+  if [[ -f "$cidx" ]] && grep -q '# Managed by Quicky' "$cidx" 2>/dev/null; then
     rm -f "$cidx"
     rmdir "$(dirname "$cidx")" 2>/dev/null || true
   fi
 done
 
-# ── 3. Remove Abricos Login Manager (greetd) if installed ────────
+# ── 3. Remove Quicky Login Manager (greetd) if installed ────────
 if (( has_greeter )); then
-  info "Removing Abricos Login Manager (greetd)..."
+  info "Removing Quicky Login Manager (greetd)..."
   if [[ -z "$ROOT" && -d /run/systemd/system ]] && command -v systemctl >/dev/null 2>&1; then
     if systemctl is-enabled --quiet greetd.service 2>/dev/null; then
       run_root systemctl disable greetd.service || warn "Could not disable greetd.service automatically."
@@ -480,7 +480,7 @@ if (( has_greeter )); then
     run_root rmdir "$(dirname "$greeter_dropin")" 2>/dev/null || true
   fi
 
-  if [[ -f "$greetd_toml" ]] && grep -q "Managed by abricos-shell" "$greetd_toml" 2>/dev/null; then
+  if [[ -f "$greetd_toml" ]] && grep -q "Managed by quicky-shell" "$greetd_toml" 2>/dev/null; then
     latest_bak=""
     for bak in "${ROOT}/etc/greetd"/config.toml.bak-*; do
       [[ -f "$bak" ]] && latest_bak="$bak"
@@ -497,7 +497,7 @@ if (( has_greeter )); then
   if [[ -z "$ROOT" && -d /run/systemd/system ]] && command -v systemctl >/dev/null 2>&1; then
     run_root systemctl daemon-reload || true
   fi
-  ok_msg "Removed Abricos Login Manager files and disabled greetd.service"
+  ok_msg "Removed Quicky Login Manager files and disabled greetd.service"
 
   # Restore previous login manager ONLY if one was previously enabled (never add one on barebone TTY setups).
   if [[ -z "$ROOT" && -d /run/systemd/system ]] && command -v systemctl >/dev/null 2>&1; then
@@ -513,7 +513,7 @@ if (( has_greeter )); then
           run_root systemctl enable --force "$first_dm" && ok_msg "Re-enabled previous login manager: $first_dm" || true
         fi
       else
-        ok_msg "No login manager was enabled before Abricos — restored bare TTY boot."
+        ok_msg "No login manager was enabled before Quicky — restored bare TTY boot."
       fi
     else
       alt_dms=()
@@ -532,11 +532,11 @@ if (( has_greeter )); then
   fi
 fi
 
-# ── 4. Disable services that Abricos itself enabled ──────────────
+# ── 4. Disable services that Quicky itself enabled ──────────────
 if (( ${#manifest_svcs[@]} > 0 )) && [[ -z "$ROOT" && -d /run/systemd/system ]] && command -v systemctl >/dev/null 2>&1; then
   for svc in "${manifest_svcs[@]}"; do
     if systemctl is-enabled --quiet "$svc" 2>/dev/null; then
-      if (( YES )) || ask_yn "Disable $svc (enabled during Abricos install)?" "y"; then
+      if (( YES )) || ask_yn "Disable $svc (enabled during Quicky install)?" "y"; then
         run_root systemctl disable --now "$svc" 2>/dev/null || run_root systemctl disable "$svc" 2>/dev/null || true
         ok_msg "Disabled $svc"
       fi
@@ -566,7 +566,7 @@ if (( has_user_cfg )); then
   else
     rm -f "$user_cfg_file" "${user_cfg_file}.bak"
     rmdir "$user_cfg_dir" 2>/dev/null || true
-    rmdir "$cfg_root/abricos" 2>/dev/null || true
+    rmdir "$cfg_root/quicky" 2>/dev/null || true
     ok_msg "Removed user settings file: $user_cfg_file"
   fi
 fi
@@ -595,7 +595,7 @@ if [[ ! -d "$qs_cfg_dir" ]] && (( ! other_qs_running )); then
   (( removed_qs_cache )) && ok_msg "Cleaned empty Quickshell cache/state/runtime directories"
 fi
 
-# ── 6. Remove `abricos` CLI launcher(s) ──────────────────────────
+# ── 6. Remove `quicky` CLI launcher(s) ──────────────────────────
 for b in "${bin_targets[@]+"${bin_targets[@]}"}"; do
   if [[ -w "$(dirname "$b")" ]]; then
     rm -f "$b"
@@ -605,17 +605,17 @@ for b in "${bin_targets[@]+"${bin_targets[@]}"}"; do
   ok_msg "Removed launcher command: $b"
 done
 
-# ── 7. Remove all packages & dependencies that Abricos installed ─
+# ── 7. Remove all packages & dependencies that Quicky installed ─
 if (( ! KEEP_PACKAGES && ${#all_remove_pkgs[@]} > 0 )); then
   if [[ -n "$ROOT" ]]; then
     # Sandbox verification marker
     printf '%s\n' "${all_remove_pkgs[@]}" >"${ROOT}/removed-packages.log"
-    ok_msg "Removed Abricos packages & dependencies (sandbox): ${all_remove_pkgs[*]}"
+    ok_msg "Removed Quicky packages & dependencies (sandbox): ${all_remove_pkgs[*]}"
   elif command -v pacman >/dev/null 2>&1; then
     echo
-    info "Packages & dependencies installed alongside Abricos (preinstalled programs & portals excluded):"
+    info "Packages & dependencies installed alongside Quicky (preinstalled programs & portals excluded):"
     printf '    %s\n' "${all_remove_pkgs[*]}"
-    if (( YES )) || { [[ -t 0 ]] && ask_yn "Remove all Abricos packages & dependencies via 'pacman -Rns'?" "y"; }; then
+    if (( YES )) || { [[ -t 0 ]] && ask_yn "Remove all Quicky packages & dependencies via 'pacman -Rns'?" "y"; }; then
       live_pkgs=()
       for pkg in "${all_remove_pkgs[@]}"; do
         pacman -Qq "$pkg" >/dev/null 2>&1 && live_pkgs+=("$pkg")
@@ -655,22 +655,22 @@ if (( ! KEEP_PACKAGES && ${#all_remove_pkgs[@]} > 0 )); then
           done
         fi
       fi
-      (( ${#removed_pkgs[@]} > 0 )) && ok_msg "Removed Abricos packages & dependencies: ${removed_pkgs[*]}"
+      (( ${#removed_pkgs[@]} > 0 )) && ok_msg "Removed Quicky packages & dependencies: ${removed_pkgs[*]}"
       (( ${#kept_pkgs[@]} > 0 )) && warn "Kept packages still required by other software: ${kept_pkgs[*]}"
     else
       info "Kept packages (--keep-packages)."
     fi
   fi
 elif (( ! KEEP_PACKAGES && ${#all_remove_pkgs[@]} == 0 )); then
-  info "No extra Abricos-installed packages recorded to remove (preinstalled programs untouched)."
+  info "No extra Quicky-installed packages recorded to remove (preinstalled programs untouched)."
 fi
 
 echo
 printf '%s%s%s%s%s\n' "$C_GREEN" "$BOX_TL" "$rule" "$BOX_TR" "$C_RESET"
 if (( sibling_installed )); then
-  box_line "$C_GREEN" "$C_GREEN$C_BOLD" "$SYM_OK  Abricos (Mango Stacking) uninstalled (shared kept)." 64
+  box_line "$C_GREEN" "$C_GREEN$C_BOLD" "$SYM_OK  Quicky (Mango Stacking) uninstalled (shared kept)." 64
 else
-  box_line "$C_GREEN" "$C_GREEN$C_BOLD" "$SYM_OK  Abricos (Mango Stacking) completely uninstalled." 64
+  box_line "$C_GREEN" "$C_GREEN$C_BOLD" "$SYM_OK  Quicky (Mango Stacking) completely uninstalled." 64
 fi
 printf '%s%s%s%s%s\n' "$C_GREEN" "$BOX_BL" "$rule" "$BOX_BR" "$C_RESET"
 echo

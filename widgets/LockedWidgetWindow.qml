@@ -42,7 +42,7 @@ PanelWindow {
     mask: win.interactive ? contentRegion : emptyMask
 
     WlrLayershell.layer: WlrLayer.Bottom
-    WlrLayershell.namespace: "abricos-widget"
+    WlrLayershell.namespace: "quicky-widget"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
     Region { id: emptyMask }
