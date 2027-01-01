@@ -42,10 +42,10 @@ ColumnLayout {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     implicitHeight: Math.round(38 * Theme.fontScale)
-                    topLeftRadius: index === 0 ? outerR : 0
-                    topRightRadius: index === 1 ? outerR : 0
-                    bottomLeftRadius: index === 2 ? outerR : 0
-                    bottomRightRadius: index === 3 ? outerR : 0
+                    topLeftRadius: (!Theme.squareJoinedCorners || index === 0) ? outerR : 0
+                    topRightRadius: (!Theme.squareJoinedCorners || index === 1) ? outerR : 0
+                    bottomLeftRadius: (!Theme.squareJoinedCorners || index === 2) ? outerR : 0
+                    bottomRightRadius: (!Theme.squareJoinedCorners || index === 3) ? outerR : 0
                     color: selected ? (posArea.containsMouse ? Qt.lighter(Theme.badgeFill, 1.1) : Theme.badgeFill)
                          : posArea.containsMouse ? Theme.surfaceHover : Theme.surface
                     border.width: Math.max(1, Theme.thinBorderWidth)

@@ -12,8 +12,8 @@ Rectangle {
     property string groupPos: ""
     property real barRadius: groupPos !== "" ? Theme.menuRadius : Theme.badgeRadius
 
-    readonly property bool _roundTop: root.groupPos !== "middle" && root.groupPos !== "bottom"
-    readonly property bool _roundBottom: root.groupPos !== "top" && root.groupPos !== "middle"
+    readonly property bool _roundTop: !Theme.squareJoinedCorners || (root.groupPos !== "middle" && root.groupPos !== "bottom")
+    readonly property bool _roundBottom: !Theme.squareJoinedCorners || (root.groupPos !== "top" && root.groupPos !== "middle")
 
     Layout.fillWidth: true
     implicitHeight: Math.round(30 * Theme.fontScale)

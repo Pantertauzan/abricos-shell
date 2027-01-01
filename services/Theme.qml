@@ -16,12 +16,16 @@ Singleton {
         return Math.max(0.5, Math.min(2.0, isFinite(s) && s > 0 ? s : 1.0));
     }
 
-    // ── Bar & attached drawer geometry ──────────────────────────
+    // ── Bar & attached/floating drawer geometry ─────────────────
     readonly property bool barAtBottom: String(o.barPosition ?? "top").toLowerCase() === "bottom"
     readonly property string barPosition: barAtBottom ? "bottom" : "top"
+    readonly property bool floatingBar: String(o.barStyle ?? "full").toLowerCase() === "floating"
+    readonly property bool floatingDrawers: floatingBar || String(o.drawerStyle ?? "connected").toLowerCase() === "floating"
+    readonly property bool squareJoinedCorners: o.joinedBoxesSquare !== false
     readonly property int barHeight: Math.round(Math.max(28, Math.min(44, o.barHeight)) * scale)
-    readonly property int edgeMargin: 0
-    readonly property int barOuterHeight: barHeight
+    readonly property int edgeMargin: floatingBar ? Math.round(6 * scale) : 0
+    readonly property int barOuterHeight: barHeight + edgeMargin
+    readonly property int floatingGap: floatingDrawers ? Math.round(8 * scale) : 0
     readonly property int islandSpacing: Math.round(Math.max(0, o.islandSpacing) * scale)
     readonly property int sliderThickness: Math.max(6, Math.min(24, o.sliderThickness))
     readonly property int islandPadding: Math.max(2, Math.round(barHeight * 0.10))
@@ -32,6 +36,7 @@ Singleton {
     readonly property int barItemRadius: Math.max(0, Math.min(Math.round(o.barItemRadius * scale), barItemRadiusMax))
     readonly property int badgeRadius: Math.max(0, Math.min(Math.round(o.badgeRadius * scale), _badgeRadiusMaxPx))
     readonly property int islandRadius: Math.max(0, Math.min(Math.round(o.islandRadius * scale), 30))
+    readonly property int barIslandRadius: Math.min(Math.round(barHeight / 2), Math.max(barItemRadius, islandRadius))
     readonly property int drawerRadius: Math.round(Math.max(8, Math.min(34, o.drawerRadius)) * scale)
     readonly property int earRadius: Math.round(Math.max(0, Math.min(28, o.earRadius)) * scale)
     readonly property real tagRoundness: Math.max(0, Math.min(100, o.tagRoundness)) / 100
@@ -82,7 +87,7 @@ Singleton {
     readonly property int windowPadding: Math.max(6, Math.min(28, o.windowPadding))
     readonly property int menuPadding: Math.round(windowPadding * fontScale)
     readonly property int menuSpacing: Math.round(Math.max(4, windowPadding * (10 / 14)) * fontScale)
-    readonly property int joinedGap: Math.max(2, Math.round(3 * scale))
+    readonly property int joinedGap: squareJoinedCorners ? Math.max(2, Math.round(3 * scale)) : Math.max(6, Math.round(8 * scale))
     readonly property int menuRadius: Math.round(Math.max(0, Math.min(26, o.islandRadius)) * scale)
     readonly property int menuRowHeight: Math.round(34 * fontScale)
     readonly property int menuIconSize: Math.round(18 * fontScale)

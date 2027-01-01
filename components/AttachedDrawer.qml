@@ -26,15 +26,19 @@ PanelWindow {
 
     readonly property string menuId: menuName !== "" ? PopupService.makeId(menuName, screenName) : ""
     readonly property bool isOpen: PopupService.isOpen(menuId)
-    readonly property real barBottom: Theme.barHeight
+    readonly property real barBottom: Theme.barOuterHeight
+    readonly property bool _floating: Theme.floatingDrawers
+    readonly property real _floatGap: popup._floating ? Theme.floatingGap : 0
     readonly property bool _dockCutout: popup.isOpen && !popup.dim && popup.screenName !== ""
                                         && DockService.shownOnScreen(popup.screenName)
-    readonly property real _ear: Theme.earRadius
+    readonly property real _ear: popup._floating ? 0 : Theme.earRadius
     readonly property real _clampedWidth: stage.width > 0
-        ? Math.min(popup.panelWidth, Math.max(220, stage.width - ((popup.edge === "center" || popup.edge === "anchor") ? Math.max(_ear * 2 + 12, 16) : _ear + 8)))
+        ? Math.min(popup.panelWidth, Math.max(220, stage.width - (popup._floating
+            ? (popup._floatGap * 2)
+            : ((popup.edge === "center" || popup.edge === "anchor") ? Math.max(_ear * 2 + 12, 16) : _ear + 8))))
         : popup.panelWidth
     readonly property real _bottomReserve: popup._dockCutout ? DockService.reservedBottom + 8 : Math.round(16 * Theme.scale)
-    readonly property real _availHeight: stage.height > 0 ? Math.max(120, stage.height - popup._bottomReserve) : 800
+    readonly property real _availHeight: stage.height > 0 ? Math.max(120, stage.height - popup._bottomReserve - popup._floatGap) : 800
     readonly property real _targetMaxH: popup.maxHeight > 0 ? Math.min(popup.maxHeight, popup._availHeight) : popup._availHeight
 
     property real _anchorCenterX: 0
@@ -145,15 +149,15 @@ PanelWindow {
 
             property real openProgress: 0
 
-            readonly property real naturalHeight: bodyCol.implicitHeight + popup.bodyPad * 2 + (popup.showTopDivider ? 2 : 0)
+            readonly property real naturalHeight: bodyCol.implicitHeight + popup.bodyPad * 2 + (!popup._floating && popup.showTopDivider ? 2 : 0)
             width: popup._clampedWidth
             height: Math.min(naturalHeight, popup._targetMaxH)
             onWidthChanged: if (popup.edge === "anchor" && (popup.isOpen || popup.visible)) popup._updateAnchor()
             x: {
-                if (popup.edge === "left") return 0;
-                if (popup.edge === "right") return Math.round(stage.width - width);
+                if (popup.edge === "left") return Math.round(popup._floatGap);
+                if (popup.edge === "right") return Math.round(stage.width - width - popup._floatGap);
                 if (popup.edge === "anchor" && popup.anchorItem) {
-                    const margin = Math.max(Theme.earRadius, 8);
+                    const margin = Math.max(popup._ear, popup._floatGap, 8);
                     const maxX = Math.max(margin, stage.width - width - margin);
                     const centerX = popup._hasAnchorPos
                         ? popup._anchorCenterX
@@ -162,7 +166,9 @@ PanelWindow {
                 }
                 return Math.round((stage.width - width) / 2);
             }
-            y: Theme.barAtBottom ? (stage.height - height * openProgress) : (-height * (1 - openProgress))
+            y: Theme.barAtBottom
+                ? (stage.height - (height + popup._floatGap) * openProgress)
+                : (-height + (height + popup._floatGap) * openProgress)
             opacity: 1
             focus: true
 
@@ -195,9 +201,9 @@ PanelWindow {
                 if (popup.handlesTab) { event.accepted = true; popup.tabRequested(true); }
             }
 
-            // Left concave ear (sits cleanly outside bg with zero alpha overlap)
+            // Left concave ear (connected mode only; sits cleanly outside bg with zero alpha overlap)
             ConcaveCorner {
-                visible: popup.edge !== "left" && Theme.earRadius > 0
+                visible: !popup._floating && popup.edge !== "left" && Theme.earRadius > 0
                 corner: Theme.barAtBottom ? "bottom-right" : "top-right"
                 radius: Theme.earRadius
                 fillColor: bg.color
@@ -205,9 +211,9 @@ PanelWindow {
                 y: Theme.barAtBottom ? (bg.height - height) : 0
             }
 
-            // Right concave ear (sits cleanly outside bg with zero alpha overlap)
+            // Right concave ear (connected mode only; sits cleanly outside bg with zero alpha overlap)
             ConcaveCorner {
-                visible: popup.edge !== "right" && Theme.earRadius > 0
+                visible: !popup._floating && popup.edge !== "right" && Theme.earRadius > 0
                 corner: Theme.barAtBottom ? "bottom-left" : "top-left"
                 radius: Theme.earRadius
                 fillColor: bg.color
@@ -219,10 +225,12 @@ PanelWindow {
                 id: bg
                 anchors.fill: parent
                 color: Theme.drawerBg
-                topLeftRadius: Theme.barAtBottom ? (popup.edge === "left" ? 0 : Theme.drawerRadius) : 0
-                topRightRadius: Theme.barAtBottom ? (popup.edge === "right" ? 0 : Theme.drawerRadius) : 0
-                bottomLeftRadius: Theme.barAtBottom ? 0 : (popup.edge === "left" ? 0 : Theme.drawerRadius)
-                bottomRightRadius: Theme.barAtBottom ? 0 : (popup.edge === "right" ? 0 : Theme.drawerRadius)
+                topLeftRadius: popup._floating ? Theme.drawerRadius : (Theme.barAtBottom ? (popup.edge === "left" ? 0 : Theme.drawerRadius) : 0)
+                topRightRadius: popup._floating ? Theme.drawerRadius : (Theme.barAtBottom ? (popup.edge === "right" ? 0 : Theme.drawerRadius) : 0)
+                bottomLeftRadius: popup._floating ? Theme.drawerRadius : (Theme.barAtBottom ? 0 : (popup.edge === "left" ? 0 : Theme.drawerRadius))
+                bottomRightRadius: popup._floating ? Theme.drawerRadius : (Theme.barAtBottom ? 0 : (popup.edge === "right" ? 0 : Theme.drawerRadius))
+                border.width: popup._floating ? Math.max(1, Theme.thinBorderWidth) : 0
+                border.color: Theme.menuBorder
                 clip: true
 
                 Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durNormal } }
@@ -232,7 +240,7 @@ PanelWindow {
 
                 Rectangle {
                     id: topHairline
-                    visible: popup.showTopDivider
+                    visible: !popup._floating && popup.showTopDivider
                     anchors.top: Theme.barAtBottom ? undefined : parent.top
                     anchors.bottom: Theme.barAtBottom ? parent.bottom : undefined
                     anchors.left: parent.left
@@ -249,7 +257,7 @@ PanelWindow {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.top: parent.top
-                    anchors.topMargin: popup.bodyPad + (!Theme.barAtBottom && popup.showTopDivider ? 1 : 0)
+                    anchors.topMargin: popup.bodyPad + (!Theme.barAtBottom && !popup._floating && popup.showTopDivider ? 1 : 0)
                     anchors.leftMargin: popup.bodyPad
                     anchors.rightMargin: popup.bodyPad
                     spacing: Theme.menuSpacing

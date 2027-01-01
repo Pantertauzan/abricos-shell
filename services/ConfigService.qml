@@ -86,6 +86,9 @@ Singleton {
             property int schemaVersion: 0
             property real uiScale: Defaults.values.uiScale
             property string barPosition: Defaults.values.barPosition
+            property string barStyle: Defaults.values.barStyle
+            property string drawerStyle: Defaults.values.drawerStyle
+            property bool joinedBoxesSquare: Defaults.values.joinedBoxesSquare
             property int barHeight: Defaults.values.barHeight
             property int barMargin: Defaults.values.barMargin
             property int islandSpacing: Defaults.values.islandSpacing

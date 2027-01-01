@@ -30,6 +30,57 @@ ColumnLayout {
             }
         }
 
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theme.menuSpacing
+
+            StyledText {
+                text: "Bar Style"
+                font.pixelSize: Theme.menuFontSizeSmall
+                dim: true
+            }
+
+            TabStrip {
+                Layout.fillWidth: true
+                model: ["Full", "Islands"]
+                currentIndex: Theme.floatingBar ? 1 : 0
+                onSelected: idx => {
+                    if (idx === 1) {
+                        ConfigService.set("barStyle", "floating");
+                        ConfigService.set("drawerStyle", "floating");
+                    } else {
+                        ConfigService.set("barStyle", "full");
+                    }
+                }
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theme.menuSpacing
+
+            StyledText {
+                text: "Drawer Style"
+                font.pixelSize: Theme.menuFontSizeSmall
+                dim: true
+            }
+
+            TabStrip {
+                Layout.fillWidth: true
+                model: ["Connected", "Floating"]
+                currentIndex: Theme.floatingDrawers ? 1 : 0
+                onSelected: idx => {
+                    if (idx === 0) {
+                        if (Theme.floatingBar)
+                            ConfigService.set("barStyle", "full");
+                        ConfigService.set("drawerStyle", "connected");
+                    } else {
+                        ConfigService.set("drawerStyle", "floating");
+                    }
+                }
+            }
+        }
+
         SliderRow {
             label: "UI Scale"
             from: 0.7; to: 1.5; stepSize: 0.05
@@ -84,6 +135,7 @@ ColumnLayout {
         }
 
         SliderRow {
+            visible: !Theme.floatingDrawers
             label: "Ear Fillet"
             from: 0; to: 28; stepSize: 1
             formatter: v => Math.round(v) + " px"

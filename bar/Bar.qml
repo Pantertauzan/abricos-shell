@@ -28,16 +28,42 @@ PanelWindow {
     screen: modelData
     color: "transparent"
     anchors { top: !Theme.barAtBottom; bottom: Theme.barAtBottom; left: true; right: true }
-    implicitHeight: Theme.barHeight
-    exclusiveZone: Theme.barHeight
+    implicitHeight: Theme.barOuterHeight
+    exclusiveZone: Theme.barOuterHeight
 
     WlrLayershell.namespace: "abricos-bar"
     WlrLayershell.layer: WlrLayer.Top
 
+    component BarIsland: Rectangle {
+        property real padX: Math.round(4 * Theme.scale)
+        default property alias content: innerRow.data
+
+        implicitWidth: innerRow.implicitWidth + (Theme.floatingBar ? padX * 2 : 0)
+        implicitHeight: Theme.floatingBar ? Theme.barHeight : Theme.badgeHeight
+        radius: Theme.floatingBar ? Theme.barIslandRadius : 0
+        color: Theme.floatingBar ? Theme.barBg : "transparent"
+        border.width: Theme.floatingBar ? Math.max(1, Theme.thinBorderWidth) : 0
+        border.color: Theme.islandBorder
+        Layout.alignment: Qt.AlignVCenter
+
+        Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durNormal } }
+
+        Row {
+            id: innerRow
+            anchors.centerIn: parent
+        }
+    }
+
     Rectangle {
         id: barBg
-        anchors.fill: parent
-        color: Theme.barBg
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: Theme.barAtBottom ? undefined : parent.top
+        anchors.bottom: Theme.barAtBottom ? parent.bottom : undefined
+        anchors.topMargin: Theme.barAtBottom ? 0 : Theme.edgeMargin
+        anchors.bottomMargin: Theme.barAtBottom ? Theme.edgeMargin : 0
+        height: Theme.barHeight
+        color: Theme.floatingBar ? "transparent" : Theme.barBg
 
         Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durNormal } }
 
@@ -53,50 +79,96 @@ PanelWindow {
         RowLayout {
             id: leftRow
             anchors.left: parent.left
-            anchors.leftMargin: Math.round(10 * Theme.scale)
+            anchors.leftMargin: Theme.floatingBar ? Math.round(8 * Theme.scale) : Math.round(10 * Theme.scale)
             anchors.verticalCenter: parent.verticalCenter
             spacing: Math.round(8 * Theme.scale)
 
-            ArchButton { screenName: bar.screenName }
-            WorkspaceDots { screenName: bar.screenName }
-            TrayStrip { screenName: bar.screenName; barWindow: bar }
+            BarIsland {
+                id: archIsland
+                padX: Math.round(3 * Theme.scale)
+                ArchButton { screenName: bar.screenName }
+            }
+            BarIsland {
+                id: wsIsland
+                padX: Math.round(6 * Theme.scale)
+                WorkspaceDots { screenName: bar.screenName }
+            }
+            BarIsland {
+                id: trayIsland
+                padX: Math.round(6 * Theme.scale)
+                visible: TrayService.hasItems
+                TrayStrip { screenName: bar.screenName; barWindow: bar }
+            }
         }
 
-        // Active window title stays permanently on the left next to leftRow, clamped against taskbar/rightRow.
-        WindowTrigger {
-            id: windowTrigger
-            anchors.left: leftRow.right
-            anchors.leftMargin: Math.round(8 * Theme.scale)
+        // Active window title: centered when App Dock is in its own island (or off), left next to leftRow when Dock is in bar.
+        BarIsland {
+            id: windowIsland
+            readonly property bool centered: !DockService.inBar
+            padX: Math.round(6 * Theme.scale)
             anchors.verticalCenter: parent.verticalCenter
-            screenName: bar.screenName
-            maxWidthOverride: {
-                const startX = leftRow.x + leftRow.width + Math.round(8 * Theme.scale);
-                const rightLimit = (DockService.inBar && taskbar.width > 0)
-                    ? taskbar.x - Math.round(12 * Theme.scale)
-                    : rightRow.x - Math.round(12 * Theme.scale);
-                return Math.max(0, Math.round(rightLimit - startX));
+            x: {
+                if (centered)
+                    return Math.round((barBg.width - width) / 2);
+                const gap = Math.round(8 * Theme.scale);
+                const trayPart = trayIsland.visible ? (gap + trayIsland.implicitWidth) : 0;
+                return Math.round(leftRow.x + archIsland.implicitWidth + gap + wsIsland.implicitWidth + trayPart + gap);
             }
-            visible: maxWidthOverride >= Math.round(52 * Theme.scale)
+            visible: windowTrigger.maxWidthOverride >= Math.round(52 * Theme.scale)
+
+            WindowTrigger {
+                id: windowTrigger
+                screenName: bar.screenName
+                maxWidthOverride: {
+                    const gap = Math.round(8 * Theme.scale);
+                    const islandPad = Theme.floatingBar ? windowIsland.padX * 2 : 0;
+                    const trayPart = trayIsland.visible ? (gap + trayIsland.implicitWidth) : 0;
+                    const baseLeftEnd = leftRow.x + archIsland.implicitWidth + gap + wsIsland.implicitWidth + trayPart;
+                    if (!DockService.inBar) {
+                        const leftBound = baseLeftEnd + Math.round(12 * Theme.scale);
+                        const rightBound = rightRow.x - Math.round(12 * Theme.scale);
+                        const centerX = barBg.width / 2;
+                        const halfRoom = Math.max(0, Math.min(centerX - leftBound, rightBound - centerX));
+                        return Math.max(0, Math.round(halfRoom * 2 - islandPad));
+                    }
+                    const startX = baseLeftEnd + gap;
+                    const rightLimit = (taskbarIsland.visible && taskbarIsland.width > 0)
+                        ? taskbarIsland.x - Math.round(12 * Theme.scale)
+                        : rightRow.x - Math.round(12 * Theme.scale);
+                    return Math.max(0, Math.round(rightLimit - startX - islandPad));
+                }
+            }
         }
 
         // Center: Frameless app taskbar (pinned + running apps) when Dock mode is "bar"
-        TaskbarStrip {
-            id: taskbar
-            visible: DockService.inBar
+        BarIsland {
+            id: taskbarIsland
+            padX: Math.round(8 * Theme.scale)
+            visible: DockService.inBar && DockService.taskbarItems.length > 0
             anchors.centerIn: parent
-            screenName: bar.screenName
+
+            TaskbarStrip {
+                id: taskbar
+                screenName: bar.screenName
+            }
         }
 
         // Right: Clock/Date + Windows-style Quick Settings icon cluster
         RowLayout {
             id: rightRow
             anchors.right: parent.right
-            anchors.rightMargin: Math.round(10 * Theme.scale)
+            anchors.rightMargin: Theme.floatingBar ? Math.round(8 * Theme.scale) : Math.round(10 * Theme.scale)
             anchors.verticalCenter: parent.verticalCenter
             spacing: Math.round(8 * Theme.scale)
 
-            ClockCluster { screenName: bar.screenName }
-            QuickSettingsTrigger { screenName: bar.screenName }
+            BarIsland {
+                padX: Math.round(4 * Theme.scale)
+                ClockCluster { screenName: bar.screenName }
+            }
+            BarIsland {
+                padX: Math.round(4 * Theme.scale)
+                QuickSettingsTrigger { screenName: bar.screenName }
+            }
         }
     }
 

@@ -15,7 +15,9 @@ PanelWindow {
     readonly property bool atBottom: win.position.startsWith("bottom")
     readonly property bool atRight: win.position.endsWith("right")
     readonly property bool attachedToBar: win.atBottom === Theme.barAtBottom
-    readonly property real earR: Theme.earRadius
+    readonly property bool floating: Theme.floatingDrawers
+    readonly property real floatGap: win.floating ? Theme.floatingGap : 0
+    readonly property real earR: win.floating ? 0 : Theme.earRadius
     readonly property real bodyPad: Math.round(Theme.menuPadding * 0.85)
     readonly property real drawerWidth: Theme.notifWidth
     readonly property var targetScreen: {
@@ -25,7 +27,7 @@ PanelWindow {
     readonly property var cards: win.atBottom ? NotificationService.popups.slice().reverse()
                                               : NotificationService.popups
     readonly property int maxHeight: targetScreen
-        ? Math.max(120, targetScreen.height - Theme.barOuterHeight - Math.round(16 * Theme.scale))
+        ? Math.max(120, targetScreen.height - Theme.barOuterHeight - Math.round(16 * Theme.scale) - win.floatGap * 2)
         : 900
     readonly property var _byId: ({})
     property int _rev: 0
@@ -105,10 +107,10 @@ PanelWindow {
     anchors.bottom: win.atBottom
     anchors.left: !win.atRight
     anchors.right: win.atRight
-    margins.top: win.atBottom ? 0 : (Theme.barAtBottom ? 0 : Theme.barHeight)
-    margins.bottom: win.atBottom ? (Theme.barAtBottom ? Theme.barHeight : 0) : 0
-    margins.left: 0
-    margins.right: 0
+    margins.top: win.atBottom ? 0 : (Theme.barAtBottom ? win.floatGap : (Theme.barOuterHeight + win.floatGap))
+    margins.bottom: win.atBottom ? (Theme.barAtBottom ? (Theme.barOuterHeight + win.floatGap) : win.floatGap) : 0
+    margins.left: win.atRight ? 0 : win.floatGap
+    margins.right: win.atRight ? win.floatGap : 0
     implicitWidth: Math.round(win.drawerWidth + win.earR)
     // Keep the Wayland surface height fixed so adding/removing messages never reallocates the buffer or flickers ConcaveCorner.
     implicitHeight: Math.max(1, Math.round(win.maxHeight))
@@ -149,7 +151,7 @@ PanelWindow {
             property real openProgress: 0
             property real targetHeight: Math.min(
                 win.maxHeight,
-                Math.max(1, stack.implicitHeight + win.bodyPad * 2 + (win.attachedToBar ? 1 : 0))
+                Math.max(1, stack.implicitHeight + win.bodyPad * 2 + (!win.floating && win.attachedToBar ? 1 : 0))
             )
 
             width: win.drawerWidth
@@ -163,9 +165,9 @@ PanelWindow {
                 NumberAnimation { duration: Theme.durFast; easing.type: Theme.easing }
             }
 
-            // Concave fillet ear fusing the notification drawer seamlessly into the bar or screen edge.
+            // Concave fillet ear fusing the notification drawer seamlessly into the bar or screen edge (connected mode only).
             ConcaveCorner {
-                visible: win.earR > 0
+                visible: !win.floating && win.earR > 0
                 corner: win.atRight
                     ? (win.atBottom ? "bottom-right" : "top-right")
                     : (win.atBottom ? "bottom-left" : "top-left")
@@ -179,16 +181,18 @@ PanelWindow {
                 id: bg
                 anchors.fill: parent
                 color: Theme.drawerBg
-                topLeftRadius: (win.atBottom && win.atRight) ? Theme.drawerRadius : 0
-                topRightRadius: (win.atBottom && !win.atRight) ? Theme.drawerRadius : 0
-                bottomLeftRadius: (!win.atBottom && win.atRight) ? Theme.drawerRadius : 0
-                bottomRightRadius: (!win.atBottom && !win.atRight) ? Theme.drawerRadius : 0
+                topLeftRadius: win.floating ? Theme.drawerRadius : ((win.atBottom && win.atRight) ? Theme.drawerRadius : 0)
+                topRightRadius: win.floating ? Theme.drawerRadius : ((win.atBottom && !win.atRight) ? Theme.drawerRadius : 0)
+                bottomLeftRadius: win.floating ? Theme.drawerRadius : ((!win.atBottom && win.atRight) ? Theme.drawerRadius : 0)
+                bottomRightRadius: win.floating ? Theme.drawerRadius : ((!win.atBottom && !win.atRight) ? Theme.drawerRadius : 0)
+                border.width: win.floating ? Math.max(1, Theme.thinBorderWidth) : 0
+                border.color: Theme.menuBorder
                 clip: true
 
                 Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durNormal } }
 
                 Rectangle {
-                    visible: win.attachedToBar
+                    visible: !win.floating && win.attachedToBar
                     anchors.top: win.atBottom ? undefined : parent.top
                     anchors.bottom: win.atBottom ? parent.bottom : undefined
                     anchors.left: parent.left
@@ -208,8 +212,8 @@ PanelWindow {
                     anchors.bottom: win.atBottom ? parent.bottom : undefined
                     anchors.leftMargin: win.bodyPad
                     anchors.rightMargin: win.bodyPad
-                    anchors.topMargin: win.atBottom ? 0 : (win.bodyPad + (win.attachedToBar ? 1 : 0))
-                    anchors.bottomMargin: win.atBottom ? (win.bodyPad + (win.attachedToBar ? 1 : 0)) : 0
+                    anchors.topMargin: win.atBottom ? 0 : (win.bodyPad + (!win.floating && win.attachedToBar ? 1 : 0))
+                    anchors.bottomMargin: win.atBottom ? (win.bodyPad + (!win.floating && win.attachedToBar ? 1 : 0)) : 0
                     spacing: Theme.joinedGap
 
                     Repeater {

@@ -22,7 +22,7 @@ AttachedDrawer {
     property int _slideDir: 0
 
     readonly property real maxBodyHeight: Math.max(Math.round(220 * Theme.fontScale),
-        (root.barWindow?.screen?.height ?? 1080) - Theme.barHeight - DockService.reservedBottom - Math.round(110 * Theme.fontScale))
+        (root.barWindow?.screen?.height ?? 1080) - Theme.barOuterHeight - DockService.reservedBottom - Math.round(110 * Theme.fontScale))
 
     edge: "left"
     panelWidth: Math.round(415 * Theme.fontScale)

@@ -21,10 +21,11 @@ Rectangle {
     property bool showBorder: true
     default property alias content: body.data
 
-    readonly property bool _tl: (root.groupPos === "middle" || root.groupPos === "bottom") ? false : root.roundTopLeft
-    readonly property bool _tr: (root.groupPos === "middle" || root.groupPos === "bottom") ? false : root.roundTopRight
-    readonly property bool _bl: (root.groupPos === "top" || root.groupPos === "middle") ? false : root.roundBottomLeft
-    readonly property bool _br: (root.groupPos === "top" || root.groupPos === "middle") ? false : root.roundBottomRight
+    readonly property bool _sq: Theme.squareJoinedCorners
+    readonly property bool _tl: (root._sq && (root.groupPos === "middle" || root.groupPos === "bottom")) ? false : root.roundTopLeft
+    readonly property bool _tr: (root._sq && (root.groupPos === "middle" || root.groupPos === "bottom")) ? false : root.roundTopRight
+    readonly property bool _bl: (root._sq && (root.groupPos === "top" || root.groupPos === "middle")) ? false : root.roundBottomLeft
+    readonly property bool _br: (root._sq && (root.groupPos === "top" || root.groupPos === "middle")) ? false : root.roundBottomRight
 
     Layout.fillWidth: true
     implicitHeight: body.implicitHeight + root.pad * 2

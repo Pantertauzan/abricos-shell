@@ -26,10 +26,10 @@ Rectangle {
     Layout.fillWidth: true
     Layout.preferredWidth: 1
     implicitHeight: Math.round(56 * Theme.fontScale)
-    topLeftRadius: root.roundTopLeft ? root._tileRadius : 0
-    topRightRadius: root.roundTopRight ? root._tileRadius : 0
-    bottomLeftRadius: root.roundBottomLeft ? root._tileRadius : 0
-    bottomRightRadius: root.roundBottomRight ? root._tileRadius : 0
+    topLeftRadius: (!Theme.squareJoinedCorners || root.roundTopLeft) ? root._tileRadius : 0
+    topRightRadius: (!Theme.squareJoinedCorners || root.roundTopRight) ? root._tileRadius : 0
+    bottomLeftRadius: (!Theme.squareJoinedCorners || root.roundBottomLeft) ? root._tileRadius : 0
+    bottomRightRadius: (!Theme.squareJoinedCorners || root.roundBottomRight) ? root._tileRadius : 0
     color: root.active ? Theme.badgeFill : Theme.cardBg
     border.width: 1
     border.color: root.active ? Qt.lighter(Theme.badgeFill, 1.12) : Theme.cardBorder

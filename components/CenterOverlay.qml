@@ -22,7 +22,7 @@ PanelWindow {
 
     readonly property string menuId: menuName !== "" ? PopupService.makeId(menuName, screenName) : ""
     readonly property bool isOpen: PopupService.isOpen(menuId)
-    readonly property real barBottom: Theme.barHeight
+    readonly property real barBottom: Theme.barOuterHeight
 
     function toggle() { if (menuId !== "") PopupService.toggle(menuId); }
     function open() { if (menuId !== "") PopupService.open(menuId); }

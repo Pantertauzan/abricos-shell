@@ -8,6 +8,9 @@ var values = {
     // ── Dimensions & drawer geometry ───────────────────────────
     uiScale: 1.0,
     barPosition: "top",
+    barStyle: "full",
+    drawerStyle: "connected",
+    joinedBoxesSquare: true,
     barHeight: 34,
     barMargin: 0,
     islandSpacing: 6,
