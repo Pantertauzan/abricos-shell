@@ -43,6 +43,29 @@ ColumnLayout {
     }
 
     MenuCard {
+        groupPos: "middle"
+        SectionHeader { text: "Boxes" }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theme.menuSpacing
+
+            StyledText {
+                text: "Meeting Corners"
+                font.pixelSize: Theme.menuFontSizeSmall
+                dim: true
+            }
+
+            TabStrip {
+                Layout.fillWidth: true
+                model: ["Square", "Round"]
+                currentIndex: Theme.squareJoinedCorners ? 0 : 1
+                onSelected: idx => ConfigService.set("joinedBoxesSquare", idx === 0)
+            }
+        }
+    }
+
+    MenuCard {
         groupPos: "bottom"
         SectionHeader { text: "Clock & Language" }
 

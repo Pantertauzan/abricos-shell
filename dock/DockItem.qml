@@ -103,6 +103,9 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: mouse => DockService.activateOrLaunch(root.entry, (mouse.modifiers & Qt.ControlModifier) !== 0)
+        onClicked: mouse => {
+            const forceNew = (mouse.modifiers & Qt.ControlModifier) !== 0;
+            DockService.activateOrLaunch(root.entry, forceNew, !forceNew);
+        }
     }
 }

@@ -27,8 +27,8 @@ PanelWindow {
     screen: win.targetScreen
     anchors.top: Theme.barAtBottom
     anchors.bottom: !Theme.barAtBottom
-    margins.top: 0
-    margins.bottom: 0
+    margins.top: Theme.barAtBottom ? Theme.floatingGap : 0
+    margins.bottom: !Theme.barAtBottom ? Theme.floatingGap : 0
     implicitWidth: {
         const raw = Math.max(80, win.pillW + win.sidePad * 2);
         return targetScreen ? Math.min(targetScreen.width, raw) : raw;
@@ -88,6 +88,7 @@ PanelWindow {
 
         // Left concave ear (sits cleanly outside pill with zero alpha overlap)
         ConcaveCorner {
+            visible: !Theme.floatingDrawers && win.earR > 0
             corner: Theme.barAtBottom ? "top-right" : "bottom-right"
             radius: win.earR
             fillColor: pill.color
@@ -97,6 +98,7 @@ PanelWindow {
 
         // Right concave ear (sits cleanly outside pill with zero alpha overlap)
         ConcaveCorner {
+            visible: !Theme.floatingDrawers && win.earR > 0
             corner: Theme.barAtBottom ? "top-left" : "bottom-left"
             radius: win.earR
             fillColor: pill.color
@@ -107,11 +109,13 @@ PanelWindow {
         Rectangle {
             id: pill
             anchors.fill: parent
-            topLeftRadius: Theme.barAtBottom ? 0 : win.dockRadius
-            topRightRadius: Theme.barAtBottom ? 0 : win.dockRadius
-            bottomLeftRadius: Theme.barAtBottom ? win.dockRadius : 0
-            bottomRightRadius: Theme.barAtBottom ? win.dockRadius : 0
+            topLeftRadius: (Theme.floatingDrawers || !Theme.barAtBottom) ? win.dockRadius : 0
+            topRightRadius: (Theme.floatingDrawers || !Theme.barAtBottom) ? win.dockRadius : 0
+            bottomLeftRadius: (Theme.floatingDrawers || Theme.barAtBottom) ? win.dockRadius : 0
+            bottomRightRadius: (Theme.floatingDrawers || Theme.barAtBottom) ? win.dockRadius : 0
             color: Theme.drawerBg
+            border.width: Theme.floatingDrawers ? Math.max(1, Theme.thinBorderWidth) : 0
+            border.color: Theme.menuBorder
 
             Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durNormal } }
 

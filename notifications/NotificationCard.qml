@@ -30,10 +30,10 @@ Rectangle {
     }
     readonly property var buttons: Array.from(card.notification?.actions ?? [])
                                        .filter(a => a.identifier !== "default" && a.text !== "")
-    readonly property bool _tl: card.groupPos !== "middle" && card.groupPos !== "bottom"
-    readonly property bool _tr: card.groupPos !== "middle" && card.groupPos !== "bottom"
-    readonly property bool _bl: card.groupPos !== "top" && card.groupPos !== "middle"
-    readonly property bool _br: card.groupPos !== "top" && card.groupPos !== "middle"
+    readonly property bool _tl: !Theme.squareJoinedCorners || (card.groupPos !== "middle" && card.groupPos !== "bottom")
+    readonly property bool _tr: !Theme.squareJoinedCorners || (card.groupPos !== "middle" && card.groupPos !== "bottom")
+    readonly property bool _bl: !Theme.squareJoinedCorners || (card.groupPos !== "top" && card.groupPos !== "middle")
+    readonly property bool _br: !Theme.squareJoinedCorners || (card.groupPos !== "top" && card.groupPos !== "middle")
     property real remaining: 1
     property bool _exiting: false
     property bool _closingByUser: false

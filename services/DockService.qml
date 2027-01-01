@@ -405,6 +405,7 @@ Singleton {
             const curIdx = matches.findIndex(t => t && (t.activated || t === active));
             if (matches.length === 1 && curIdx === 0 && !matches[0].minimized && allowToggleMinimize) {
                 matches[0].minimized = true;
+                PopupService.close();
                 return;
             }
             const target = (curIdx >= 0 && matches.length > 1)
@@ -436,7 +437,7 @@ Singleton {
         const idx = Math.floor(Number(slot)) - 1;
         if (!isFinite(idx) || idx < 0 || idx >= root.entries.length)
             return false;
-        root.activateOrLaunch(root.entries[idx], false, false);
+        root.activateOrLaunch(root.entries[idx], false, true);
         return true;
     }
 

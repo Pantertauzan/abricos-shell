@@ -28,8 +28,8 @@ PanelWindow {
     screen: modelData
     color: "transparent"
     anchors { top: !Theme.barAtBottom; bottom: Theme.barAtBottom; left: true; right: true }
-    implicitHeight: Theme.barHeight
-    exclusiveZone: Theme.barHeight
+    implicitHeight: Theme.barOuterHeight
+    exclusiveZone: Theme.barOuterHeight
 
     WlrLayershell.namespace: "abricos-bar"
     WlrLayershell.layer: WlrLayer.Top
@@ -42,10 +42,36 @@ PanelWindow {
         Layout.alignment: Qt.AlignVCenter
     }
 
+    component BarIsland: Rectangle {
+        property real padX: Math.round(4 * Theme.scale)
+        default property alias content: innerRow.data
+
+        implicitWidth: innerRow.implicitWidth + (Theme.floatingBar ? padX * 2 : 0)
+        implicitHeight: Theme.floatingBar ? Theme.barHeight : Theme.badgeHeight
+        radius: Theme.floatingBar ? Theme.barIslandRadius : 0
+        color: Theme.floatingBar ? Theme.barBg : "transparent"
+        border.width: Theme.floatingBar ? Math.max(1, Theme.thinBorderWidth) : 0
+        border.color: Theme.islandBorder
+        Layout.alignment: Qt.AlignVCenter
+
+        Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durNormal } }
+
+        Row {
+            id: innerRow
+            anchors.centerIn: parent
+        }
+    }
+
     Rectangle {
         id: barBg
-        anchors.fill: parent
-        color: Theme.barBg
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: Theme.barAtBottom ? undefined : parent.top
+        anchors.bottom: Theme.barAtBottom ? parent.bottom : undefined
+        anchors.topMargin: Theme.barAtBottom ? 0 : Theme.edgeMargin
+        anchors.bottomMargin: Theme.barAtBottom ? Theme.edgeMargin : 0
+        height: Theme.barHeight
+        color: Theme.floatingBar ? "transparent" : Theme.barBg
 
         Behavior on color { enabled: Theme.animEnabled; ColorAnimation { duration: Theme.durNormal } }
 
@@ -57,73 +83,123 @@ PanelWindow {
             onPressed: PopupService.close()
         }
 
-        // Left: Arch button | (Workspaces when tiled) | (System Tray) | (WindowTrigger)
+        // Left: Arch button | (Workspaces when tiled) | (System Tray) | (Divider before WindowTrigger when Dock is in bar)
         RowLayout {
             id: leftRow
             anchors.left: parent.left
-            anchors.leftMargin: Math.round(10 * Theme.scale)
+            anchors.leftMargin: Theme.floatingBar ? Math.round(8 * Theme.scale) : Math.round(10 * Theme.scale)
             anchors.verticalCenter: parent.verticalCenter
             spacing: Math.round(8 * Theme.scale)
 
-            ArchButton { id: archBtn; screenName: bar.screenName }
-            BarDivider { id: wsDivider; visible: workspaceDots.visible }
-            WorkspaceDots {
-                id: workspaceDots
-                screenName: bar.screenName
+            BarIsland {
+                id: archIsland
+                padX: Math.round(3 * Theme.scale)
+                ArchButton { id: archBtn; screenName: bar.screenName }
+            }
+            BarDivider { id: wsDivider; visible: !Theme.floatingBar && wsIsland.visible }
+            BarIsland {
+                id: wsIsland
+                padX: Math.round(6 * Theme.scale)
                 visible: {
                     void MangoService.layoutRev;
                     return !MangoService.isStackingForMonitor(bar.screenName);
                 }
+                WorkspaceDots {
+                    id: workspaceDots
+                    screenName: bar.screenName
+                }
             }
-            BarDivider { id: trayDivider; visible: trayStrip.visible }
-            TrayStrip { id: trayStrip; screenName: bar.screenName; barWindow: bar }
-            BarDivider { id: windowDivider; visible: windowTrigger.visible }
+            BarDivider { id: trayDivider; visible: !Theme.floatingBar && trayIsland.visible }
+            BarIsland {
+                id: trayIsland
+                padX: Math.round(6 * Theme.scale)
+                visible: TrayService.hasItems
+                TrayStrip { id: trayStrip; screenName: bar.screenName; barWindow: bar }
+            }
+            BarDivider { id: windowDivider; visible: !Theme.floatingBar && DockService.inBar && windowIsland.visible }
         }
 
-        // Active window title stays permanently on the left next to leftRow, clamped against taskbar/rightRow.
-        WindowTrigger {
-            id: windowTrigger
-            anchors.left: leftRow.right
-            anchors.leftMargin: Math.round(8 * Theme.scale)
+        // Active window title: centered when App Dock is in its own island (or off), left next to leftRow when Dock is in bar.
+        BarIsland {
+            id: windowIsland
+            readonly property bool centered: !DockService.inBar
+            padX: Math.round(6 * Theme.scale)
             anchors.verticalCenter: parent.verticalCenter
-            screenName: bar.screenName
-            maxWidthOverride: {
+            x: {
                 const gap = Math.round(8 * Theme.scale);
-                const wsPart = workspaceDots.visible
-                    ? (gap + wsDivider.implicitWidth + gap + workspaceDots.implicitWidth)
+                if (centered)
+                    return Math.round((barBg.width - width) / 2);
+                const wsPart = wsIsland.visible
+                    ? (gap + (Theme.floatingBar ? 0 : wsDivider.implicitWidth + gap) + wsIsland.implicitWidth)
                     : 0;
-                const trayPart = trayStrip.visible
-                    ? (gap + trayDivider.implicitWidth + gap + trayStrip.implicitWidth)
+                const trayPart = trayIsland.visible
+                    ? (gap + (Theme.floatingBar ? 0 : trayDivider.implicitWidth + gap) + trayIsland.implicitWidth)
                     : 0;
-                const leftEnd = leftRow.x + archBtn.implicitWidth + wsPart + trayPart + gap + windowDivider.implicitWidth;
-                const startX = leftEnd + gap;
-                const rightLimit = (DockService.inBar && taskbar.width > 0)
-                    ? taskbar.x - Math.round(12 * Theme.scale)
-                    : rightRow.x - Math.round(12 * Theme.scale);
-                return Math.max(0, Math.round(rightLimit - startX));
+                const winDivPart = Theme.floatingBar ? 0 : (gap + windowDivider.implicitWidth);
+                return Math.round(leftRow.x + archIsland.implicitWidth + wsPart + trayPart + winDivPart + gap);
             }
-            visible: maxWidthOverride >= Math.round(52 * Theme.scale)
+            visible: windowTrigger.maxWidthOverride >= Math.round(52 * Theme.scale)
+
+            WindowTrigger {
+                id: windowTrigger
+                screenName: bar.screenName
+                maxWidthOverride: {
+                    const gap = Math.round(8 * Theme.scale);
+                    const islandPad = Theme.floatingBar ? windowIsland.padX * 2 : 0;
+                    const wsPart = wsIsland.visible
+                        ? (gap + (Theme.floatingBar ? 0 : wsDivider.implicitWidth + gap) + wsIsland.implicitWidth)
+                        : 0;
+                    const trayPart = trayIsland.visible
+                        ? (gap + (Theme.floatingBar ? 0 : trayDivider.implicitWidth + gap) + trayIsland.implicitWidth)
+                        : 0;
+                    const baseLeftEnd = leftRow.x + archIsland.implicitWidth + wsPart + trayPart;
+                    if (!DockService.inBar) {
+                        const leftBound = baseLeftEnd + Math.round(12 * Theme.scale);
+                        const rightBound = rightRow.x - Math.round(12 * Theme.scale);
+                        const centerX = barBg.width / 2;
+                        const halfRoom = Math.max(0, Math.min(centerX - leftBound, rightBound - centerX));
+                        return Math.max(0, Math.round(halfRoom * 2 - islandPad));
+                    }
+                    const winDivPart = Theme.floatingBar ? 0 : (gap + windowDivider.implicitWidth);
+                    const startX = baseLeftEnd + winDivPart + gap;
+                    const rightLimit = (taskbarIsland.visible && taskbarIsland.width > 0)
+                        ? taskbarIsland.x - Math.round(12 * Theme.scale)
+                        : rightRow.x - Math.round(12 * Theme.scale);
+                    return Math.max(0, Math.round(rightLimit - startX - islandPad));
+                }
+            }
         }
 
         // Center: Frameless app taskbar (pinned + running apps) when Dock mode is "bar"
-        TaskbarStrip {
-            id: taskbar
-            visible: DockService.inBar
+        BarIsland {
+            id: taskbarIsland
+            padX: Math.round(8 * Theme.scale)
+            visible: DockService.inBar && DockService.taskbarItems.length > 0
             anchors.centerIn: parent
-            screenName: bar.screenName
+
+            TaskbarStrip {
+                id: taskbar
+                screenName: bar.screenName
+            }
         }
 
         // Right: Clock/Date | Windows-style Quick Settings icon cluster
         RowLayout {
             id: rightRow
             anchors.right: parent.right
-            anchors.rightMargin: Math.round(10 * Theme.scale)
+            anchors.rightMargin: Theme.floatingBar ? Math.round(8 * Theme.scale) : Math.round(10 * Theme.scale)
             anchors.verticalCenter: parent.verticalCenter
             spacing: Math.round(8 * Theme.scale)
 
-            ClockCluster { screenName: bar.screenName }
-            BarDivider {}
-            QuickSettingsTrigger { screenName: bar.screenName }
+            BarIsland {
+                padX: Math.round(4 * Theme.scale)
+                ClockCluster { screenName: bar.screenName }
+            }
+            BarDivider { visible: !Theme.floatingBar }
+            BarIsland {
+                padX: Math.round(4 * Theme.scale)
+                QuickSettingsTrigger { screenName: bar.screenName }
+            }
         }
     }
 

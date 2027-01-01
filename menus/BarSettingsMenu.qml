@@ -17,7 +17,7 @@ PanelWindow {
 
     readonly property string menuId: menuName !== "" ? PopupService.makeId(menuName, screenName) : ""
     readonly property bool isOpen: PopupService.isOpen(menuId)
-    readonly property real barBottom: Theme.barHeight
+    readonly property real barBottom: Theme.barOuterHeight
 
     readonly property var tabOrder: ["general", "theme", "layout", "notifications", "system"]
     readonly property var navItems: [
@@ -224,7 +224,7 @@ PanelWindow {
         Rectangle {
             id: frame
             anchors.fill: parent
-            radius: Theme.menuRadius
+            radius: Theme.drawerRadius
             color: Theme.drawerBg
             border.width: Math.max(1, Theme.thinBorderWidth)
             border.color: Theme.menuBorder
