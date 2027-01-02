@@ -12,30 +12,87 @@ ColumnLayout {
         ? BluetoothService.devices.slice(0, 8) : []
     spacing: Theme.menuSpacing
 
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: Math.round(6 * Theme.fontScale)
+    MenuBanner {
+        icon: BluetoothService.enabled ? "bluetooth" : "bluetooth-off"
+        title: "Bluetooth"
+        subtitle: BluetoothService.blocked ? "Blocked"
+                : !BluetoothService.available ? "Unavailable"
+                : !BluetoothService.enabled ? "Off"
+                : BluetoothService.connected ? BluetoothService.connectedName : BluetoothService.backendLabel
+        trailing: [
+            Rectangle {
+                visible: BluetoothService.enabled
+                enabled: BluetoothService.busyAddress === ""
+                implicitWidth: Math.round(28 * Theme.fontScale)
+                implicitHeight: implicitWidth
+                radius: implicitHeight / 2
+                color: scanArea.containsMouse ? Qt.alpha(Theme.badgeFg, 0.28) : Qt.alpha(Theme.badgeFg, 0.16)
+                opacity: enabled ? 1.0 : 0.6
 
-        CircleIconButton { icon: "chevron-left"; onClicked: root.back() }
-        ColumnLayout {
-            Layout.fillWidth: true; spacing: 0
-            StyledText { text: "Bluetooth"; font.weight: Font.Bold }
-            StyledText { text: BluetoothService.backendLabel; dim: true; font.pixelSize: Math.max(9, Theme.menuFontSizeSmall - 1) }
-        }
-        CircleIconButton {
-            visible: BluetoothService.enabled; icon: "refresh"
-            enabled: BluetoothService.busyAddress === ""
-            spinning: root.active && BluetoothService.discovering
-            onClicked: BluetoothService.toggleScan()
-        }
-        ThemedSwitch {
-            enabled: BluetoothService.available || BluetoothService.blocked
-            checked: BluetoothService.enabled
-            onToggled: c => BluetoothService.setEnabled(c)
-        }
+                ThemedIcon {
+                    id: scanIcon
+                    anchors.centerIn: parent
+                    name: "refresh"
+                    size: Math.round(14 * Theme.fontScale)
+                    color: Theme.badgeFg
+
+                    RotationAnimation on rotation {
+                        running: root.active && BluetoothService.discovering && Theme.animEnabled
+                        from: 0; to: 360; duration: 900; loops: Animation.Infinite
+                        onRunningChanged: if (!running) scanIcon.rotation = 0
+                    }
+                }
+
+                MouseArea {
+                    id: scanArea
+                    anchors.fill: parent
+                    enabled: parent.enabled
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: BluetoothService.toggleScan()
+                }
+            },
+            Rectangle {
+                implicitWidth: Math.round(28 * Theme.fontScale)
+                implicitHeight: implicitWidth
+                radius: implicitHeight / 2
+                color: backArea.containsMouse ? Qt.alpha(Theme.badgeFg, 0.28) : Qt.alpha(Theme.badgeFg, 0.16)
+
+                ThemedIcon {
+                    anchors.centerIn: parent
+                    name: "chevron-left"
+                    size: Math.round(14 * Theme.fontScale)
+                    color: Theme.badgeFg
+                }
+
+                MouseArea {
+                    id: backArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.back()
+                }
+            }
+        ]
     }
 
     MenuCard {
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Math.round(8 * Theme.fontScale)
+
+            StyledText {
+                Layout.fillWidth: true
+                text: "Bluetooth"
+                font.weight: Font.Bold
+            }
+            ThemedSwitch {
+                enabled: BluetoothService.available || BluetoothService.blocked
+                checked: BluetoothService.enabled
+                onToggled: c => BluetoothService.setEnabled(c)
+            }
+        }
+
         StyledText {
             visible: !BluetoothService.enabled
             Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; dim: true

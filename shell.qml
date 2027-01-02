@@ -34,7 +34,7 @@ ShellRoot {
 
     Component.onCompleted: {
         void ClipboardService.available;
-        void MangoThemeService.enabled;
+        void MangoThemeService.syncKey;
         void KeybindService.syncKey;
         void WallpaperService.currentWallpaper;
         void WeatherService.configured;

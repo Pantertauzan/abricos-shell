@@ -26,6 +26,7 @@ Singleton {
     property var _slugs: ({})
     property var _wallpapers: ({})
     property int _version: 0
+    property string _lastSig: ""
     property string _lastError: ""
 
     signal themeSaved(string name)
@@ -69,6 +70,10 @@ Singleton {
     function _rebuild() {
         const custom = Defaults.toPlain(ConfigService.options.customThemes ?? []);
         const merged = Store.mergeCustomThemes(root._baseState, custom, Defaults.values, Defaults.colorKeys);
+        const sig = JSON.stringify([merged.names, merged.presets, merged.wallpapers]);
+        if (sig === root._lastSig && root._names.length > 0)
+            return;
+        root._lastSig = sig;
         root._presets = merged.presets;
         root._slugs = merged.slugs;
         root._wallpapers = merged.wallpapers;
@@ -77,7 +82,8 @@ Singleton {
     }
 
     function reload() {
-        root._rebuild();
+        if (root._names.length === 0)
+            root._rebuild();
         if (listProc.running) return;
         listProc.command = ["bash", root._scriptPath, "list", root.themesDir];
         listProc.running = true;

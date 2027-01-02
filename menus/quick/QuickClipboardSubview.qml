@@ -18,30 +18,6 @@ ColumnLayout {
         subtitle: ClipboardService.count + " in RAM · " + ClipboardService.formatBytes(ClipboardService.totalBytes)
         trailing: [
             Rectangle {
-                visible: ClipboardService.count > 0
-                implicitWidth: clearLbl.implicitWidth + Math.round(14 * Theme.fontScale)
-                implicitHeight: Math.round(28 * Theme.fontScale)
-                radius: implicitHeight / 2
-                color: clearArea.containsMouse ? Theme.urgent : Qt.alpha(Theme.badgeFg, 0.16)
-
-                StyledText {
-                    id: clearLbl
-                    anchors.centerIn: parent
-                    text: "Clear"
-                    font.pixelSize: Theme.menuFontSizeSmall
-                    font.weight: Font.Bold
-                    color: clearArea.containsMouse ? Theme.contrastOn(Theme.urgent) : Theme.badgeFg
-                }
-
-                MouseArea {
-                    id: clearArea
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: ClipboardService.clear()
-                }
-            },
-            Rectangle {
                 implicitWidth: Math.round(28 * Theme.fontScale)
                 implicitHeight: implicitWidth
                 radius: implicitHeight / 2

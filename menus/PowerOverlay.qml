@@ -105,7 +105,7 @@ CenterOverlay {
             title: "Power"
             subtitle: root.armedId !== "" ? "Press Enter or click again to confirm" : "←/→ select · Esc close"
             fill: root.armedId !== "" ? Theme.urgent : Theme.badgeFill
-            fg: root.armedId !== "" ? Theme.contrastOn(Theme.urgent) : Theme.badgeFg
+            fg: Theme.badgeFg
         }
 
         // ── 2. Session Action Tiles Card ────────────────────────
@@ -149,14 +149,13 @@ CenterOverlay {
                                 Layout.alignment: Qt.AlignHCenter
                                 name: tile.modelData.icon
                                 size: Math.round(Theme.menuIconSize * 1.45)
-                                color: tile.armed ? Theme.contrastOn(Theme.urgent)
-                                     : tile.isSelected ? Theme.accent : Theme.text
+                                color: tile.isSelected ? Theme.accent : Theme.text
                             }
                             StyledText {
                                 Layout.alignment: Qt.AlignHCenter
                                 text: tile.armed ? "Confirm" : tile.modelData.label
                                 font.weight: Font.Bold
-                                color: tile.armed ? Theme.contrastOn(Theme.urgent) : Theme.text
+                                color: Theme.text
                             }
                         }
 

@@ -30,6 +30,7 @@ ColumnLayout {
             spacing: Theme.menuSpacing
 
             MenuBanner {
+                compact: true
                 icon: "paintbrush"
                 title: "Theme"
                 subtitle: "Active · " + ConfigService.options.themePreset
@@ -42,14 +43,17 @@ ColumnLayout {
                 rowSpacing: Theme.menuSpacing
 
                 Repeater {
-                    model: { void ThemePresets.version; return ThemePresets.names; }
+                    model: ThemePresets.names
 
                     delegate: ClippingRectangle {
                         id: tile
 
                         required property string modelData
                         readonly property bool selected: ConfigService.options.themePreset === modelData
-                        readonly property var preset: ThemePresets.presets[modelData] ?? ({})
+                        readonly property var preset: {
+                            void ThemePresets.version;
+                            return ThemePresets.presets[modelData] ?? ({});
+                        }
                         readonly property string wallUrl: {
                             void ThemePresets.version;
                             return root.active ? ThemePresets.wallpaperUrl(modelData) : "";
@@ -116,7 +120,7 @@ ColumnLayout {
                                     id: wallImg
                                     anchors.fill: parent
                                     visible: tile.wallUrl !== "" && status === Image.Ready
-                                    source: tile.wallUrl; sourceSize.width: 360; cache: false
+                                    source: tile.wallUrl; sourceSize.width: 360; cache: true
                                     fillMode: Image.PreserveAspectCrop; asynchronous: true; smooth: true
                                     scale: tileArea.containsMouse ? 1.05 : 1.0
                                     Behavior on scale { enabled: Theme.animEnabled; NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing } }
@@ -139,6 +143,7 @@ ColumnLayout {
             }
 
             MenuBanner {
+                compact: true
                 icon: "dashboard"
                 title: "Widgets"
                 subtitle: !WidgetService.enabled ? "Disabled"

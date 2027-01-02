@@ -14,25 +14,85 @@ ColumnLayout {
     onActiveChanged: if (!active) NetworkService.closePrompt()
     spacing: Theme.menuSpacing
 
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: Math.round(6 * Theme.fontScale)
+    MenuBanner {
+        icon: NetworkService.wiredConnected ? "ethernet" : (NetworkService.wifiEnabled ? "wifi" : "wifi-off")
+        title: "Wi-Fi"
+        subtitle: NetworkService.wiredConnected ? "Ethernet"
+                : !NetworkService.wifiEnabled ? "Off"
+                : NetworkService.connected ? NetworkService.ssid : NetworkService.backendLabel
+        trailing: [
+            Rectangle {
+                visible: NetworkService.wifiEnabled
+                enabled: !NetworkService.scanning
+                implicitWidth: Math.round(28 * Theme.fontScale)
+                implicitHeight: implicitWidth
+                radius: implicitHeight / 2
+                color: scanArea.containsMouse ? Qt.alpha(Theme.badgeFg, 0.28) : Qt.alpha(Theme.badgeFg, 0.16)
+                opacity: enabled ? 1.0 : 0.6
 
-        CircleIconButton { icon: "chevron-left"; onClicked: root.back() }
-        ColumnLayout {
-            Layout.fillWidth: true; spacing: 0
-            StyledText { text: "Wi-Fi"; font.weight: Font.Bold }
-            StyledText { text: NetworkService.backendLabel; dim: true; font.pixelSize: Math.max(9, Theme.menuFontSizeSmall - 1) }
-        }
-        CircleIconButton {
-            visible: NetworkService.wifiEnabled; icon: "refresh"
-            enabled: !NetworkService.scanning; spinning: root.active && NetworkService.scanning
-            onClicked: NetworkService.scan()
-        }
-        ThemedSwitch { checked: NetworkService.wifiEnabled; onToggled: c => NetworkService.setWifiEnabled(c) }
+                ThemedIcon {
+                    id: scanIcon
+                    anchors.centerIn: parent
+                    name: "refresh"
+                    size: Math.round(14 * Theme.fontScale)
+                    color: Theme.badgeFg
+
+                    RotationAnimation on rotation {
+                        running: root.active && NetworkService.scanning && Theme.animEnabled
+                        from: 0; to: 360; duration: 900; loops: Animation.Infinite
+                        onRunningChanged: if (!running) scanIcon.rotation = 0
+                    }
+                }
+
+                MouseArea {
+                    id: scanArea
+                    anchors.fill: parent
+                    enabled: parent.enabled
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: NetworkService.scan()
+                }
+            },
+            Rectangle {
+                implicitWidth: Math.round(28 * Theme.fontScale)
+                implicitHeight: implicitWidth
+                radius: implicitHeight / 2
+                color: backArea.containsMouse ? Qt.alpha(Theme.badgeFg, 0.28) : Qt.alpha(Theme.badgeFg, 0.16)
+
+                ThemedIcon {
+                    anchors.centerIn: parent
+                    name: "chevron-left"
+                    size: Math.round(14 * Theme.fontScale)
+                    color: Theme.badgeFg
+                }
+
+                MouseArea {
+                    id: backArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.back()
+                }
+            }
+        ]
     }
 
     MenuCard {
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Math.round(8 * Theme.fontScale)
+
+            StyledText {
+                Layout.fillWidth: true
+                text: "Wi-Fi"
+                font.weight: Font.Bold
+            }
+            ThemedSwitch {
+                checked: NetworkService.wifiEnabled
+                onToggled: c => NetworkService.setWifiEnabled(c)
+            }
+        }
+
         WifiConnectPrompt { visible: NetworkService.wifiEnabled && NetworkService.promptOpen }
 
         StyledText {

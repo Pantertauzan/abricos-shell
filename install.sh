@@ -947,15 +947,70 @@ if [[ -d /run/systemd/system ]]; then
       fi
     fi
   fi
-  if have_pkg bluez && ! systemctl is-active --quiet bluetooth 2>/dev/null; then
-    if (( YES )) || { [[ -t 0 ]] && ask_yn "Enable and start bluetooth.service now?" "y"; }; then
-      was_bt_enabled=0
-      systemctl is-enabled --quiet bluetooth 2>/dev/null && was_bt_enabled=1
-      if sudo systemctl enable --now bluetooth; then
-        (( ! was_bt_enabled )) && newly_enabled_svcs+=("bluetooth.service")
-        ok_msg "Enabled and started bluetooth.service"
-      else
-        warn "Could not enable bluetooth.service."
+  if have_pkg bluez; then
+    bt_just_enabled=0
+    if ! systemctl is-active --quiet bluetooth 2>/dev/null; then
+      if (( ! UPDATE_MODE && ! YES )) && [[ -t 0 ]] && ask_yn "Enable and start bluetooth.service now (kept powered off by default)?" "n"; then
+        was_bt_enabled=0
+        systemctl is-enabled --quiet bluetooth 2>/dev/null && was_bt_enabled=1
+        if sudo systemctl enable --now bluetooth; then
+          (( ! was_bt_enabled )) && newly_enabled_svcs+=("bluetooth.service")
+          bt_just_enabled=1
+          ok_msg "Enabled and started bluetooth.service"
+        else
+          warn "Could not enable bluetooth.service."
+        fi
+      fi
+    fi
+
+    # Keep Bluetooth disabled by default on install/update (AutoEnable=false + power off idle adapter).
+    if [[ -f /etc/bluetooth/main.conf ]] && command -v python3 >/dev/null 2>&1 \
+       && { (( bt_just_enabled )) || sudo -n true 2>/dev/null; }; then
+      sudo -n python3 - /etc/bluetooth/main.conf <<'PY' >/dev/null 2>&1 || true
+import os, re, sys
+path = sys.argv[1]
+with open(path, "r", encoding="utf-8") as f:
+    lines = f.readlines()
+out = []
+in_policy = False
+found_policy = False
+updated = False
+for line in lines:
+    m = re.match(r"^\s*\[([^\]]+)\]\s*$", line)
+    if m:
+        if in_policy and not updated:
+            out.append("AutoEnable=false\n")
+            updated = True
+        in_policy = (m.group(1).strip() == "Policy")
+        if in_policy:
+            found_policy = True
+        out.append(line)
+        continue
+    if in_policy and re.match(r"^\s*#?\s*AutoEnable\s*=", line):
+        if not updated:
+            out.append("AutoEnable=false\n")
+            updated = True
+        continue
+    out.append(line)
+if not found_policy:
+    if out and not out[-1].endswith("\n"):
+        out.append("\n")
+    out.append("\n[Policy]\nAutoEnable=false\n")
+elif in_policy and not updated:
+    out.append("AutoEnable=false\n")
+if out != lines:
+    tmp = path + ".quicky.tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.writelines(out)
+    os.replace(tmp, path)
+PY
+    fi
+
+    if systemctl is-active --quiet bluetooth 2>/dev/null && command -v bluetoothctl >/dev/null 2>&1; then
+      if ! bluetoothctl devices Connected 2>/dev/null | grep -q .; then
+        if bluetoothctl power off >/dev/null 2>&1; then
+          ok_msg "Bluetooth disabled by default (toggle on in Quick Settings when needed)"
+        fi
       fi
     fi
   fi

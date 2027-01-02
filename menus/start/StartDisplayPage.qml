@@ -72,6 +72,7 @@ ColumnLayout {
 
             // ── Card 1: Login Hero Banner & manual sync ─────────
             MenuBanner {
+                compact: true
                 icon: root.autoLogin ? "lock" : "monitor"
                 title: "Login"
                 subtitle: root.autoLogin

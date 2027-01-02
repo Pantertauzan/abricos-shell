@@ -17,7 +17,6 @@ Rectangle {
           ? (NetworkService.strength >= 50 ? "wifi" : "wifi-low") : "wifi-off"
     readonly property string volIcon: AudioService.muted ? "speaker-mute"
         : AudioService.volume < 0.34 ? "speaker-low" : "speaker"
-    readonly property string btIcon: BluetoothService.enabled ? "bluetooth" : "bluetooth-off"
     readonly property bool showNotifDot: NotificationService.dnd || NotificationService.history.length > 0
 
     property real _wheelAcc: 0
@@ -51,11 +50,10 @@ Rectangle {
             color: root.active ? Theme.accent : Theme.text
         }
         ThemedIcon {
-            visible: BluetoothService.available || BluetoothService.daemonInstalled
-            name: root.btIcon
+            visible: BluetoothService.connected
+            name: "bluetooth"
             size: Math.round(Theme.iconSize * 0.88)
-            color: BluetoothService.connected ? Theme.accent
-                 : BluetoothService.enabled ? Theme.text : Theme.textDim
+            color: Theme.accent
         }
         ThemedIcon {
             name: root.netIcon

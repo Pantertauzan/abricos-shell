@@ -15,6 +15,7 @@ MenuCard {
     property color fg: Theme.badgeFg
     property bool showMedallion: true
     property bool customLeading: false
+    property bool compact: false
     property alias leading: leadingSlot.data
     property alias trailing: trailingSlot.data
 
@@ -25,7 +26,7 @@ MenuCard {
     topRightRadius: root.cardRadius
     bottomLeftRadius: root.cardRadius
     bottomRightRadius: root.cardRadius
-    pad: Math.round(Theme.menuPadding * 0.9)
+    pad: Math.max(4, Math.round(Theme.menuPadding * 0.9) - (root.compact ? Math.round(1 * Theme.fontScale) : 0))
 
     RowLayout {
         Layout.fillWidth: true
@@ -33,7 +34,7 @@ MenuCard {
 
         Rectangle {
             visible: root.showMedallion
-            implicitWidth: Math.round(38 * Theme.fontScale)
+            implicitWidth: Math.round((root.compact ? 36 : 38) * Theme.fontScale)
             implicitHeight: implicitWidth
             radius: implicitHeight / 2
             color: Qt.alpha(root.fg, 0.14)
@@ -42,14 +43,14 @@ MenuCard {
                 anchors.centerIn: parent
                 visible: root.icon !== "" && !root.customLeading
                 name: root.icon
-                size: Math.round(20 * Theme.fontScale)
+                size: Math.round((root.compact ? 19 : 20) * Theme.fontScale)
                 color: root.fg
             }
 
             Item {
                 id: leadingSlot
                 anchors.centerIn: parent
-                width: Math.round(22 * Theme.fontScale)
+                width: Math.round((root.compact ? 20 : 22) * Theme.fontScale)
                 height: width
             }
         }

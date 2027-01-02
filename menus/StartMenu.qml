@@ -150,7 +150,6 @@ AttachedDrawer {
             width: pageViewport.width
             height: pageViewport.height
             active: root.isOpen || root.visible
-            asynchronous: root._slideDir !== 0
             sourceComponent: root._componentFor(root.activeTab)
             transform: Translate { x: pageLoader.slideX; y: pageLoader.slideY }
             onLoaded: {

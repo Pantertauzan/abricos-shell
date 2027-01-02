@@ -14,7 +14,6 @@ AttachedDrawer {
     property string query: ""
     property int filterIndex: 0
     property int selected: 0
-    property bool confirmClear: false
 
     readonly property bool active: root.isOpen || root.visible
     readonly property var items: root.active ? ClipboardService.search(root.query, root.filterIds[root.filterIndex]) : []
@@ -48,10 +47,6 @@ AttachedDrawer {
         if (root.isOpen) {
             search.clear();
             root.selected = 0;
-            root.confirmClear = false;
-        } else {
-            root.confirmClear = false;
-            clearTimer.stop();
         }
     }
     onVisibleChanged: {
@@ -63,12 +58,6 @@ AttachedDrawer {
         running: root.isOpen
         interval: 60
         onTriggered: search.focusInput()
-    }
-
-    Timer {
-        id: clearTimer
-        interval: 3000
-        onTriggered: root.confirmClear = false
     }
 
     ColumnLayout {
@@ -142,26 +131,6 @@ AttachedDrawer {
                     text: !ClipboardService.available ? "wl-clipboard not installed (install wl-clipboard)"
                         : ClipboardService.count === 0 ? "Clipboard is empty (RAM-only, wipes on reboot)"
                         : "No matching entries"
-                }
-            }
-
-            MenuButton {
-                visible: ClipboardService.count > 0
-                Layout.fillWidth: true
-                icon: "close"
-                danger: true
-                highlighted: root.confirmClear
-                horizontalAlignment: Qt.AlignHCenter
-                text: root.confirmClear ? "Click again to clear all" : "Clear history"
-                onClicked: {
-                    if (root.confirmClear) {
-                        root.confirmClear = false;
-                        clearTimer.stop();
-                        ClipboardService.clear();
-                    } else {
-                        root.confirmClear = true;
-                        clearTimer.restart();
-                    }
                 }
             }
         }

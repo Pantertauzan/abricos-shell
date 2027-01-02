@@ -11,6 +11,7 @@ ColumnLayout {
     spacing: Theme.menuSpacing
 
     MenuBanner {
+        compact: true
         icon: "bell"
         title: "Notification Center"
         subtitle: NotificationService.history.length > 0

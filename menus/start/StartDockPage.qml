@@ -44,6 +44,7 @@ ColumnLayout {
     }
 
     MenuBanner {
+        compact: true
         icon: "dock"
         title: "App Dock"
         subtitle: root.modeBadge + " · " + DockService.entries.length + " pinned"
