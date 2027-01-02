@@ -19,7 +19,7 @@ components/                Theme-aware reusable primitives
   AttachedDrawer.qml       Clipped up-to-down top-attached drawer PanelWindow
   CenterOverlay.qml        Centered/anchored modal overlay PanelWindow
   CookiePlayButton.qml     M3 Expressive 10-lobe scalloped play/pause button
-  DrawerTabBar.qml         Borderless tonal full-pill navigation strip with sliding active pill
+  DrawerTabBar.qml         Icon-over-label navigation tab bar with accent highlight and sliding underline
 modules/                   Top-bar widgets (ArchButton, WorkspaceDots, TrayStrip, WindowTrigger, ClockCluster, QuickSettingsTrigger)
   tags/TagDot.qml
   tray/TrayItemTile.qml
