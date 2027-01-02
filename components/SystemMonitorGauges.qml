@@ -57,16 +57,17 @@ Item {
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
             antialiasing: true
+            renderStrategy: Canvas.Cooperative
 
             property real animTop: Math.max(0, Math.min(1, g.topFraction))
             property real animBottom: Math.max(0, Math.min(1, g.bottomFraction))
 
             Behavior on animTop {
-                enabled: Theme.animEnabled
+                enabled: root.active && Theme.animEnabled
                 NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing }
             }
             Behavior on animBottom {
-                enabled: Theme.animEnabled
+                enabled: root.active && Theme.animEnabled
                 NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing }
             }
 

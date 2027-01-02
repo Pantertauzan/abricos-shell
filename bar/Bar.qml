@@ -244,7 +244,7 @@ PanelWindow {
         menuName: "start"
         screenName: bar.screenName
         keepAlive: true
-        prewarm: true
+        idleUnloadMs: 25000
         popup: Component { StartMenu { menuName: "start"; screenName: bar.screenName; barWindow: bar } }
     }
 
@@ -252,7 +252,7 @@ PanelWindow {
         menuName: "quickSettings"
         screenName: bar.screenName
         keepAlive: true
-        prewarm: true
+        idleUnloadMs: 25000
         popup: Component { QuickSettingsMenu { menuName: "quickSettings"; screenName: bar.screenName; barWindow: bar } }
     }
 

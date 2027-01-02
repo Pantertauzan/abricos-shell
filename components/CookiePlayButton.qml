@@ -7,6 +7,7 @@ import "../services"
 Item {
     id: root
 
+    property bool active: true
     property bool playing: false
     property real size: Math.round(44 * Theme.fontScale)
     property real iconSize: Math.round(18 * Theme.fontScale)
@@ -23,7 +24,7 @@ Item {
     scale: btnArea.pressed ? 0.91 : btnArea.containsMouse ? 1.05 : 1.0
 
     Behavior on amp {
-        enabled: Theme.animEnabled
+        enabled: root.active && Theme.animEnabled
         NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing }
     }
     Behavior on scale {
@@ -35,10 +36,11 @@ Item {
         id: cookie
         anchors.fill: parent
         antialiasing: true
+        renderStrategy: Canvas.Cooperative
         transformOrigin: Item.Center
 
         RotationAnimation on rotation {
-            running: root.visible && root.playing && Theme.animEnabled
+            running: root.active && root.visible && root.playing && Theme.animEnabled
             from: cookie.rotation
             to: cookie.rotation + 360
             duration: 18000

@@ -3,8 +3,9 @@ import Quickshell
 import "../services"
 
 // Hosts an AttachedDrawer or CenterOverlay inside a LazyLoader. By default closed menus unload
-// after their close animation; set `keepAlive: true` to stay warm (hidden) after first load and
-// `prewarm: true` to instantiate asynchronously in the background so even the first open is instant.
+// after their close animation; set `keepAlive: true` to stay warm after first load, `idleUnloadMs`
+// to evict a kept-alive window after being idle (freeing Wayland/EGL buffers), and `prewarm: true`
+// to instantiate in the background.
 Scope {
     id: root
 
@@ -13,6 +14,7 @@ Scope {
     property Component popup: null
     property bool keepAlive: false
     property bool prewarm: false
+    property int idleUnloadMs: 0
 
     readonly property string menuId: menuName !== "" ? PopupService.makeId(menuName, screenName) : ""
     readonly property bool isOpen: PopupService.isOpen(menuId)
@@ -39,20 +41,36 @@ Scope {
             prewarmTimer.stop();
     }
     onKeepAliveChanged: {
-        if (!root.keepAlive && !root.isOpen && (!loader.item || !loader.item.visible))
-            root._alive = false;
+        if (!root.keepAlive) {
+            idleUnloadTimer.stop();
+            if (!root.isOpen && (!loader.item || !loader.item.visible))
+                root._alive = false;
+        } else if (root.idleUnloadMs > 0 && !root.isOpen && root._alive) {
+            idleUnloadTimer.restart();
+        }
+    }
+    onIdleUnloadMsChanged: {
+        if (root.keepAlive && root.idleUnloadMs > 0 && !root.isOpen && root._alive)
+            idleUnloadTimer.restart();
+        else if (root.idleUnloadMs <= 0)
+            idleUnloadTimer.stop();
     }
     onIsOpenChanged: {
         if (root.isOpen) {
             prewarmTimer.stop();
             unloadGuard.stop();
+            idleUnloadTimer.stop();
             root._alive = true;
         } else if (root.keepAlive) {
             unloadGuard.stop();
+            if (root.idleUnloadMs > 0 && root._alive)
+                idleUnloadTimer.restart();
         } else if (!loader.item || !loader.item.visible) {
             unloadGuard.stop();
+            idleUnloadTimer.stop();
             root._alive = false;
         } else {
+            idleUnloadTimer.stop();
             unloadGuard.restart();
         }
     }
@@ -63,6 +81,7 @@ Scope {
         component: root.popup
         onActiveChanged: {
             if (!loader.active) {
+                idleUnloadTimer.stop();
                 root.unloaded();
                 PopupService.scheduleGc();
             }
@@ -80,6 +99,8 @@ Scope {
                     if (root && !root.isOpen && !root.keepAlive)
                         root._alive = false;
                 });
+            } else if (root.idleUnloadMs > 0 && !root.isOpen && root._alive) {
+                idleUnloadTimer.restart();
             }
         }
     }
@@ -94,5 +115,14 @@ Scope {
         id: unloadGuard
         interval: Math.max(Theme.durSlow, Theme.durDrawerClose) + 220
         onTriggered: if (!root.isOpen && !root.keepAlive) root._alive = false
+    }
+
+    Timer {
+        id: idleUnloadTimer
+        interval: Math.max(1000, root.idleUnloadMs)
+        onTriggered: {
+            if (!root.isOpen && root.idleUnloadMs > 0 && root._alive && (!loader.item || !loader.item.visible))
+                root._alive = false;
+        }
     }
 }

@@ -124,6 +124,7 @@ AttachedDrawer {
                 PopupService.quickSubview = "";
                 PopupService.quickAudioOpen = false;
             }
+            PopupService.scheduleGc();
         }
     }
 
@@ -187,7 +188,7 @@ AttachedDrawer {
             id: pageLoader
             property real slideX: 0
             width: pageViewport.width
-            active: true
+            active: root.isOpen || root.visible
             sourceComponent: root.subview === "wifi" ? wifiSub
                            : root.subview === "bluetooth" ? btSub
                            : root.subview === "clipboard" ? clipSub
@@ -214,7 +215,7 @@ AttachedDrawer {
             function resetAnimReady() {
                 mainView._ready = false;
                 mainView.picker = "";
-                audioFlick.contentY = 0;
+                if (audioDropLoader.item) audioDropLoader.item.resetScroll();
                 Qt.callLater(() => { if (mainView) mainView._ready = true; });
             }
 
@@ -235,7 +236,7 @@ AttachedDrawer {
                 onTriggered: {
                     if (!root.audioExpanded) {
                         mainView.picker = "";
-                        audioFlick.contentY = 0;
+                        if (audioDropLoader.item) audioDropLoader.item.resetScroll();
                     }
                 }
             }
@@ -463,7 +464,7 @@ AttachedDrawer {
                         id: audioDrop
                         readonly property real topGap: Math.round(10 * Theme.fontScale)
                         readonly property real innerGap: Math.round(8 * Theme.fontScale)
-                        readonly property real flickH: Math.min(audioContent.implicitHeight, root.maxAudioHeight)
+                        readonly property real flickH: Math.min(audioDropLoader.item ? audioDropLoader.item.contentH : 0, root.maxAudioHeight)
                         readonly property real targetH: topGap + 1 + innerGap + flickH
 
                         Layout.fillWidth: true
@@ -482,117 +483,126 @@ AttachedDrawer {
                             NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing }
                         }
 
-                        Item {
-                            id: audioSlideWrap
+                        Loader {
+                            id: audioDropLoader
                             width: audioDrop.width
-                            height: audioDrop.targetH
-                            y: root.audioExpanded ? 0 : -Math.round(10 * Theme.fontScale)
+                            active: root.audioExpanded || audioDrop.implicitHeight > 1
+                            sourceComponent: Component {
+                                Item {
+                                    id: audioSlideWrap
+                                    readonly property real contentH: audioContent.implicitHeight
+                                    function resetScroll() { audioFlick.contentY = 0; }
+                                    width: audioDrop.width
+                                    height: audioDrop.targetH
+                                    y: root.audioExpanded ? 0 : -Math.round(10 * Theme.fontScale)
 
-                            Behavior on y {
-                                enabled: mainView._ready && Theme.animEnabled
-                                NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing }
-                            }
-
-                            Rectangle {
-                                id: audioDivider
-                                anchors.top: parent.top
-                                anchors.topMargin: audioDrop.topGap
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                height: 1
-                                color: Qt.alpha(Theme.text, 0.10)
-                            }
-
-                            Flickable {
-                                id: audioFlick
-                                anchors.top: audioDivider.bottom
-                                anchors.topMargin: audioDrop.innerGap
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                height: audioDrop.flickH
-                                contentWidth: width
-                                contentHeight: audioContent.implicitHeight
-                                interactive: contentHeight > height
-                                clip: true
-                                boundsBehavior: Flickable.StopAtBounds
-
-                                ColumnLayout {
-                                    id: audioContent
-                                    width: audioFlick.width
-                                    spacing: Math.round(8 * Theme.fontScale)
-
-                                    RowLayout {
-                                        Layout.fillWidth: true
-                                        spacing: Math.round(6 * Theme.fontScale)
-                                        StyledText {
-                                            Layout.fillWidth: true
-                                            text: "Sound Output & Input"
-                                            dim: true
-                                            font.pixelSize: Theme.menuFontSizeSmall
-                                            font.weight: Font.DemiBold
-                                        }
-                                        StyledText {
-                                            text: AudioService.backendLabel
-                                            dim: true
-                                            font.pixelSize: Math.max(9, Theme.menuFontSizeSmall - 1)
-                                        }
-                                    }
-
-                                    AudioDeviceHeader {
-                                        icon: AudioService.muted ? "speaker-mute"
-                                            : (AudioService.volume < 0.34 ? "speaker-low" : "speaker")
-                                        title: "Output"
-                                        device: AudioService.deviceName
-                                        devices: AudioService.outputs
-                                        selectable: AudioService.live && AudioService.backend !== "none"
-                                        expanded: mainView.picker === "output"
-                                        onToggleExpanded: mainView.picker = mainView.picker === "output" ? "" : "output"
-                                        onDevicePicked: id => { AudioService.setDefaultOutput(id); mainView.picker = ""; }
-                                    }
-
-                                    AudioStreamSection {
-                                        enabled: !AudioService.live || AudioService.backend !== "none"
-                                        label: "Volume"
-                                        fallbackIcon: "speaker"
-                                        fallbackMuteIcon: "speaker-mute"
-                                        value: AudioService.volume * 100
-                                        streams: AudioService.outputStreams
-                                        expanded: mainView.outOpen
-                                        onToggleExpanded: mainView.outOpen = !mainView.outOpen
-                                        onMoved: v => AudioService.setVolume(v / 100)
-                                        onStreamVolumeMoved: (id, v01) => AudioService.setOutputStreamVolume(id, v01)
-                                        onStreamMuteToggled: id => AudioService.toggleOutputStreamMute(id)
+                                    Behavior on y {
+                                        enabled: mainView._ready && Theme.animEnabled
+                                        NumberAnimation { duration: Theme.durNormal; easing.type: Theme.easing }
                                     }
 
                                     Rectangle {
-                                        Layout.fillWidth: true
-                                        implicitHeight: 1
+                                        id: audioDivider
+                                        anchors.top: parent.top
+                                        anchors.topMargin: audioDrop.topGap
+                                        anchors.left: parent.left
+                                        anchors.right: parent.right
+                                        height: 1
                                         color: Qt.alpha(Theme.text, 0.10)
                                     }
 
-                                    AudioDeviceHeader {
-                                        icon: AudioService.inputMuted ? "mic-mute" : "mic"
-                                        title: "Input"
-                                        device: AudioService.inputName
-                                        devices: AudioService.inputs
-                                        selectable: AudioService.live && AudioService.backend !== "none"
-                                        expanded: mainView.picker === "input"
-                                        onToggleExpanded: mainView.picker = mainView.picker === "input" ? "" : "input"
-                                        onDevicePicked: id => { AudioService.setDefaultInput(id); mainView.picker = ""; }
-                                    }
+                                    Flickable {
+                                        id: audioFlick
+                                        anchors.top: audioDivider.bottom
+                                        anchors.topMargin: audioDrop.innerGap
+                                        anchors.left: parent.left
+                                        anchors.right: parent.right
+                                        height: audioDrop.flickH
+                                        contentWidth: width
+                                        contentHeight: audioContent.implicitHeight
+                                        interactive: contentHeight > height
+                                        clip: true
+                                        boundsBehavior: Flickable.StopAtBounds
 
-                                    AudioStreamSection {
-                                        enabled: AudioService.inputAvailable
-                                        label: "Mic"
-                                        fallbackIcon: "mic"
-                                        fallbackMuteIcon: "mic-mute"
-                                        value: AudioService.inputVolume * 100
-                                        streams: AudioService.inputStreams
-                                        expanded: mainView.inOpen
-                                        onToggleExpanded: mainView.inOpen = !mainView.inOpen
-                                        onMoved: v => AudioService.setInputVolume(v / 100)
-                                        onStreamVolumeMoved: (id, v01) => AudioService.setInputStreamVolume(id, v01)
-                                        onStreamMuteToggled: id => AudioService.toggleInputStreamMute(id)
+                                        ColumnLayout {
+                                            id: audioContent
+                                            width: audioFlick.width
+                                            spacing: Math.round(8 * Theme.fontScale)
+
+                                            RowLayout {
+                                                Layout.fillWidth: true
+                                                spacing: Math.round(6 * Theme.fontScale)
+                                                StyledText {
+                                                    Layout.fillWidth: true
+                                                    text: "Sound Output & Input"
+                                                    dim: true
+                                                    font.pixelSize: Theme.menuFontSizeSmall
+                                                    font.weight: Font.DemiBold
+                                                }
+                                                StyledText {
+                                                    text: AudioService.backendLabel
+                                                    dim: true
+                                                    font.pixelSize: Math.max(9, Theme.menuFontSizeSmall - 1)
+                                                }
+                                            }
+
+                                            AudioDeviceHeader {
+                                                icon: AudioService.muted ? "speaker-mute"
+                                                    : (AudioService.volume < 0.34 ? "speaker-low" : "speaker")
+                                                title: "Output"
+                                                device: AudioService.deviceName
+                                                devices: AudioService.outputs
+                                                selectable: AudioService.live && AudioService.backend !== "none"
+                                                expanded: mainView.picker === "output"
+                                                onToggleExpanded: mainView.picker = mainView.picker === "output" ? "" : "output"
+                                                onDevicePicked: id => { AudioService.setDefaultOutput(id); mainView.picker = ""; }
+                                            }
+
+                                            AudioStreamSection {
+                                                enabled: !AudioService.live || AudioService.backend !== "none"
+                                                label: "Volume"
+                                                fallbackIcon: "speaker"
+                                                fallbackMuteIcon: "speaker-mute"
+                                                value: AudioService.volume * 100
+                                                streams: AudioService.outputStreams
+                                                expanded: mainView.outOpen
+                                                onToggleExpanded: mainView.outOpen = !mainView.outOpen
+                                                onMoved: v => AudioService.setVolume(v / 100)
+                                                onStreamVolumeMoved: (id, v01) => AudioService.setOutputStreamVolume(id, v01)
+                                                onStreamMuteToggled: id => AudioService.toggleOutputStreamMute(id)
+                                            }
+
+                                            Rectangle {
+                                                Layout.fillWidth: true
+                                                implicitHeight: 1
+                                                color: Qt.alpha(Theme.text, 0.10)
+                                            }
+
+                                            AudioDeviceHeader {
+                                                icon: AudioService.inputMuted ? "mic-mute" : "mic"
+                                                title: "Input"
+                                                device: AudioService.inputName
+                                                devices: AudioService.inputs
+                                                selectable: AudioService.live && AudioService.backend !== "none"
+                                                expanded: mainView.picker === "input"
+                                                onToggleExpanded: mainView.picker = mainView.picker === "input" ? "" : "input"
+                                                onDevicePicked: id => { AudioService.setDefaultInput(id); mainView.picker = ""; }
+                                            }
+
+                                            AudioStreamSection {
+                                                enabled: AudioService.inputAvailable
+                                                label: "Mic"
+                                                fallbackIcon: "mic"
+                                                fallbackMuteIcon: "mic-mute"
+                                                value: AudioService.inputVolume * 100
+                                                streams: AudioService.inputStreams
+                                                expanded: mainView.inOpen
+                                                onToggleExpanded: mainView.inOpen = !mainView.inOpen
+                                                onMoved: v => AudioService.setInputVolume(v / 100)
+                                                onStreamVolumeMoved: (id, v01) => AudioService.setInputStreamVolume(id, v01)
+                                                onStreamMuteToggled: id => AudioService.toggleInputStreamMute(id)
+                                            }
+                                        }
                                     }
                                 }
                             }

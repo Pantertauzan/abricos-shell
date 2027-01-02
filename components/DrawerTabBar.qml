@@ -99,7 +99,7 @@ Item {
                                 Layout.alignment: Qt.AlignHCenter
                                 text: tabBtn.modelData.label ?? ""
                                 font.pixelSize: Math.round((root.compact ? 11 : 12) * Theme.fontScale)
-                                font.weight: tabBtn.selected ? Font.Bold : Font.Medium
+                                font.weight: Font.Bold
                                 color: tabBtn.selected ? Theme.accent
                                      : (root._hoveredIndex === tabBtn.index ? Theme.text : Theme.textDim)
                                 elide: Text.ElideRight
@@ -124,21 +124,25 @@ Item {
                 }
             }
 
-            // Sliding underline directly beneath the active tab's text
+            // Sliding underline directly beneath the active tab's text.
+            // targetX uses targetW (never the animated `width`) so x's Behavior never restarts per-frame.
             Rectangle {
                 id: indicator
+                readonly property real targetW: root.activeItem
+                    ? Math.max(24, Math.min(root.activeItem.width - 12, Math.round(root.activeItem.labelWidth + 4)))
+                    : 0
+                readonly property real targetX: root.activeItem
+                    ? Math.round(root.activeItem.x + (root.activeItem.width - targetW) / 2)
+                    : 0
+
                 z: 2
                 visible: root.activeItem !== null && root.activeItem.width > 0
                 anchors.bottom: parent.bottom
                 height: Math.max(2, Math.round(3 * Theme.fontScale))
                 radius: height / 2
                 color: Theme.accent
-                width: root.activeItem
-                    ? Math.max(24, Math.min(root.activeItem.width - 12, Math.round(root.activeItem.labelWidth + 4)))
-                    : 0
-                x: root.activeItem
-                    ? Math.round(root.activeItem.x + (root.activeItem.width - width) / 2)
-                    : 0
+                width: targetW
+                x: targetX
 
                 Behavior on x {
                     enabled: root._ready && Theme.animEnabled

@@ -59,8 +59,6 @@ Rectangle {
         id: trayMenu
         menuName: "tray"
         screenName: root.screenName
-        keepAlive: true
-        prewarm: root.visible
         onClosed: {
             if (!trayMenu.isOpen) root.activeItem = null;
         }

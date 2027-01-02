@@ -48,31 +48,35 @@ MenuCard {
     spacing: 0
     implicitHeight: Math.max(Math.round(62 * Theme.fontScale), root.artSize + 6 + root.pad * 2)
 
-    // Subtle album-art ambient tint behind the single-row media controls
+    // Subtle album-art ambient tint behind the single-row media controls (lazy-loaded to avoid idle FBO)
     backdrop: [
-        ClippingRectangle {
-            visible: root.active && bgArt.status === Image.Ready
+        Loader {
             anchors.fill: parent
-            topLeftRadius: root.topLeftRadius
-            topRightRadius: root.topRightRadius
-            bottomLeftRadius: root.bottomLeftRadius
-            bottomRightRadius: root.bottomRightRadius
-            color: "transparent"
+            active: root.active && SpotifyService.available && (SpotifyService.artUrl || "") !== ""
+            sourceComponent: ClippingRectangle {
+                visible: bgArt.status === Image.Ready
+                anchors.fill: parent
+                topLeftRadius: root.topLeftRadius
+                topRightRadius: root.topRightRadius
+                bottomLeftRadius: root.bottomLeftRadius
+                bottomRightRadius: root.bottomRightRadius
+                color: "transparent"
 
-            Image {
-                id: bgArt
-                anchors.fill: parent
-                source: root.active ? (SpotifyService.artUrl || "") : ""
-                sourceSize: Qt.size(160, 160)
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-                cache: false
-                smooth: true
-                opacity: 0.16
-            }
-            Rectangle {
-                anchors.fill: parent
-                color: Qt.alpha(Theme.cardBg, 0.35)
+                Image {
+                    id: bgArt
+                    anchors.fill: parent
+                    source: SpotifyService.artUrl || ""
+                    sourceSize: Qt.size(160, 160)
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    cache: false
+                    smooth: true
+                    opacity: 0.16
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    color: Qt.alpha(Theme.cardBg, 0.35)
+                }
             }
         }
     ]
@@ -91,6 +95,7 @@ MenuCard {
             Canvas {
                 id: ring
                 anchors.fill: parent
+                renderStrategy: Canvas.Cooperative
                 property real frac: root.progress
                 onFracChanged: requestPaint()
                 onWidthChanged: requestPaint()
@@ -265,6 +270,7 @@ MenuCard {
                 onClicked: SpotifyService.previous()
             }
             CookiePlayButton {
+                active: root.active
                 playing: SpotifyService.isPlaying
                 size: Math.round(34 * Theme.fontScale)
                 iconSize: Math.round(14 * Theme.fontScale)

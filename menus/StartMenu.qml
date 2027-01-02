@@ -117,6 +117,7 @@ AttachedDrawer {
         if (visible && root.isOpen && root.activeTab === "home" && pageLoader.item && pageLoader.item.focusSearch)
             Qt.callLater(() => { if (root && pageLoader.item && pageLoader.item.focusSearch) pageLoader.item.focusSearch(); });
     }
+    onClosed: if (!root.isOpen) PopupService.scheduleGc()
     Component.onDestruction: { root._syncTabHolds(false); root._hold(false); }
 
     ParallelAnimation {
@@ -148,14 +149,21 @@ AttachedDrawer {
             property real slideY: 0
             width: pageViewport.width
             height: pageViewport.height
-            active: root.isOpen || root.visible || root.activeTab === "home"
+            active: root.isOpen || root.visible
+            asynchronous: root._slideDir !== 0
             sourceComponent: root._componentFor(root.activeTab)
             transform: Translate { x: pageLoader.slideX; y: pageLoader.slideY }
             onLoaded: {
                 if (root.isOpen) {
                     root._playPageEnter();
-                    if (root.activeTab !== "home")
+                    if (root.activeTab === "home") {
+                        Qt.callLater(() => {
+                            if (root && root.isOpen && root.activeTab === "home" && pageLoader.item && pageLoader.item.focusSearch)
+                                pageLoader.item.focusSearch();
+                        });
+                    } else {
                         Qt.callLater(() => { if (root && root.isOpen && root.activeTab !== "home") root.focusPanel(); });
+                    }
                 } else {
                     pageLoader.slideX = 0; pageLoader.slideY = 0; pageLoader.opacity = 1;
                 }
