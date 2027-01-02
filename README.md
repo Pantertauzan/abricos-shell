@@ -1,6 +1,6 @@
 # quicky-shell (`mango_stacking` branch)
 
-A Quickshell desktop shell for **[mango_stacking](https://github.com/Pantertauzan/mango_stacking)** (stacking + tiling MangoWM fork) with an **Android 16 (Material 3 Expressive) + NothingOS** inspired UI, attached or floating drawers, a centered draggable **Quicky Settings** window, a bento Start Menu dashboard, smart frameless app dock / bar taskbar, live border & SSD titlebar theme sync, draggable desktop widgets, RAM-only clipboard history, laptop hardware controls, and an optional cross-shell `greetd` login manager.
+A Quickshell desktop shell for **[mango_stacking](https://github.com/Pantertauzan/mango_stacking)** (stacking + tiling MangoWM fork) with attached or floating drawers, a centered draggable **Quicky Settings** window, a bento Start Menu dashboard, smart frameless app dock / bar taskbar, live border & SSD titlebar theme sync, draggable desktop widgets, RAM-only clipboard history, laptop hardware controls, and an optional cross-shell `greetd` login manager.
 
 ## Features
 
