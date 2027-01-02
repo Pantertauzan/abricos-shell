@@ -4,7 +4,6 @@ A Quickshell desktop shell for **[mango_stacking](https://github.com/Pantertauza
 
 ## Features
 
-- **Android 16 / Material 3 Expressive + NothingOS UI** with borderless tonal surfaces, pill controls, expressive vertical-bar sliders with cutout gaps, morphing switch thumbs, shape-morphing Quick Settings tiles, scalloped play/pause cookie buttons, and subtle NothingOS accent dots.
 - **Attached or Floating Top / Bottom Bar** with full-width or island bar modes, plus connected curved drawers or floating drawers:
   - **Left (Arch icon + Workspaces when tiled + Tray + Active Window)** -> Centered draggable **Quicky Settings** window with left pill sidebar (`General`, `Theme`, `Layout`, `Notifications`, `System`), user profile header, geometry sliders (`Box Radius`, `Bar Box Radius`, `Drawer Radius`, `Box Padding`, `Ear Fillet`, `Animation Speed`), meeting corner style, and customizable shell keybinds.
   - **Center (Workspaces / Taskbar)** -> **Start Menu** bento drawer (`Dashboard`, `Notifications`, `Login`, `Theme`, `Apps` + trailing Power button) with pill tab bar, integrated app search, and theme/wallpaper picker.
